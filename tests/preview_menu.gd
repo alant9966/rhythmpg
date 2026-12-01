@@ -11,7 +11,8 @@ func run() -> void:
 	root.add_child(scene)
 	current_scene = scene
 	await Helpers.settle(self)
-	scene.buttons[1].grab_focus()
+	scene.menu.buttons[0].pressed.emit()
+	scene.menu.buttons[1].grab_focus()
 	await shot("commands")
 	scene.choose_action(0)
 	scene.choose_action(2)

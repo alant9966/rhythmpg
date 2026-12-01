@@ -3,6 +3,7 @@ extends CharacterBody2D
 var direction = Vector2.ZERO
 const SPEED = 150.0
 
+# Read movement input, choose the walking animation, and move while respecting collisions.
 func _physics_process(_delta: float) -> void:
 	direction = Input.get_vector("left", "right", "up", "down")
 	
@@ -14,6 +15,7 @@ func _physics_process(_delta: float) -> void:
 	animate()
 	move_and_slide()
 
+# Face the movement direction, or show the first frame when standing still.
 func animate():
 	if !velocity:
 		$AnimatedSprite2D.frame = 0

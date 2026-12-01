@@ -7,6 +7,7 @@ const DEFAULTS := {
 	"piano_1": KEY_D, "piano_2": KEY_F, "piano_3": KEY_J, "piano_4": KEY_K,
 	"guitar_1": KEY_S, "guitar_2": KEY_D, "guitar_3": KEY_F,
 	"strum_down": KEY_DOWN, "strum_up": KEY_UP,
+	"circle_1": KEY_D, "circle_2": KEY_F,
 	"command_1": KEY_1, "command_2": KEY_2, "command_3": KEY_3, "command_4": KEY_4, "command_5": KEY_5,
 	"pause": KEY_P, "back": KEY_BACKSPACE, "switch_mode": KEY_F8, "replay": KEY_R,
 }
@@ -14,7 +15,8 @@ const LABELS := {
 	"piano_1": "Piano · lane 1", "piano_2": "Piano · lane 2", "piano_3": "Piano · lane 3", "piano_4": "Piano · lane 4",
 	"guitar_1": "Guitar · fret 1", "guitar_2": "Guitar · fret 2", "guitar_3": "Guitar · fret 3",
 	"strum_down": "Guitar · down strum", "strum_up": "Guitar · up strum",
-	"command_1": "Command / ally 1", "command_2": "Command / ally 2", "command_3": "Command / ally 3", "command_4": "Command 4", "command_5": "Command 5",
+	"circle_1": "Timpani · hit 1", "circle_2": "Timpani · hit 2",
+	"command_1": "Menu choice / ally 1", "command_2": "Menu choice / ally 2", "command_3": "Menu choice / ally 3", "command_4": "Menu choice 4", "command_5": "Menu choice 5",
 	"pause": "Pause shortcut (Esc always works)", "back": "Back / reset practice / forfeit phrase", "switch_mode": "Combat ↔ Rhythm Lab", "replay": "Replay finished battle",
 }
 var bindings: Dictionary = DEFAULTS.duplicate()
@@ -36,6 +38,7 @@ var status: Label
 var countdown: Label
 var controls_scroll := 0
 
+# Keep this shared menu running while gameplay is paused, and load the player's saved controls.
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_load_settings()
@@ -71,6 +74,7 @@ func _ready() -> void:
 	layer.hide()
 	get_tree().auto_accept_quit = false
 
+# Fit the pause menu to the window while keeping its dark cover over the entire screen.
 func _fit_menu() -> void:
 	var available := get_viewport().get_visible_rect().size
 	var zoom := minf(available.x / 1200.0, available.y / 800.0)
@@ -79,6 +83,7 @@ func _fit_menu() -> void:
 	veil.position = -layer.offset / zoom
 	veil.size = available / zoom
 
+# Remember the active scene without keeping it alive after a scene change.
 func register_scene(scene: Node) -> void:
 	scene_ref = weakref(scene)
 	if scene.has_method("refresh_bindings") and not bindings_changed.is_connected(scene.refresh_bindings):
@@ -89,11 +94,13 @@ func register_scene(scene: Node) -> void:
 func current_scene() -> Node:
 	return scene_ref.get_ref() if scene_ref else null
 
+# Remember the last safe battle save point before leaving for practice.
 func enter_rhythm_lab() -> void:
 	var scene := current_scene()
 	lab_return_save = scene.make_save().duplicate(true) if scene and scene.scene_file_path == "res://scenes/combat.tscn" else {}
 	get_tree().change_scene_to_file("res://scenes/rhythm_lab.tscn")
 
+# Open combat again and arrange to restore that battle once the scene is ready.
 func return_from_rhythm_lab() -> void:
 	if not lab_return_save.is_empty():
 		pending_save = {"scene": "res://scenes/combat.tscn", "payload": lab_return_save.duplicate(true)}
@@ -106,6 +113,7 @@ func matches(event: InputEvent, action: String) -> bool:
 func key_name(action: String) -> String:
 	return OS.get_keycode_string(int(bindings.get(action, 0)))
 
+# Translate a remapped key into a zero-based piano lane or guitar fret.
 func lane(event: InputEvent, mode: String) -> int:
 	if mode == "timpani":
 		return -1
@@ -122,6 +130,7 @@ func lane_names(mode: String) -> PackedStringArray:
 		names.append(key_name("%s_%d" % [mode, i + 1]))
 	return names
 
+# Store held lanes as bits: 1, 2, 4, and 8. Add them together to represent a chord.
 func held_mask(mode: String) -> int:
 	var result := 0
 	if mode == "timpani":
@@ -134,6 +143,7 @@ func held_mask(mode: String) -> int:
 func is_pause_event(event: InputEvent) -> bool:
 	return event is InputEventKey and (event.physical_keycode == KEY_ESCAPE or matches(event, "pause"))
 
+# Handle rebinding and pause commands before the active scene can use those same key presses.
 func _input(event: InputEvent) -> void:
 	if not event is InputEventKey or event.echo or not event.pressed:
 		return
@@ -164,6 +174,7 @@ func _input(event: InputEvent) -> void:
 		# Paused scenes cannot receive gameplay input. Leave menu navigation to GUI.
 		return
 
+# Pause when the window loses focus, and ask before closing so progress can still be saved.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		open_menu()
@@ -175,6 +186,7 @@ func _notification(what: int) -> void:
 			resume_left = -1
 			_render()
 
+# Freeze gameplay and audio together before showing the pause controls.
 func open_menu() -> void:
 	if is_open or not is_instance_valid(layer):
 		return
@@ -189,6 +201,7 @@ func open_menu() -> void:
 	layer.show()
 	_render()
 
+# Remember each player's previous pause setting so resuming will not start sounds that were already paused.
 func _freeze_audio(node: Node) -> void:
 	if node is AudioStreamPlayer:
 		paused_audio.append({"node": weakref(node), "paused": node.stream_paused})
@@ -206,6 +219,7 @@ func resume_game(with_countdown: bool = true) -> void:
 	else:
 		_finish_resume()
 
+# Let the scene refresh its timing and held keys, then restore audio and unpause gameplay.
 func _finish_resume() -> void:
 	var scene := current_scene()
 	if scene and scene.has_method("sync_after_pause"):
@@ -220,6 +234,7 @@ func _finish_resume() -> void:
 	layer.hide()
 	get_tree().paused = false
 
+# Run the short resume countdown while the rest of the game remains frozen.
 func _process(delta: float) -> void:
 	if is_open and resume_left >= 0:
 		resume_left -= delta
@@ -255,6 +270,7 @@ func _button(text: String, action: Callable, parent: Node = null) -> Button:
 	(parent if parent else content).add_child(button)
 	return button
 
+# Rebuild the selected pause page, keeping the controls page's previous scroll position.
 func _render() -> void:
 	for child in content.get_children():
 		if child is ScrollContainer and child.name != "GuideScroll":
@@ -331,8 +347,10 @@ func _render() -> void:
 			_label("GUITAR · STRUMLINE", 20, Color("eaca8a"), guide)
 			_label("Hold the displayed combination of %s frets. Use %s to strum down and %s to strum up at the hit line. In practice, change shapes when prompted. In combat, keep one shape for the phrase." % [" / ".join(lane_names("guitar")), key_name("strum_down"), key_name("strum_up")], 17, Color("e8eee9"), guide)
 			_label("TIMPANI · CIRCLESTRIKE", 20, Color("eaca8a"), guide)
-			_label("Aim with the mouse. Left-click numbered circles in order when the shrinking ring meets the target edge. Gold marks your next circle. Early or misplaced clicks count against accuracy.", 17, Color("e8eee9"), guide)
-			_label("Plan an action for each living ally first. Allies and enemies act by speed; play each rhythm immediately before its action. Rending Riff slows the enemy, Rallying Beat hastes allies, and Dissonant Wave slows allies. Haste and slow change the order of remaining actions. Combat shuffles six maps per instrument. A 0% score fails, partial accuracy scales the action, and 100% unlocks its special bonus.", 16, Color("e8eee9"), guide)
+			_label("Aim with the mouse. Left-click or press %s / %s on numbered circles in order when the shrinking ring meets the target edge. Gold marks your next circle. Early or misplaced hits count against accuracy." % [key_name("circle_1"), key_name("circle_2")], 17, Color("e8eee9"), guide)
+			_label("Choose Skills for instrument actions, Stats to inspect your character, Items for shared HP/MP potions, or Equipment to inspect the default loadout. Back exits a submenu; from the main menu it returns to the previous ally to reselect their action. DEF reduces enemy damage and DEX sets action order. STR, INT, LUK, and equipment bonuses are previews for later development.", 16, Color("e8eee9"), guide)
+			_label("The Warden now drains MP, raises barriers, breaks unguarded shields, and charges Cataclysm. Watch the square status icons and hover for details. Guard or stagger a charged storm; shields block mana drain and slow when no HP damage gets through. Burning bypasses the enemy barrier. Fury boosts its attacks below 35% HP.", 16, Color("e8eee9"), guide)
+			_label("Plan an action for each living ally first. Allies and enemies act by DEX; play each rhythm immediately before its action. Rending Riff slows the enemy, Rallying Beat hastes allies, and Dissonant Wave slows allies. Haste and slow change the order of remaining actions. Combat shuffles six maps per instrument. A 0% score fails, partial accuracy scales the action, and 100% unlocks its special bonus.", 16, Color("e8eee9"), guide)
 			_label("Esc pauses. %s backs out of targeting, resets practice, or resolves a combat phrase at 0%%. Choose allies with %s / %s / %s. Switch modes with %s." % [key_name("back"), key_name("command_1"), key_name("command_2"), key_name("command_3"), key_name("switch_mode")], 15, Color("a5b4bd"), guide)
 		"quit":
 			_label("Exit RhythmPG?", 32)
@@ -359,7 +377,10 @@ func _collect_buttons(node: Node, result: Array[Button]) -> void:
 	for child in node.get_children():
 		_collect_buttons(child, result)
 
+# Allow the same key in different instruments while protecting shortcuts used across the whole game.
 func _group(action: String) -> String:
+	if action.begins_with("circle_"):
+		return "timpani"
 	if action.begins_with("piano_"):
 		return "piano"
 	if action.begins_with("guitar_") or action.begins_with("strum_"):
@@ -368,6 +389,7 @@ func _group(action: String) -> String:
 		return "command"
 	return "global"
 
+# Reject conflicting keys, then apply the new binding, save it, and refresh visible key labels.
 func rebind(action: String, code: int) -> String:
 	if not DEFAULTS.has(action) or code <= 0 or code in [KEY_ESCAPE, KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META]:
 		return "Choose a single key. Esc and modifier-only keys cannot be assigned."
@@ -386,6 +408,7 @@ func reset_bindings() -> void:
 	_save_settings()
 	bindings_changed.emit()
 
+# Update Godot's input actions from the current custom bindings.
 func _install_actions() -> void:
 	for action in bindings:
 		if not InputMap.has_action(action):
@@ -402,6 +425,7 @@ func _save_settings() -> void:
 	config.set_value("rhythm", "offset_ms", get_tree().get_meta("rhythm_offset_ms", 0.0))
 	config.save(SETTINGS)
 
+# Accept saved controls only when the keys are valid and do not conflict.
 func _load_settings() -> void:
 	var config := ConfigFile.new()
 	if config.load(SETTINGS) != OK:
@@ -420,6 +444,7 @@ func _load_settings() -> void:
 	bindings = candidate
 	get_tree().set_meta("rhythm_offset_ms", clampf(float(config.get_value("rhythm", "offset_ms", 0.0)), -250, 250))
 
+# Ask the scene for savable progress and add the file version, scene path, and timestamp.
 func save_slot(slot: int) -> String:
 	var scene := current_scene()
 	if slot < 1 or slot > 3 or not scene or not scene.has_method("make_save"):
@@ -431,6 +456,7 @@ func save_slot(slot: int) -> String:
 		"summary": str(payload.get("summary", "Progress")) + "  ·  " + Time.get_datetime_string_from_system(false, true)}
 	return _write_slot(slot, data)
 
+# Write a temporary file first and keep a backup until the replacement succeeds.
 func _write_slot(slot: int, data: Dictionary) -> String:
 	var error := DirAccess.make_dir_recursive_absolute(SAVE_DIR)
 	if error != OK:
@@ -459,6 +485,7 @@ func _write_slot(slot: int, data: Dictionary) -> String:
 		DirAccess.remove_absolute(path + ".bak")
 	return "Saved in slot %d." % slot
 
+# Read only recognized save versions and scene paths before checking the scene-specific progress.
 func read_slot(slot: int) -> Dictionary:
 	if slot < 1 or slot > 3:
 		return {}
@@ -472,6 +499,7 @@ func read_slot(slot: int) -> Dictionary:
 		return {}
 	return data
 
+# Validate progress before changing scenes, then defer restoration until the new scene is ready.
 func load_slot(slot: int) -> String:
 	var data := read_slot(slot)
 	if data.is_empty():

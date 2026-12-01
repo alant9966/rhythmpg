@@ -43,7 +43,7 @@ func run() -> void:
 	Helpers.perfect(scene.rhythm)
 	await create_timer(1.25).timeout
 	await shot("block")
-	scene.bgm.stop()
+	scene.audio.music.stop()
 	scene.rhythm.cancel()
 	scene.queue_free()
 	await create_timer(0.1).timeout

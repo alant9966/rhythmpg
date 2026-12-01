@@ -1,0 +1,12 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://combat/enemy_move.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "charge"
+title = "Gathering Storm"
+description = "Charges Cataclysm for the next unstaggered enemy action. Prepare Guard, shields, or Stagger."
+kind = "charge"
+target_mode = "self"
+power = 0

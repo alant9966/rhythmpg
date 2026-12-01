@@ -4,6 +4,7 @@
 
 [ext_resource type="Script" path="res://combat/battle_actor.gd" id="2_actor"]
 
+
 [sub_resource type="Animation" id="Animation_lsxm8"]
 length = 0.001
 tracks/0/type = "value"

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://combat/rhythm_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+key = "simple"
+title = "Simple"
+bpm = 100.0
+beats = 4

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://combat/enemy_move.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "bark"
+title = "Ironbark Ward"
+description = "Raises a 120 HP barrier instead of attacking. Burning bypasses the barrier."
+kind = "barrier"
+target_mode = "self"
+barrier_hp = 120
+power = 0

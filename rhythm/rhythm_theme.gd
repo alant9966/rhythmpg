@@ -5,6 +5,7 @@ const INK := Color("eee7d7")
 const MUTED := Color("aaa595")
 const TEAL := Color("9ba982")
 
+# Build the shared dark fill and fine border used by rhythm screens.
 static func panel(fill: Color = Color("20211c"), edge: Color = Color("5c5646")) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = fill
@@ -13,6 +14,7 @@ static func panel(fill: Color = Color("20211c"), edge: Color = Color("5c5646")) 
 	style.set_corner_radius_all(1)
 	return style
 
+# Apply consistent fonts, colors, and button states to practice controls.
 static func button(control: Button) -> void:
 	control.add_theme_font_size_override("font_size", 17)
 	control.add_theme_color_override("font_color", INK)

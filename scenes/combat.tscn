@@ -7,11 +7,30 @@
 [ext_resource type="Texture2D" uid="uid://ck4u8rx48i13g" path="res://assets/characters/mage.png" id="5_mage"]
 [ext_resource type="Texture2D" uid="uid://bv8yrkqmmn4f" path="res://assets/characters/fighter.png" id="6_fighter"]
 [ext_resource type="Texture2D" uid="uid://c4fmk6j1gd1r2" path="res://assets/enemies/Monster_4 SV Battler.png" id="7_warden"]
-[ext_resource type="Script" uid="uid://b02eb8s08ld63" path="res://combat/combat_rhythm.gd" id="8_rhythm"]
 [ext_resource type="AudioStream" uid="uid://bldprpyrk41ke" path="res://audio/battle_theme.wav" id="9_music"]
 [ext_resource type="AudioStream" uid="uid://huik03vje4sy" path="res://audio/battle_impact.wav" id="10_impact"]
 [ext_resource type="Script" uid="uid://btydfyh6yx5mb" path="res://combat/battle_hud.gd" id="11_hud"]
 [ext_resource type="Texture2D" uid="uid://cf8j6a0wr578h" path="res://assets/characters/warrior.png" id="12_warrior"]
+[ext_resource type="Script" uid="uid://dwxthjr0r3ajf" path="res://combat/battle_backdrop.gd" id="13_backdrop"]
+[ext_resource type="Script" uid="uid://b7q24mshfr6yu" path="res://combat/battle_roster.gd" id="14_roster"]
+[ext_resource type="PackedScene" uid="uid://lxbr5xluud58" path="res://scenes/components/turn_order_icon.tscn" id="14_yxda2"]
+[ext_resource type="Texture2D" uid="uid://b8tqatheyhuw0" path="res://assets/characters/bard.png" id="15_86pfq"]
+[ext_resource type="Script" uid="uid://djrmmqpsru7yy" path="res://combat/battle_effects.gd" id="15_fx"]
+[ext_resource type="Script" uid="uid://0dk1r8pd76ur" path="res://combat/battle_focus.gd" id="16_focus"]
+[ext_resource type="Script" uid="uid://dplsnjyo4ds4c" path="res://combat/battle_presentation.gd" id="18_presentation"]
+[ext_resource type="Script" uid="uid://5dbdf8dsnkkf" path="res://combat/battle_audio.gd" id="19_audio"]
+[ext_resource type="Script" uid="uid://d3ylhefywdca3" path="res://combat/battle_feedback.gd" id="20_feedback"]
+[ext_resource type="PackedScene" path="res://scenes/components/combat_rhythm.tscn" id="21_rhythm_scene"]
+[ext_resource type="Script" path="res://combat/battle_turn_order.gd" id="22_turn_order"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/battle_menu.tscn" id="23_menu"]
+[ext_resource type="PackedScene" path="res://scenes/components/battle_menu_details.tscn" id="24_details"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/status_row.tscn" id="25_status_row"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/instruments/guitar.svg" id="26_instrument"]
+[ext_resource type="Texture2D" path="res://assets/ui/instruments/piano.svg" id="27_instrument"]
+[ext_resource type="Texture2D" path="res://assets/ui/instruments/timpani.svg" id="28_instrument"]
 
 [sub_resource type="Gradient" id="Gradient_qajva"]
 offsets = PackedFloat32Array(0, 0.65, 1)
@@ -50,6 +69,34 @@ region = Rect2(6, 48, 36, 46)
 atlas = ExtResource("6_fighter")
 region = Rect2(6, 48, 36, 46)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_3cel5"]
+atlas = ExtResource("12_warrior")
+region = Rect2(6, 64, 36, 36)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_86pfq"]
+atlas = ExtResource("5_mage")
+region = Rect2(10, 61, 36, 36)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tx6c6"]
+atlas = ExtResource("15_86pfq")
+region = Rect2(4.5, 64, 36, 36)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5mjvh"]
+atlas = ExtResource("7_warden")
+region = Rect2(0, 2, 64, 64)
+
+[sub_resource type="StyleBoxFlat" id="ActiveCharacterFrame"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 3
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.773, 0.682, 0.482, 0.85)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_left = 2
+corner_radius_bottom_right = 2
+
 [node name="WoodlandEncounter" type="Control" unique_id=1032009512]
 layout_mode = 3
 anchors_preset = 0
@@ -65,6 +112,7 @@ mouse_filter = 2
 texture = ExtResource("2_qajva")
 expand_mode = 1
 stretch_mode = 6
+script = ExtResource("13_backdrop")
 
 [node name="Battlefield" type="Node2D" parent="." unique_id=1643988715]
 z_index = -20
@@ -97,16 +145,21 @@ local_coords = true
 process_material = SubResource("ParticleProcessMaterial_qajva")
 
 [node name="Actors" type="Node2D" parent="Battlefield" unique_id=1667543791]
+script = ExtResource("14_roster")
 
 [node name="Rowan" parent="Battlefield/Actors" unique_id=251117359 instance=ExtResource("3_actor")]
 z_index = 4
 position = Vector2(930, 495)
 scale = Vector2(3.2, 3.2)
+lunges_on_attack = true
 
 [node name="Lyra" parent="Battlefield/Actors" unique_id=125298982 instance=ExtResource("3_actor")]
 z_index = 1
 position = Vector2(1030, 375)
 scale = Vector2(2.6, 2.6)
+attack_motion = 10
+preparation_motion = 2
+attack_effect = "magic"
 
 [node name="Sprite" parent="Battlefield/Actors/Lyra" index="1" unique_id=1379925399]
 texture = ExtResource("5_mage")
@@ -116,6 +169,7 @@ z_index = 2
 position = Vector2(766, 435)
 scale = Vector2(3, 3)
 has_timpani = true
+attack_motion = 9
 
 [node name="Sprite" parent="Battlefield/Actors/Maro" index="1" unique_id=1379925399]
 texture = ExtResource("6_fighter")
@@ -139,6 +193,7 @@ position = Vector2(0, -32)
 
 [node name="Effects" type="Node2D" parent="Battlefield" unique_id=664769131]
 z_index = 6
+script = ExtResource("15_fx")
 
 [node name="HUD" type="Control" parent="." unique_id=1174666561]
 layout_mode = 1
@@ -149,6 +204,15 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("11_hud")
+
+[node name="ActiveCharacterHighlight" type="Panel" parent="HUD"]
+layout_mode = 0
+offset_left = 375.0
+offset_top = 565.0
+offset_right = 622.0
+offset_bottom = 751.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("ActiveCharacterFrame")
 
 [node name="Portrait0" type="TextureRect" parent="HUD" unique_id=758644649]
 texture_filter = 1
@@ -186,8 +250,7 @@ texture = SubResource("Portrait_2")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="RhythmOverlay" type="Control" parent="." unique_id=122160833]
-z_index = 30
+[node name="Feedback" type="Control" parent="HUD" unique_id=721034151]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -195,9 +258,123 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("8_rhythm")
+script = ExtResource("20_feedback")
+
+[node name="EnemyStatuses" parent="HUD" instance=ExtResource("25_status_row")]
+layout_mode = 0
+offset_left = 44.0
+offset_top = 207.0
+offset_right = 274.0
+offset_bottom = 233.0
+
+[node name="RowanStatuses" parent="HUD" instance=ExtResource("25_status_row")]
+layout_mode = 0
+offset_left = 387.0
+offset_top = 708.0
+offset_right = 617.0
+offset_bottom = 734.0
+
+[node name="LyraStatuses" parent="HUD" instance=ExtResource("25_status_row")]
+layout_mode = 0
+offset_left = 645.0
+offset_top = 708.0
+offset_right = 875.0
+offset_bottom = 734.0
+
+[node name="MaroStatuses" parent="HUD" instance=ExtResource("25_status_row")]
+layout_mode = 0
+offset_left = 903.0
+offset_top = 708.0
+offset_right = 1133.0
+offset_bottom = 734.0
+
+[node name="MenuDetails" parent="HUD" instance=ExtResource("24_details")]
+layout_mode = 0
+offset_left = 382.0
+offset_top = 553.0
+offset_right = 1160.0
+offset_bottom = 750.0
+
+[node name="TurnOrder" type="Control" parent="HUD" unique_id=1381389164 node_paths=PackedStringArray("icons")]
+layout_mode = 1
+anchors_preset = 0
+offset_left = 952.0
+offset_top = 80.0
+offset_right = 1168.0
+offset_bottom = 146.0
+mouse_filter = 2
+script = ExtResource("22_turn_order")
+icons = Array[NodePath]([NodePath("Rowan"), NodePath("Lyra"), NodePath("Maro"), NodePath("Warden")])
+
+[node name="Rowan" parent="HUD/TurnOrder" unique_id=653122791 instance=ExtResource("14_yxda2")]
+layout_mode = 0
+
+[node name="Portrait" parent="HUD/TurnOrder/Rowan/Mask" parent_id_path=PackedInt32Array(653122791, 1142297368) index="0" unique_id=952820742]
+texture = SubResource("AtlasTexture_3cel5")
+
+[node name="Instrument" parent="HUD/TurnOrder/Rowan" index="2"]
+visible = true
+texture = ExtResource("26_instrument")
+tooltip_text = "Guitar"
+
+[node name="Lyra" parent="HUD/TurnOrder" unique_id=1235500060 instance=ExtResource("14_yxda2")]
+layout_mode = 0
+offset_left = 112.0
+offset_right = 160.0
+
+[node name="Portrait" parent="HUD/TurnOrder/Lyra/Mask" parent_id_path=PackedInt32Array(1235500060, 1142297368) index="0" unique_id=952820742]
+texture = SubResource("AtlasTexture_86pfq")
+
+[node name="Instrument" parent="HUD/TurnOrder/Lyra" index="2"]
+visible = true
+texture = ExtResource("27_instrument")
+tooltip_text = "Piano"
+
+[node name="Maro" parent="HUD/TurnOrder" unique_id=665496523 instance=ExtResource("14_yxda2")]
+layout_mode = 0
+offset_left = 168.0
+offset_right = 216.0
+
+[node name="Portrait" parent="HUD/TurnOrder/Maro/Mask" parent_id_path=PackedInt32Array(665496523, 1142297368) index="0" unique_id=952820742]
+texture = SubResource("AtlasTexture_tx6c6")
+
+[node name="Instrument" parent="HUD/TurnOrder/Maro" index="2"]
+visible = true
+texture = ExtResource("28_instrument")
+tooltip_text = "Timpani"
+
+[node name="Warden" parent="HUD/TurnOrder" unique_id=326063051 instance=ExtResource("14_yxda2")]
+layout_mode = 0
+offset_left = 56.0
+offset_right = 104.0
+
+[node name="Portrait" parent="HUD/TurnOrder/Warden/Mask" parent_id_path=PackedInt32Array(326063051, 1142297368) index="0" unique_id=952820742]
+texture = SubResource("AtlasTexture_5mjvh")
+
+[node name="CommandMenu" parent="." unique_id=953261023 instance=ExtResource("23_menu")]
+layout_mode = 1
+
+[node name="RhythmFocus" type="Node" parent="." unique_id=1691400802 node_paths=PackedStringArray("stage", "hud", "rhythm", "backdrop")]
+script = ExtResource("16_focus")
+stage = NodePath("../Battlefield")
+hud = NodePath("../HUD")
+rhythm = NodePath("../RhythmOverlay")
+backdrop = NodePath("../Battlefield/Background")
+
+[node name="ActionPresentation" type="Node" parent="." unique_id=41473901 node_paths=PackedStringArray("stage", "roster", "effects", "feedback", "audio")]
+script = ExtResource("18_presentation")
+stage = NodePath("../Battlefield")
+roster = NodePath("../Battlefield/Actors")
+effects = NodePath("../Battlefield/Effects")
+feedback = NodePath("../HUD/Feedback")
+audio = NodePath("../Audio")
+
+[node name="RhythmOverlay" parent="." unique_id=122160833 instance=ExtResource("21_rhythm_scene")]
+z_index = 30
+layout_mode = 1
 
 [node name="Audio" type="Node" parent="." unique_id=1833339534]
+script = ExtResource("19_audio")
 
 [node name="BattleMusic" type="AudioStreamPlayer" parent="Audio" unique_id=2095259647]
 stream = ExtResource("9_music")
@@ -211,3 +388,7 @@ volume_db = -9.0
 [editable path="Battlefield/Actors/Lyra"]
 [editable path="Battlefield/Actors/Maro"]
 [editable path="Battlefield/Actors/Warden"]
+[editable path="HUD/TurnOrder/Rowan"]
+[editable path="HUD/TurnOrder/Lyra"]
+[editable path="HUD/TurnOrder/Maro"]
+[editable path="HUD/TurnOrder/Warden"]

@@ -3,6 +3,7 @@ extends RefCounted
 ## Pure gameplay state: no scene, audio, input, or combat dependencies.
 signal judged(text: String, successful: bool)
 
+# Timing tolerances are in seconds: perfect allows 65 ms on either side of a note.
 const PERFECT_WINDOW := 0.065
 const GOOD_WINDOW := 0.140
 const HOLD_RELEASE_GRACE := 0.080
@@ -20,6 +21,7 @@ var earned := 0.0
 var possible := 0.0
 var finished := false
 
+# Copy a chart into a fresh scoring session. Hold notes offer points for both the hit and the sustain.
 func setup(mode: String, chart: Array[Dictionary]) -> void:
 	instrument = mode
 	notes = chart.duplicate(true)
@@ -36,8 +38,10 @@ func setup(mode: String, chart: Array[Dictionary]) -> void:
 	for note in notes:
 		note["state"] = "pending"
 		note["quality"] = 0.0
+		# A hold earns one share for its initial hit and another for keeping the keys down.
 		possible += 2.0 if note.duration > 0.0 else 1.0
 
+# Update missed notes and held notes as time passes, even when the player presses nothing.
 func advance(time: float, held_mask: int) -> void:
 	if finished:
 		return
@@ -59,6 +63,7 @@ func advance(time: float, held_mask: int) -> void:
 				combo = 0
 				judged.emit("HOLD BROKEN", false)
 
+# Find the closest playable note in time. Guitar also requires the exact frets and strum direction.
 func press(time: float, lane: int, held_mask: int, direction: int = 0) -> bool:
 	if finished or instrument == "timpani":
 		return false
@@ -84,6 +89,7 @@ func press(time: float, lane: int, held_mask: int, direction: int = 0) -> bool:
 	var precise := closest <= PERFECT_WINDOW
 	return _judge(selected, precise)
 
+# Check the next circle's timing and position using the same scoring rules as the keyboard instruments.
 func click(time: float, point: Vector2, area: Rect2, radius: float = 40.0) -> bool:
 	if finished or instrument != "timpani":
 		return false
@@ -104,6 +110,7 @@ func click(time: float, point: Vector2, area: Rect2, radius: float = 40.0) -> bo
 	_stray()
 	return false
 
+# Award full points for a perfect hit or 70% for a good hit, then update the combo.
 func _judge(selected: Dictionary, precise: bool) -> bool:
 	selected.quality = 1.0 if precise else 0.7
 	earned += float(selected.quality)
@@ -117,11 +124,13 @@ func _judge(selected: Dictionary, precise: bool) -> bool:
 	judged.emit("PERFECT" if precise else "GOOD", true)
 	return true
 
+# Record an extra or incorrect input without consuming a note, so the player can still hit it correctly.
 func _stray(message: String = "STRAY INPUT") -> void:
 	stray_inputs += 1
 	combo = 0
 	judged.emit(message, false)
 
+# Score the whole chart, including misses. Each stray input deducts a tenth of a point.
 func accuracy() -> float:
 	return clampf((earned - stray_inputs * 0.1) / maxf(possible, 1.0), 0.0, 1.0)
 
@@ -131,6 +140,7 @@ func is_complete() -> bool:
 			return false
 	return true
 
+# Return plain score data so combat and practice can use the same scorer in different ways.
 func result() -> Dictionary:
 	return {"instrument": instrument, "accuracy": accuracy(), "perfect": perfect,
 		"good": good, "missed": missed, "broken_holds": broken_holds,

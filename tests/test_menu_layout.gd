@@ -31,13 +31,16 @@ func run() -> void:
 	root.add_child(scene)
 	current_scene = scene
 	await Helpers.settle(self)
-	await click(scene.buttons[0])
+	await click(scene.menu.buttons[0]) # Skills
+	await click(scene.menu.buttons[0]) # Downstroke
 	check(scene.battle.turn_cursor == 1 and scene.battle.queued_for(0).get("action_id") == "attack", "Mouse selects the new command row")
-	await click(scene.buttons[2])
+	await click(scene.menu.buttons[0]) # Skills
+	await click(scene.menu.buttons[2])
 	check(scene.phase == "target", "Mouse opens the new ally target layout")
-	await click(scene.buttons[2])
+	await click(scene.menu.buttons[2])
 	check(scene.battle.queued_for(1).get("target") == 2 and scene.battle.turn_cursor == 2, "Mouse targets Maro from his party column")
-	await click(scene.buttons[3])
+	await click(scene.menu.buttons[0]) # Skills
+	await click(scene.menu.buttons[3])
 	check(scene.phase == "rhythm" and not scene.rhythm.gameplay_visible(), "Last command starts focus with gameplay hidden")
 	var overlap := false
 	for tick in range(32):
@@ -45,7 +48,7 @@ func run() -> void:
 		await create_timer(0.05).timeout
 	check(not overlap and scene.rhythm.gameplay_visible(), "No frame overlaps rhythm playfield and fading HUD")
 	check(await Helpers.finish_round(scene) and scene.battle.round_number == 2, "New menu still resolves full party and returns to command selection")
-	scene.bgm.stop()
+	scene.audio.music.stop()
 	scene.rhythm.cancel()
 	scene.queue_free()
 	await create_timer(0.1).timeout

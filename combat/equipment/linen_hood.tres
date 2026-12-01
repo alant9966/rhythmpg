@@ -1,0 +1,11 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://combat/battle_equipment.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "Linen Hood"
+slot = "Head"
+description = "A soft hood embroidered with tiny musical notes. It keeps rain and stray sparks out of the wearer's eyes."
+defense = 1
+luck = 1

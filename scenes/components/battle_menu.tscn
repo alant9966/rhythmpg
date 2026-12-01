@@ -1,0 +1,130 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://combat/battle_menu.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/components/command_row.tscn" id="2"]
+
+[node name="CommandMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1")
+
+[node name="Rows" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 36.0
+offset_top = 590.0
+offset_right = 322.0
+offset_bottom = 753.0
+theme_override_constants/separation = 2
+
+[node name="Row1" parent="Rows" instance=ExtResource("2")]
+layout_mode = 2
+
+[node name="Row2" parent="Rows" instance=ExtResource("2")]
+layout_mode = 2
+
+[node name="Row3" parent="Rows" instance=ExtResource("2")]
+layout_mode = 2
+
+[node name="Row4" parent="Rows" instance=ExtResource("2")]
+layout_mode = 2
+
+[node name="Row5" parent="Rows" instance=ExtResource("2")]
+layout_mode = 2
+
+[node name="Targets" type="Control" parent="."]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Ally1" type="Button" parent="Targets"]
+layout_mode = 0
+offset_left = 382.0
+offset_top = 709.0
+offset_right = 620.0
+offset_bottom = 745.0
+theme_override_font_sizes/font_size = 14
+text = "Ally"
+
+[node name="Ally2" type="Button" parent="Targets"]
+layout_mode = 0
+offset_left = 640.0
+offset_top = 709.0
+offset_right = 878.0
+offset_bottom = 745.0
+theme_override_font_sizes/font_size = 14
+text = "Ally"
+
+[node name="Ally3" type="Button" parent="Targets"]
+layout_mode = 0
+offset_left = 898.0
+offset_top = 709.0
+offset_right = 1136.0
+offset_bottom = 745.0
+theme_override_font_sizes/font_size = 14
+text = "Ally"
+
+[node name="TargetBack" type="Button" parent="."]
+layout_mode = 0
+offset_left = 42.0
+offset_top = 710.0
+offset_right = 320.0
+offset_bottom = 745.0
+theme_override_font_sizes/font_size = 14
+text = "Back"
+
+[node name="Utilities" type="Control" parent="."]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Practice" type="Button" parent="Utilities"]
+layout_mode = 0
+offset_left = 953.0
+offset_top = 18.0
+offset_right = 1067.0
+offset_bottom = 49.0
+theme_override_font_sizes/font_size = 14
+text = "Practice  F8"
+
+[node name="Restart" type="Button" parent="Utilities"]
+layout_mode = 0
+offset_left = 867.0
+offset_top = 18.0
+offset_right = 945.0
+offset_bottom = 49.0
+theme_override_font_sizes/font_size = 14
+text = "Restart"
+
+[node name="Pause" type="Button" parent="Utilities"]
+layout_mode = 0
+offset_left = 1075.0
+offset_top = 18.0
+offset_right = 1167.0
+offset_bottom = 49.0
+theme_override_font_sizes/font_size = 14
+text = "Menu  Esc"
+
+[node name="Outcome" type="Control" parent="."]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Replay" type="Button" parent="Outcome"]
+layout_mode = 0
+offset_left = 389.0
+offset_top = 420.0
+offset_right = 599.0
+offset_bottom = 465.0
+theme_override_font_sizes/font_size = 14
+text = "Play again"
+
+[node name="Practice" type="Button" parent="Outcome"]
+layout_mode = 0
+offset_left = 613.0
+offset_top = 420.0
+offset_right = 823.0
+offset_bottom = 465.0
+theme_override_font_sizes/font_size = 14
+text = "Rhythm Lab"

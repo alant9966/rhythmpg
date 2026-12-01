@@ -18,7 +18,7 @@ func run() -> void:
 	scene.choose_action(0)
 	scene.choose_action(0)
 	scene.choose_action(0)
-	await create_timer(scene.rhythm_focus_in_seconds + scene.rhythm_hud_fade_seconds + 0.1).timeout
+	await create_timer(scene.focus.zoom_in_seconds + scene.focus.hud_fade_seconds + 0.1).timeout
 	scene.rhythm.preparation_left = 0
 	scene.rhythm.time = 1.0
 	scene.rhythm.paused = true
@@ -41,12 +41,12 @@ func run() -> void:
 	print("Wide viewport left edge tint verified")
 	scene.rhythm.paused = false
 	Helpers.perfect(scene.rhythm)
-	await create_timer(scene.rhythm_focus_out_seconds * 0.5).timeout
+	await create_timer(scene.focus.zoom_out_seconds * 0.5).timeout
 	await shot("returning")
-	await create_timer(scene.rhythm_focus_out_seconds * 0.5 + scene.rhythm_hud_fade_seconds + 0.05).timeout
+	await create_timer(scene.focus.zoom_out_seconds * 0.5 + scene.focus.hud_fade_seconds + 0.05).timeout
 	await shot("action")
 	scene.restart()
-	scene.bgm.stop()
+	scene.audio.music.stop()
 	scene.rhythm.cancel()
 	scene.queue_free()
 	await create_timer(0.1).timeout

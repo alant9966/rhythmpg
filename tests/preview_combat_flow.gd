@@ -18,7 +18,7 @@ func run() -> void:
 	scene.choose_action(0)
 	await shot("commands")
 	scene.choose_action(0)
-	await create_timer(scene.rhythm_focus_in_seconds + scene.rhythm_hud_fade_seconds + 0.1).timeout
+	await create_timer(scene.focus.zoom_in_seconds + scene.focus.hud_fade_seconds + 0.1).timeout
 	scene.rhythm.preparation_left = 0
 	scene.rhythm.time = 1.0
 	scene.rhythm.paused = true
@@ -26,17 +26,17 @@ func run() -> void:
 	await shot("guitar")
 	scene.rhythm.paused = false
 	Helpers.perfect(scene.rhythm)
-	await create_timer(scene.rhythm_focus_out_seconds + scene.rhythm_hud_fade_seconds + 0.95).timeout
+	await create_timer(scene.focus.zoom_out_seconds + scene.focus.hud_fade_seconds + 0.95).timeout
 	await shot("enemy")
 	for tick in range(150):
 		if scene.phase == "rhythm":
 			break
 		await create_timer(0.02).timeout
-	await create_timer(scene.rhythm_focus_in_seconds + scene.rhythm_hud_fade_seconds + 0.1).timeout
+	await create_timer(scene.focus.zoom_in_seconds + scene.focus.hud_fade_seconds + 0.1).timeout
 	await shot("piano_ready")
 	Helpers.perfect(scene.rhythm)
-	await create_timer(scene.rhythm_focus_out_seconds + scene.rhythm_hud_fade_seconds + 0.85).timeout
-	await create_timer(scene.rhythm_focus_in_seconds + scene.rhythm_hud_fade_seconds + 0.1).timeout
+	await create_timer(scene.focus.zoom_out_seconds + scene.focus.hud_fade_seconds + 0.85).timeout
+	await create_timer(scene.focus.zoom_in_seconds + scene.focus.hud_fade_seconds + 0.1).timeout
 	scene.rhythm.preparation_left = 0
 	scene.rhythm.time = 0.5
 	scene.rhythm.paused = true
@@ -47,7 +47,7 @@ func run() -> void:
 	await Helpers.finish_round(scene)
 	await shot("next_round")
 	scene.restart()
-	scene.bgm.stop()
+	scene.audio.music.stop()
 	scene.rhythm.cancel()
 	scene.queue_free()
 	await create_timer(0.1).timeout

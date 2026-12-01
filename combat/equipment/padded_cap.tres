@@ -1,0 +1,10 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://combat/battle_equipment.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "Padded Cap"
+slot = "Head"
+description = "A snug cap lined with quilted wool. It cushions minor impacts and muffles the loudest drum rolls."
+defense = 2

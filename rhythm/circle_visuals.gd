@@ -4,10 +4,12 @@ const RADIUS := 40.0
 const COMBAT_AREA := Rect2(135, 215, 590, 330)
 const PRACTICE_AREA := Rect2(298, 250, 632, 400)
 
+# Convert a click on the resized screen back into the fixed 1200 by 800 game layout.
 static func logical_point(local: Vector2, size: Vector2) -> Vector2:
 	var zoom := minf(size.x / 1200.0, size.y / 800.0)
 	return (local - (size - Vector2(1200, 800) * zoom) * 0.5) / zoom
 
+# Show approaching circles, connect them in order, and shrink each outer ring toward its hit time.
 static func draw(canvas: CanvasItem, notes: Array[Dictionary], time: float, area: Rect2, font: Font) -> void:
 	var first := -1
 	var visible: Array[int] = []

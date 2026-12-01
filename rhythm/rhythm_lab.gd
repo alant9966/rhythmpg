@@ -9,6 +9,7 @@ const Charts = preload("res://rhythm/practice_charts.gd")
 const Session = preload("res://rhythm/rhythm_session.gd")
 const StrumVisuals = preload("res://rhythm/strum_visuals.gd")
 const Circles = preload("res://rhythm/circle_visuals.gd")
+const CircleInput = preload("res://rhythm/circle_input.gd")
 const CombatMaps = preload("res://combat/combat_beatmaps.gd")
 const Style = preload("res://rhythm/rhythm_theme.gd")
 const BACKGROUND = preload("res://assets/backgrounds/1280x720/forest_clearing.png")
@@ -56,6 +57,7 @@ func _fit_canvas() -> void:
 	scale = Vector2.ONE * zoom
 	position = (available - size * zoom) * 0.5
 
+# Build the practice controls, connect the scorer, and register with the shared pause menu.
 func _ready() -> void:
 	_fit_canvas()
 	get_viewport().size_changed.connect(_fit_canvas)
@@ -110,6 +112,7 @@ func _button(title: String, bounds: Rect2, callback: Callable) -> Button:
 	add_child(button)
 	return button
 
+# Reset the previous attempt and load the selected instrument's chart and sounds.
 func _select(mode: String) -> void:
 	_reset()
 	instrument = mode
@@ -127,6 +130,7 @@ func _select(mode: String) -> void:
 		tab.add_theme_stylebox_override("disabled", Style.panel(Color("273b40"), Style.GOLD))
 	queue_redraw()
 
+# Start a practice attempt, optionally using a custom chart and matching backing track.
 func start_performance(mode: String = "piano", chart: Array[Dictionary] = [], backing: AudioStream = null) -> void:
 	_select(mode)
 	if mode == "timpani" and chart.is_empty():
@@ -153,6 +157,7 @@ func start_performance(mode: String = "piano", chart: Array[Dictionary] = [], ba
 	start_button.text = "Restart phrase"
 	pause_button.disabled = false
 
+# Stop sounds and clear progress so the next attempt begins with no leftover held notes.
 func _reset() -> void:
 	if music:
 		music.stop()
@@ -179,17 +184,20 @@ func _reset() -> void:
 func _toggle_pause() -> void:
 	shell.open_menu()
 
+# Lower volume instead of stopping playback, so muting does not change rhythm timing.
 func _set_muted(value: bool) -> void:
 	music.volume_db = -80.0 if value else 0.0
 	for voice in voices:
 		voice.volume_db = -80.0 if value else 0.0
 
+# Follow the audio the player hears, continuing time after a track ends if a custom chart needs longer.
 func _clock() -> float:
 	# Monotonic, speaker-aligned clock per Godot's audio synchronization guide.
 	if audio_ended_at >= 0:
 		return maxf(song_time, music.stream.get_length() + (Time.get_ticks_usec() - audio_ended_at) / 1000000.0)
 	return maxf(song_time, music.get_playback_position() + AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency())
 
+# Leave an empty runway first, then advance scoring until the whole phrase has finished.
 func _process(delta: float) -> void:
 	feedback_life = maxf(0.0, feedback_life - delta)
 	if running and not paused:
@@ -205,9 +213,10 @@ func _process(delta: float) -> void:
 			_finish()
 	queue_redraw()
 
+# Read remapped keys and mouse clicks, then pass valid performance inputs to the scorer.
 func _input(event: InputEvent) -> void:
-	if running and instrument == "timpani" and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and not shell.is_open:
-		var point: Vector2 = get_global_transform_with_canvas().affine_inverse() * event.position
+	if running and instrument == "timpani" and CircleInput.is_hit(event, shell) and not shell.is_open:
+		var point := CircleInput.local_pointer(self, event)
 		if Circles.PRACTICE_AREA.has_point(point):
 			get_viewport().set_input_as_handled()
 			click_circle(point)
@@ -261,6 +270,7 @@ func click_circle(point: Vector2) -> bool:
 		return true
 	return false
 
+# Let notes overlap on separate sound players; reuse the first player if all voices are busy.
 func _play_note(lane: int) -> void:
 	for voice in voices:
 		if not voice.playing:
@@ -276,6 +286,7 @@ func _on_judged(message: String, successful: bool) -> void:
 	feedback_color = Color("83e2c3") if successful else Color("ff9b93")
 	feedback_life = 0.65
 
+# Stop the attempt and report the final score to anything listening for a practice result.
 func _finish() -> void:
 	running = false
 	session.finished = true
@@ -289,6 +300,7 @@ func _finish() -> void:
 func _text(value: String, position: Vector2, size_px: int = 20, color: Color = INK) -> void:
 	draw_string(font, position, value, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px, color)
 
+# Paint the practice screen and its current instrument using the fixed design layout.
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("191a17"))
 	draw_texture_rect(BACKGROUND, Rect2(0, -42, maxf(1200, size.x), maxf(800, size.y)), false)
@@ -347,7 +359,7 @@ func _draw() -> void:
 		if instrument == "guitar":
 			# Frets stay in one shape; only strum cues travel to the hit line.
 			draw_line(Vector2(left + 35, y), Vector2(left + width - 35, y), Color("927752"), 2)
-			draw_style_box(_note_style(Color("f2c675")), Rect2(left + width / 2 - 56, y - 15, 112, 30))
+			draw_style_box(_note_style(StrumVisuals.direction_color(int(note.direction))), Rect2(left + width / 2 - 56, y - 15, 112, 30))
 			StrumVisuals.arrow(self, Vector2(left + width / 2 - 37, y), int(note.direction), 24, Color("101724"))
 			_text("DOWN" if int(note.direction) == 1 else "UP", Vector2(left + width / 2 - 22, y + 7), 20, Color("101724"))
 			continue
@@ -370,14 +382,14 @@ func _draw() -> void:
 		_draw_guitar_chord(left, lane_width)
 		_text("STRUM PATTERN", Vector2(977, 365), 14, MUTED)
 		StrumVisuals.pattern(self, Vector2(986, 388), 26, 22)
-		StrumVisuals.arrow(self, Vector2(984, 430), 1, 18, Color("f2c675"))
+		StrumVisuals.arrow(self, Vector2(984, 430), 1, 18, StrumVisuals.direction_color(1))
 		_text("= " + shell.key_name("strum_down"), Vector2(1000, 435), 14, MUTED)
-		StrumVisuals.arrow(self, Vector2(984, 455), -1, 18, Color("f2c675"))
+		StrumVisuals.arrow(self, Vector2(984, 455), -1, 18, StrumVisuals.direction_color(1))
 		_text("= " + shell.key_name("strum_up"), Vector2(1000, 460), 14, MUTED)
 	_draw_footer()
 
 func _draw_timpani_lab() -> void:
-	_text("Left-click each numbered circle when its shrinking ring meets the target edge.", Vector2(52, 214), 17)
+	_text("Aim with the mouse; left-click or press %s / %s when the ring meets the circle edge." % [shell.key_name("circle_1"), shell.key_name("circle_2")], Vector2(52, 214), 17)
 	draw_style_box(_panel(), Rect2(52, TOP_Y, 1096, 470))
 	draw_style_box(Style.panel(Color("191a17")), Rect2(276, 241, 676, 448))
 	_text("COMBO", Vector2(82, 280), 14, MUTED)
@@ -385,7 +397,7 @@ func _draw_timpani_lab() -> void:
 	_text("ACCURACY", Vector2(82, 372), 14, MUTED)
 	_text("%.1f%%" % (session.accuracy() * 100), Vector2(82, 408), 26, Style.TEAL)
 	_text("GOLD = NEXT", Vector2(82, 477), 16, Style.GOLD)
-	_text("Aim, then click once.", Vector2(82, 507), 14, MUTED)
+	_text("Click or %s / %s" % [shell.key_name("circle_1"), shell.key_name("circle_2")], Vector2(82, 507), 14, MUTED)
 	_text("%d / %d" % [session.perfect + session.good + session.missed, session.notes.size()], Vector2(977, 280), 22)
 	_text("CIRCLES", Vector2(977, 305), 14, MUTED)
 	if running and preparation_left <= 0:
@@ -418,6 +430,7 @@ func _fret_text(mask: int) -> String:
 			names.append(shell.key_name("guitar_%d" % (lane + 1)))
 	return " + ".join(names)
 
+# Choose the chord for this time, showing the first shape early so the player can prepare.
 func _current_guitar_chord() -> Dictionary:
 	var chords: Array[Dictionary] = Charts.guitar_chords()
 	for chord in chords:
@@ -425,6 +438,7 @@ func _current_guitar_chord() -> Dictionary:
 			return chord
 	return chords.back()
 
+# Show the current chord, the next shape, and the time remaining before switching.
 func _draw_guitar_chord(left: float, lane_width: float) -> void:
 	var chords: Array[Dictionary] = Charts.guitar_chords()
 	var index := 0
@@ -456,11 +470,13 @@ func refresh_bindings() -> void:
 func _return_to_battle() -> void:
 	shell.return_from_rhythm_lab()
 
+# Refresh held keys and exclude paused time from the clock used after a track has ended.
 func sync_after_pause(duration_usec: int) -> void:
 	held_mask = shell.held_mask(instrument)
 	if audio_ended_at >= 0:
 		audio_ended_at += duration_usec
 
+# Practice saves remember the instrument, rather than resuming halfway through a phrase.
 func make_save() -> Dictionary:
 	return {"instrument": instrument, "summary": "Rhythm Lab · " + instrument.capitalize()}
 

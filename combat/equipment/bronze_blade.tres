@@ -1,0 +1,10 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://combat/battle_equipment.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "Bronze Longsword"
+slot = "Weapon"
+description = "A plain bronze sword, worn smooth by years of practice. Its balanced grip makes it dependable in close quarters."
+strength = 4

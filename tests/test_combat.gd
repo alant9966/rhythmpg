@@ -19,7 +19,7 @@ func run() -> void:
 	var battle = Rules.new()
 	battle.party.resize(2)
 	var event: Dictionary = battle.apply_player(0, battle.actions(0)[0], -1, 0)
-	check(event.amount == 0 and battle.enemy.hp == 650 and event.missed, "Zero accuracy misses without damage")
+	check(event.amount == 0 and battle.enemy.hp == battle.enemy.max_hp and event.missed, "Zero accuracy misses without damage")
 	reset_duo(battle)
 	event = battle.apply_player(0, battle.actions(0)[0], -1, 1)
 	check(event.amount == 108 and event.perfect, "Perfect attack adds a critical multiplier")
@@ -47,12 +47,12 @@ func run() -> void:
 	check(battle.party[0].shield == 51 and battle.party[1].shield == 51, "Perfect shield adds 50% potency")
 	battle.turn_cursor = 2
 	event = battle.apply_enemy()
-	check(event.hits[0].amount == 0 and battle.party[0].shield == 26, "Shield absorbs enemy hit before HP")
+	check(event.hits[0].amount == 0 and battle.party[0].shield == 10, "Shield absorbs enemy hit before HP")
 	reset_duo(battle)
 	battle.apply_player(0, battle.actions(0)[3], -1, 0.5)
 	battle.turn_cursor = 2
 	event = battle.apply_enemy()
-	check(event.hits[0].amount == 16 and not battle.party[0].guard, "Guard strength scales with accuracy and consumes next hit")
+	check(event.hits[0].amount == 26 and not battle.party[0].guard, "Guard strength scales with accuracy and consumes next hit")
 	reset_duo(battle)
 	battle.party[0].hp = 50
 	battle.turn_cursor = 1
@@ -102,7 +102,7 @@ func run() -> void:
 	check(scene.phase == "select" and scene.heroes.size() == 3, "Combat scene initializes editor actors")
 	scene.choose_action(1)
 	check(scene.phase == "select" and scene.battle.turn_cursor == 1 and not scene.rhythm.active, "Warrior command waits without a performance or cost")
-	check(scene.battle.enemy.hp == 650 and scene.battle.party[0].mp == 24, "Planning applies no damage or resource costs")
+	check(scene.battle.enemy.hp == scene.battle.enemy.max_hp and scene.battle.party[0].mp == 24, "Planning applies no damage or resource costs")
 	scene.choose_action(2)
 	check(scene.phase == "target", "Healing opens ally target selection")
 	scene._show_commands()
@@ -116,12 +116,12 @@ func run() -> void:
 	check(scene.phase == "victory" and scene.battle.enemy.hp == 0, "Full encounter reaches victory via both instruments")
 	scene.restart()
 	bench_maro(scene)
-	check(scene.phase == "select" and scene.battle.enemy.hp == 650 and scene.battle.tonics == 2, "Replay resets battle and inventory")
+	check(scene.phase == "select" and scene.battle.enemy.hp == scene.battle.enemy.max_hp and scene.battle.tonics == 2, "Replay resets battle and inventory")
 	scene.choose_action(0)
 	scene.choose_action(3)
 	check(scene.rhythm.instrument == "guitar", "First acting ally starts guitar after all commands")
-	await create_timer(scene.rhythm.EMPTY_RUNWAY_SECONDS + scene.rhythm.END + 1.2).timeout
-	check(scene.battle.enemy.hp == 650 and scene.resonance == [0.0], "Actual no-input audio performance misses at execution")
+	await create_timer(scene.rhythm.EMPTY_RUNWAY_SECONDS + scene.rhythm.end_seconds + 1.2).timeout
+	check(scene.battle.enemy.hp == scene.battle.enemy.max_hp and scene.resonance == [0.0], "Actual no-input audio performance misses at execution")
 	check(await Helpers.finish_round(scene), "Remaining rhythm and enemy action finish round")
 	scene.restart()
 	bench_maro(scene)
@@ -137,11 +137,11 @@ func run() -> void:
 	scene.choose_action(3)
 	play_perfect(scene.rhythm)
 	check(await Helpers.finish_round(scene), "Shield and piano guard resolve around enemy action")
-	check(scene.battle.party[0].hp == 180 and scene.battle.party[0].shield == 26 and scene.battle.party[1].guard_strength == 1.0, "Shield absorption and guard survive interleaved enemy turn")
+	check(scene.battle.party[0].hp == 180 and scene.battle.party[0].shield == 10 and scene.battle.party[1].guard_strength == 1.0, "Shield absorption and guard survive interleaved enemy turn")
 	scene.restart()
 	bench_maro(scene)
 	scene.battle.party[1].hp = 0
-	scene._update_poses()
+	scene.roster.update_poses(scene.battle)
 	scene.choose_action(4)
 	scene.choose_target(1)
 	check(await Helpers.finish_round(scene), "Tonic-only round completes without a minigame")
@@ -154,15 +154,15 @@ func run() -> void:
 	bench_maro(scene)
 	check(not scene.rhythm.active and scene.battle.party[0].mp == 24 and scene.phase == "select", "Restart cancels active execution performance without stale costs")
 	# Verify packed effect coordinates against the actual supplied image dimensions.
-	for spec in scene.EFFECTS.values():
-		var texture: Texture2D = load(spec[0])
-		var metadata := FileAccess.get_file_as_string(str(spec[0]).replace(".png", ".txt"))
+	for spec in scene.effects.DEFINITIONS.values():
+		var texture: Texture2D = load(spec.texture_path)
+		var metadata := FileAccess.get_file_as_string(str(spec.texture_path).replace(".png", ".txt"))
 		var valid := true
 		for line in metadata.split("\n", false):
 			var values := line.strip_edges().split(" = ")[1].split(" ", false)
 			valid = valid and int(values[0]) + int(values[2]) <= texture.get_width()
 			valid = valid and int(values[1]) + int(values[3]) <= texture.get_height()
-		check(valid, "Effect atlas rectangles stay within " + str(spec[0]))
+		check(valid, "Effect atlas rectangles stay within " + str(spec.texture_path))
 	scene.restart()
 	bench_maro(scene)
 	scene.battle.party[0].hp = 0
@@ -170,7 +170,7 @@ func run() -> void:
 	scene.battle._check_outcome()
 	scene._show_outcome()
 	check(scene.phase == "defeat", "Scene renders defeat state")
-	scene.bgm.stop()
+	scene.audio.music.stop()
 	scene.rhythm.cancel()
 	scene.queue_free()
 	await create_timer(0.2).timeout
@@ -207,7 +207,7 @@ func play_perfect(rhythm: Node) -> void:
 			key(rhythm, code, true)
 			if note.duration == 0:
 				key(rhythm, code, false)
-	rhythm.time = Rhythm.END
+	rhythm.time = rhythm.end_seconds
 	rhythm._process(0.01)
 
 func key(node: Node, code: int, pressed: bool) -> void:
@@ -223,5 +223,5 @@ func reset_duo(battle: RefCounted) -> void:
 func bench_maro(scene: Node) -> void:
 	# Keep the original two-character encounter scenarios as regressions.
 	scene.battle.party[2].hp = 0
-	scene._update_poses()
+	scene.roster.update_poses(scene.battle)
 	scene._show_commands()

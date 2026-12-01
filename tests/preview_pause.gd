@@ -24,7 +24,7 @@ func run() -> void:
 		await shot(page)
 	shell.resume_game(false)
 	scene.rhythm.cancel()
-	scene.bgm.stop()
+	scene.audio.music.stop()
 	scene.queue_free()
 	await create_timer(0.1).timeout
 	quit()

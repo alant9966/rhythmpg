@@ -37,14 +37,14 @@ func run() -> void:
 	check(root.gui_get_focus_owner() != null, "Menu supports keyboard focus navigation")
 	var clock: float = scene.stage.elapsed
 	await create_timer(0.15).timeout
-	check(is_equal_approx(scene.stage.elapsed, clock) and scene.bgm.stream_paused, "Pause freezes stage and audio")
+	check(is_equal_approx(scene.stage.elapsed, clock) and scene.audio.music.stream_paused, "Pause freezes stage and audio")
 	for page in ["controls", "guide", "saves", "quit", "main"]:
 		shell._show_page(page)
 		check(shell.is_open and shell.page == page, "Pause page opens: " + page)
 	shell.resume_game()
 	check(paused and shell.resume_left > 0, "Resume has a preparation countdown")
 	await create_timer(1.0).timeout
-	check(not paused and not shell.is_open and not scene.bgm.stream_paused, "Resume restores game and audio")
+	check(not paused and not shell.is_open and not scene.audio.music.stream_paused, "Resume restores game and audio")
 	shell.open_menu()
 	shell.resume_game()
 	shell._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
@@ -64,7 +64,7 @@ func run() -> void:
 	scene.choose_action(1)
 	scene.choose_action(0)
 	scene.choose_action(0)
-	check(scene.rhythm.preparation_left > 0 and not scene.rhythm.player.playing, "Combat prepares before playing audio")
+	check(scene.rhythm.preparation_left > 0 and not scene.rhythm.audio.player.playing, "Combat prepares before playing audio")
 	scene.rhythm._input(key(KEY_D))
 	scene.rhythm._input(key(KEY_F))
 	scene.rhythm._input(key(KEY_DOWN))
@@ -76,14 +76,14 @@ func run() -> void:
 	check(is_equal_approx(scene.rhythm.preparation_left, preparation), "Global pause freezes preparation countdown")
 	shell.resume_game(false)
 	await create_timer(2.5).timeout
-	check(scene.rhythm.preparation_left == 0 and scene.rhythm.player.playing, "Countdown launches actual chart audio")
+	check(scene.rhythm.preparation_left == 0 and scene.rhythm.audio.player.playing, "Countdown launches actual chart audio")
 	var song: float = scene.rhythm.time
 	shell.open_menu()
 	await create_timer(0.2).timeout
-	check(is_equal_approx(scene.rhythm.time, song) and scene.rhythm.player.stream_paused, "Pause freezes active rhythm clock and audio")
+	check(is_equal_approx(scene.rhythm.time, song) and scene.rhythm.audio.player.stream_paused, "Pause freezes active rhythm clock and audio")
 	check(shell.save_slot(1) == "Saved in slot 1.", "Create combat save slot")
 	var saved := shell.read_slot(1)
-	check(saved.payload.enemy.hp == 650 and saved.payload.turn == 2, "Mid-action save uses command checkpoint")
+	check(saved.payload.enemy.hp == saved.payload.enemy.max_hp and saved.payload.turn == 2, "Mid-action save uses command checkpoint")
 	check(scene.valid_save(saved.payload), "Serialized combat snapshot validates")
 	var invalid: Dictionary = saved.payload.duplicate(true)
 	invalid.party[0].hp = -1
@@ -131,7 +131,7 @@ func run() -> void:
 	check(scene.battle.party[0].hp == 180 and scene.phase == "enemy", "Enemy timers remain frozen behind menu")
 	shell.resume_game(false)
 	await create_timer(1.6).timeout
-	check(scene.battle.party[0].hp == 155 and scene.phase == "select", "Enemy action resumes exactly once")
+	check(scene.battle.party[0].hp == 139 and scene.phase == "select", "Enemy action resumes exactly once")
 	# Practice shares bindings, preparation, pause, and save/load.
 	change_scene_to_file("res://scenes/rhythm_lab.tscn")
 	await process_frame

@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://combat/command_button.gd" id="1"]
+
+[sub_resource type="StyleBoxFlat" id="Normal"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="Selected"]
+bg_color = Color(0.898, 0.863, 0.784, 1)
+
+[sub_resource type="StyleBoxFlat" id="Pressed"]
+bg_color = Color(0.773, 0.682, 0.482, 1)
+
+[node name="CommandRow" type="Button"]
+custom_minimum_size = Vector2(286, 31)
+offset_right = 286.0
+offset_bottom = 31.0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("Normal")
+theme_override_styles/disabled = SubResource("Normal")
+theme_override_styles/hover = SubResource("Normal")
+theme_override_styles/focus = SubResource("Selected")
+theme_override_styles/pressed = SubResource("Pressed")
+script = ExtResource("1")

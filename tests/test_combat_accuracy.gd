@@ -31,7 +31,7 @@ func run() -> void:
 			var action: Dictionary = battle.actions(actor)[index]
 			var event: Dictionary = battle.apply_player(actor, action, 0 if action.target == "ally" else -1, 0)
 			check(event.missed and event.amount == 0 and not event.perfect, "%s zero accuracy misses" % action.name)
-			check(battle.enemy.hp == 650 and battle.enemy.burn_turns == 0 and battle.enemy.exposed_turns == 0, "%s miss does not damage or debuff" % action.name)
+			check(battle.enemy.hp == battle.enemy.max_hp and battle.enemy.burn_turns == 0 and battle.enemy.exposed_turns == 0, "%s miss does not damage or debuff" % action.name)
 			check(battle.party[0].hp == 50 and battle.party[1].hp == 50 and battle.party[0].shield == 0 and not battle.party[actor].guard and battle.party[0].haste == 0 and battle.enemy.slow == 0, "%s miss grants no support" % action.name)
 			check(battle.party[actor].mp == 12 - action.cost, "%s miss spends its MP cost without recovery" % action.name)
 	# Every integer accuracy 1..99 scales direct damage monotonically without bonus.
@@ -81,7 +81,8 @@ func run() -> void:
 	check(battle.party[0].hp == 100 and battle.party[0].mp == 6, "Perfect heal also restores six MP")
 	for actor in range(2):
 		battle = state(actor)
-		battle.party[actor].mp = 0
+		for hero in battle.party:
+			hero.mp = 0
 		battle.apply_player(actor, battle.actions(actor)[3], -1, 1)
 		check(battle.party[actor].guard_strength == 1 and battle.party[actor].mp == 8, "Perfect guard fully protects actor %d and recovers eight MP" % actor)
 		battle.round_number = 1 if actor == 0 else 2
@@ -113,7 +114,7 @@ func run() -> void:
 			check(valid and session.accuracy() == 1 and session.is_complete(), "%s variation %d is valid and perfectly playable" % [mode, variation])
 		check(unique.size() == 6, mode + " has six distinct beatmaps")
 	# Shuffle bags are independent per instrument, cover all maps, and avoid repeats.
-	var rhythm = Rhythm.new()
+	var rhythm = load("res://scenes/components/combat_rhythm.tscn").instantiate()
 	root.add_child(rhythm)
 	await process_frame
 	rhythm.rng.seed = 4721

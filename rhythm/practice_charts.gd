@@ -13,6 +13,7 @@ const CombatMaps = preload("res://combat/combat_beatmaps.gd")
 static func beat_seconds(instrument: String) -> float:
 	return 60.0 / GUITAR_BPM if instrument == "guitar" else BEAT
 
+# Define three-second chord shapes separately from the strum timing.
 static func guitar_chords() -> Array[Dictionary]:
 	var chords: Array[Dictionary] = []
 	# S+D -> D+F -> S+F -> S+D. One finger stays down at each change.
@@ -24,6 +25,7 @@ static func guitar_chords() -> Array[Dictionary]:
 static func phrase_end(instrument: String) -> float:
 	return 20.0 * BEAT if instrument == "timpani" else (15.0 if instrument == "guitar" else 26.0 * BEAT)
 
+# Build longer practice phrases using the same note format as the shorter combat challenges.
 static func make_chart(instrument: String, variation: int = 0) -> Array[Dictionary]:
 	var notes: Array[Dictionary] = []
 	if instrument == "piano":

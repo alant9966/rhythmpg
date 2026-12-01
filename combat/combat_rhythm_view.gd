@@ -11,6 +11,7 @@ static func text(view: Control, value: String, point: Vector2, px: int = 20, col
 static func centered(view: Control, value: String, bounds: Rect2, px: int, color: Color = Style.INK) -> void:
 	view.draw_string(view.font, bounds.position + Vector2(0, bounds.size.y * 0.5 + px * 0.35), value, HORIZONTAL_ALIGNMENT_CENTER, bounds.size.x, px, color)
 
+# Draw the dark overlay first. Draw the instrument only when the camera transition allows it.
 static func draw(view: Control) -> void:
 	if not view.font:
 		return
@@ -24,12 +25,14 @@ static func draw(view: Control) -> void:
 	elif view.instrument == "guitar":
 		guitar_board(view)
 	else:
+		text(view, "Aim with mouse · Click or %s / %s" % [view.shell.key_name("circle_1"), view.shell.key_name("circle_2")], Vector2(135, 600), 17, Style.MUTED)
 		if view.preparation_left <= 0:
 			Circles.draw(view, view.session.notes, view.time, Circles.COMBAT_AREA, view.font)
 	if view.preparation_left <= 0 and view.feedback != "READY":
 		centered(view, view.feedback.capitalize(), Rect2(110, 650, 640, 42), 26, Style.GOLD)
 	view.draw_set_transform(Vector2.ZERO)
 
+# Move notes toward the hit line using their remaining time; long notes also have hold tails.
 static func piano_board(view: Control) -> void:
 	const TOP := 190.0
 	const HIT := 550.0
@@ -60,6 +63,7 @@ static func piano_board(view: Control) -> void:
 			view.draw_rect(Rect2(x - 48, y - 9, 96, 18), COLORS[lane])
 	view.draw_line(Vector2(125, HIT), Vector2(715, HIT), Style.INK, 3)
 
+# Move strum arrows toward the hit line and show the fret combination to hold underneath.
 static func guitar_board(view: Control) -> void:
 	const HIT_X := 180.0
 	const CENTER_Y := 350.0
@@ -73,13 +77,17 @@ static func guitar_board(view: Control) -> void:
 			var x: float = HIT_X + (float(note.time) - view.time) / 1.15 * 530
 			if x < HIT_X - 30 or x > 735:
 				continue
-			view.draw_circle(Vector2(x, CENTER_Y), 31, Style.GOLD)
+			view.draw_circle(Vector2(x, CENTER_Y), 31, Strum.direction_color(int(note.direction)))
 			Strum.arrow(view, Vector2(x, CENTER_Y), int(note.direction), 47, Color("152031"))
 	for lane in range(3):
 		var bounds := Rect2(135 + lane * 195, 510, 180, 76)
 		Strum.fret(view, bounds, (int(view.chord_mask) & (1 << lane)) != 0, (int(view.held) & (1 << lane)) != 0)
 		centered(view, view.shell.key_name("guitar_%d" % (lane + 1)), bounds, 27)
-	Strum.arrow(view, Vector2(310, 618), 1, 25, Style.GOLD)
-	text(view, view.shell.key_name("strum_down"), Vector2(333, 625), 17, Style.MUTED)
-	Strum.arrow(view, Vector2(505, 618), -1, 25, Style.GOLD)
-	text(view, view.shell.key_name("strum_up"), Vector2(528, 625), 17, Style.MUTED)
+	# The key areas share their direction's note color; arrows still distinguish the shapes.
+	for direction in [1, -1]:
+		var x := 260.0 if direction == 1 else 455.0
+		var color := Strum.direction_color(direction)
+		view.draw_rect(Rect2(x, 596, 180, 45), Color(color, 0.14))
+		view.draw_rect(Rect2(x, 596, 180, 45), Color(color, 0.5), false, 1)
+		Strum.arrow(view, Vector2(x + 35, 618), direction, 25, color)
+		text(view, view.shell.key_name("strum_down" if direction == 1 else "strum_up"), Vector2(x + 58, 625), 17, color)

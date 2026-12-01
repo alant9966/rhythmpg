@@ -1,0 +1,11 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://combat/enemy_move.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "cataclysm"
+title = "Cataclysm"
+description = "Unleashes the stored storm against the whole party. Guard and shields reduce the damage."
+target_mode = "all"
+power = 88

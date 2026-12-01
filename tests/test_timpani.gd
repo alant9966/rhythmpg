@@ -88,7 +88,7 @@ func run() -> void:
 	battle.round_number = 3
 	event = battle.apply_enemy()
 	check(event.hits.size() == 3 and event.hits[2].target == 2, "Party-wide enemy attack reaches Maro")
-	battle.round_number = 4
+	battle.round_number = 9
 	check(battle.intent().target == 2, "Single-target enemy intent rotates to Maro")
 	battle.reset()
 	battle.turn_cursor = 2
@@ -106,14 +106,14 @@ func run() -> void:
 	check(scene.heroes.size() == 3 and scene.heroes[2].has_timpani, "Maro sprite and drums are staged")
 	scene.choose_action(0)
 	scene.choose_action(0)
-	check(scene.phase == "select" and scene.battle.turn_cursor == 2 and scene.battle.queued_actions.size() == 2 and scene.battle.enemy.hp == 650, "First two selections wait for Maro without rhythm")
+	check(scene.phase == "select" and scene.battle.turn_cursor == 2 and scene.battle.queued_actions.size() == 2 and scene.battle.enemy.hp == scene.battle.enemy.max_hp, "First two selections wait for Maro without rhythm")
 	var saved: Dictionary = JSON.parse_string(JSON.stringify(scene.make_save()))
 	check(scene.valid_save(saved), "Serialized three-member queue can be saved while Maro plans")
 	scene.restore_save(saved)
 	check(scene.battle.turn_cursor == 2 and scene.battle.queued_actions.size() == 2, "Three-member queue restores its third planning slot")
 	scene.choose_action(1)
 	await reach_maro(scene)
-	check(scene.phase == "rhythm" and scene.rhythm.instrument == "timpani" and scene.rhythm.samples.size() == 4, "Maro launches CircleStrike with drum audio")
+	check(scene.phase == "rhythm" and scene.rhythm.instrument == "timpani" and scene.rhythm.audio.samples.size() == 4, "Maro launches CircleStrike with drum audio")
 	scene.rhythm.preparation_left = 0
 	var first: Dictionary = scene.rhythm.session.notes[0]
 	scene.rhythm.time = first.time
@@ -125,11 +125,11 @@ func run() -> void:
 		scene.rhythm.time = note.time
 		mouse_click(scene.rhythm, center(note, area))
 	check(scene.rhythm.session.accuracy() == 1.0, "Combat mouse events score all six circles")
-	scene.rhythm.time = Rhythm.END
+	scene.rhythm.time = scene.rhythm.end_seconds
 	scene.rhythm._process(0)
 	await wait_for_round(scene, 2)
 	check(scene.history.size() == 4 and scene.history[3].begins_with("Thunder Roll") and scene.battle.enemy.stagger_turns == 1, "Third action resolves after enemy and stores stagger for its next response")
-	check(scene.battle.enemy.hp == 534 and scene.battle.party[2].mp == 22 and scene.battle.party[0].hp == 155, "Timpani resolution applies damage and round costs once")
+	check(scene.battle.enemy.hp == scene.battle.enemy.max_hp - 116 and scene.battle.party[2].mp == 22 and scene.battle.party[0].hp == 139, "Timpani resolution applies damage and round costs once")
 	scene.restart()
 	scene.battle.party[2].hp = 70
 	scene.choose_action(0)
@@ -173,7 +173,7 @@ func run() -> void:
 	scene = current_scene
 	check(scene.battle.party.size() == 3 and scene.battle.round_number == 2, "Lab return preserves three-party battle")
 	# The new audio clock actually completes with no input.
-	var rhythm = Rhythm.new()
+	var rhythm = load("res://scenes/components/combat_rhythm.tscn").instantiate()
 	root.add_child(rhythm)
 	await process_frame
 	var results: Array[Dictionary] = []
@@ -190,7 +190,7 @@ func run() -> void:
 	await create_timer(Rhythm.EMPTY_RUNWAY_SECONDS + Rhythm.END + 0.5).timeout
 	check(results.size() == 1 and results[0].accuracy == 0 and results[0].missed == 6, "Actual timpani audio run finishes and accounts for misses")
 	rhythm.queue_free()
-	scene.bgm.stop()
+	scene.audio.music.stop()
 	scene.rhythm.cancel()
 	scene.queue_free()
 	await create_timer(0.1).timeout

@@ -1,0 +1,51 @@
+extends RefCounted
+## Translate existing rule values into icons; no status is applied or aged here.
+const Enemy = preload("res://combat/battle_enemy.gd")
+const TEXTURES := {
+	"shield": preload("res://assets/ui/status/shield.svg"),
+	"guard": preload("res://assets/ui/status/guard.svg"),
+	"haste": preload("res://assets/ui/status/haste.svg"),
+	"slow": preload("res://assets/ui/status/slow.svg"),
+	"burn": preload("res://assets/ui/status/burn.svg"),
+	"exposed": preload("res://assets/ui/status/exposed.svg"),
+	"stagger": preload("res://assets/ui/status/stagger.svg"),
+	"charge": preload("res://assets/ui/status/charge.svg"),
+	"fury": preload("res://assets/ui/status/fury.svg"),
+}
+
+static func entries(entity: Dictionary, enemy: bool = false) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if entity.hp <= 0:
+		return result
+	if int(entity.get("shield", 0)) > 0:
+		result.append(_entry("shield", "Barrier" if enemy else "Shield", entity.shield, true,
+			"Absorbs %d damage before HP. Burning bypasses enemy barriers." % entity.shield))
+	if bool(entity.get("guard", false)):
+		result.append(_entry("guard", "Guard", 1, true,
+			"Reduces the next hit by %d%%. Also protects shields from Shattering Strike." % roundi(entity.guard_strength * 100)))
+	for kind in ["haste", "slow"]:
+		if int(entity.get(kind, 0)) > 0:
+			var amount := int(entity[kind])
+			var rounds := int(entity.get(kind + "_turns", 0))
+			result.append(_entry(kind, kind.capitalize(), rounds, kind == "haste",
+				"%s%d DEX; %d full round(s) remaining. The application round does not count." % ["+" if kind == "haste" else "−", amount, rounds]))
+	if int(entity.get("burn_turns", 0)) > 0:
+		result.append(_entry("burn", "Burn", entity.burn_turns, false,
+			"Lose %d HP at the start of each of the next %d enemy actions, even through a barrier." % [entity.burn, entity.burn_turns]))
+	if int(entity.get("exposed_turns", 0)) > 0:
+		result.append(_entry("exposed", "Exposed", entity.exposed_turns, false,
+			"Takes %d%% extra direct damage for %d enemy action(s)." % [roundi(entity.exposed * 100), entity.exposed_turns]))
+	if int(entity.get("stagger_turns", 0)) > 0:
+		result.append(_entry("stagger", "Staggered", entity.stagger_turns, false,
+			"Skips the next enemy action. An already charged storm stays charged."))
+	if enemy and bool(entity.get("charging", false)):
+		result.append(_entry("charge", "Charging Cataclysm", 1, true,
+			"The next unstaggered enemy action hits the entire party hard. Prepare Guard, shields, or Stagger."))
+	if enemy and Enemy.is_furious(entity):
+		result.append(_entry("fury", "Fury", 0, true,
+			"Below %d%% HP: enemy attacks deal %d%% more raw damage." % [roundi(Enemy.encounter.fury_threshold * 100), roundi((Enemy.encounter.fury_multiplier - 1) * 100)]))
+	return result
+
+static func _entry(id: String, title: String, amount: int, beneficial: bool, description: String) -> Dictionary:
+	return {"id": id, "title": title, "texture": TEXTURES[id], "amount": str(amount) if amount > 0 else "",
+		"color": Color("8fb9a2") if beneficial else Color("d19085"), "tooltip": title + "\n" + description}

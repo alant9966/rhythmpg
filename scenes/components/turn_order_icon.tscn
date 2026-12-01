@@ -1,0 +1,72 @@
+[gd_scene format=3 uid="uid://lxbr5xluud58"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4j2dt"]
+bg_color = Color(0.14509805, 0.14901961, 0.12156863, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+corner_detail = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_k0su6"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.77254903, 0.68235296, 0.48235294, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+corner_detail = 12
+
+[node name="TurnOrderIcon" type="Control" unique_id=653122791]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 48.0
+offset_bottom = 48.0
+mouse_filter = 2
+
+[node name="Mask" type="Panel" parent="." unique_id=1142297368]
+clip_children = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_4j2dt")
+
+[node name="Portrait" type="TextureRect" parent="Mask" unique_id=952820742]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Border" type="Panel" parent="." unique_id=1476439557]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_k0su6")
+
+[node name="Instrument" type="TextureRect" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 17.0
+offset_top = 51.0
+offset_right = 31.0
+offset_bottom = 65.0
+mouse_filter = 1
+expand_mode = 1
+stretch_mode = 5

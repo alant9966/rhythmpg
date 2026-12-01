@@ -67,8 +67,8 @@ func run() -> void:
 	lab.mode_button.pressed.emit()
 	await settle_scene()
 	scene = current_scene
-	check(scene.battle.enemy.hp == 650 and scene.phase == "select", "Standalone lab returns to fresh encounter")
-	scene.bgm.stop()
+	check(scene.battle.enemy.hp == scene.battle.enemy.max_hp and scene.phase == "select", "Standalone lab returns to fresh encounter")
+	scene.audio.music.stop()
 	scene.rhythm.cancel()
 	scene.queue_free()
 	await create_timer(0.1).timeout

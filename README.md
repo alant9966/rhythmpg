@@ -2,7 +2,8 @@
 
 Press **F5** to play the complete encounter in `scenes/combat.tscn`. Rowan uses
 the supplied warrior sprite and guitar; Lyra uses the mage sprite and piano;
-Maro uses the fighter sprite and timpani.
+Maro uses the fighter sprite and timpani. Rowan and Lyra currently have no
+battlefield instrument drawings; Maro retains his timpani props.
 The Hollow Warden uses `Monster_4 SV Battler.png`, against `forest_clearing.png`.
 This is a fully 2D scene with a receding painted ground, staggered positions and
 sprite scales, contact shadows, light shafts, and motes. Ambient color tint and
@@ -16,17 +17,28 @@ and defeat poses; packed effect atlases provide impacts, fire, shielding, and he
   edit keybindings, read the rhythm guide, or exit from this menu. **P** is a
   second pause shortcut by default. The scene, enemy timers, animations, and
   audio all freeze. Resume includes a 0.85-second countdown to ready your hands.
-- Click a command or press **1–5**. Healing and tonics then ask for ally **1/2/3**.
+- The main menu offers **Skills, Stats, Items, Equipment, Back**. Use arrows
+  and Enter, hover/click, or **1–5** for the visible rows. Skills opens the
+  character's instrument actions; Items offers shared HP/MP potions. Ally-targeted
+  actions then ask for ally **1/2/3**.
+- **Backspace / Back** exits a submenu or targeting. From the main menu it
+  releases the previous ally's planned choice so you can select again.
+- **Stats** shows HP/MP, DEF, STR, INT, LUK, and DEX. DEF reduces enemy damage;
+  DEX sets turn order. STR, INT, and LUK are display-only placeholders for later
+  melee, magic, and EXP/loot progression. Equipment descriptions and bonuses
+  are previews only; inspecting them never changes stats or spends a turn.
 - **Plan the whole party first:** choose each living ally's command and target.
-  No rhythm runs during planning. Allies and the Warden then share a speed-based
+  No rhythm runs during planning. Allies and the Warden then share a DEX-based
   action sequence. Each ally plays their rhythm **immediately before their action**;
-  its score applies at once. Items execute without a performance. The order UI is
-  hidden; party cards show selected commands without predicting the action order.
+  its score applies at once. Items execute without a performance. Small circular portraits in the top right show the active action and the
+  remaining order, animating when haste or slow changes their positions.
+  Completed actions leave the strip; a new round restores the living combatants.
 - **Warrior:** hold the displayed **S/D/F** shape for the whole action and strum
   with **Down/Up arrows**. Combat chooses among six strumming patterns; follow
   the actual arrow sequence shown for the current action.
 - **Mage:** use **D/F/J/K** for the falling notes, chords, and brief holds.
-- **Percussionist:** **left-click** the numbered circles in order. Click when
+- **Percussionist:** aim with the mouse and **left-click or press D/F** to hit
+  the numbered circles in order. Hit when
   the shrinking ring reaches the circle edge. The next target is gold.
 - Combat performances stay **inside the battlefield**. A gentle camera move places
   the active ally beside the rhythm playfield, keeps them bright, and dims the
@@ -34,8 +46,10 @@ and defeat poses; packed effect atlases provide impacts, fire, shielding, and he
   play. Only the gameplay, keybindings, and brief hit judgments remain; skill titles
   and descriptions are hidden. Piano lanes,
   guitar frets/strums, and timpani circles use the open space on the left.
-  Timing stays the same: a two-second empty preparation, **120 BPM**, a
-  **0.65-second pickup**, and one bar (**2.65 seconds** of performance).
+  A two-second empty preparation leads into a skill-specific difficulty tier:
+  **100 BPM / 4 notes** for simple actions, **120 BPM / 6–8 notes** for standard
+  skills, and **144 BPM / 12–16 notes** for advanced skills. Sustains add scoring
+  opportunities beyond the note count. Performances last about **2.65–3.88 seconds**.
   Rhythm Lab retains its teaching layout, one-second opening, and longer charts.
 - Focus loss also opens global pause. **Backspace** deliberately resolves a
   combat performance at 0% accuracy; the action spends its turn and MP but has
@@ -61,7 +75,7 @@ under `user://saves`, written via a temporary file with a backup during replacem
 Invalid saves are rejected before the current scene changes.
 
 Combat saves capture the **latest planning point**, including HP/MP, shields,
-guard, speed effects, enemy HP/statuses, round, tonics, selected commands, targets,
+guard, DEX effects, enemy HP/statuses, round, shared HP/MP potions, selected commands, targets,
 and performance history. Saving during a rhythm or action sequence restores
 the last planning point before execution. Earlier selections stay selected;
 the final command is selected again before replaying the sequence. This prevents duplicate damage or item
@@ -72,12 +86,12 @@ Earlier two-member combat saves add Maro when loaded.
 
 ### Example combat rules
 
-| Character | HP / MP | ATK / MAG / DEF / SPD | Actions |
+| Character | HP / MP | ATK / MAG / DEF / DEX | Actions |
 | --- | --- | --- | --- |
 | Rowan, warrior / guitar | 180 / 24 | 24 / 8 / 14 / 15 | Downstroke; Rending Riff (6 MP); Iron Chorus (4 MP) |
 | Lyra, mage / piano | 124 / 32 | 10 / 30 / 8 / 12 | Spark; Flame Sonata (8 MP); Mending Chord (7 MP) |
 | Maro, percussionist / timpani | 148 / 28 | 28 / 14 / 12 / 10 | Drumstrike; Thunder Roll (8 MP); Rallying Beat (6 MP) |
-| Hollow Warden | 650 HP | ATK 39 / DEF 12 / RES 10 / SPD 13 | Telegraphed Heavy Cleave; every third round, Dissonant Wave hits the party |
+| Hollow Warden | 1,200 HP | ATK 55 / DEF 12 / RES 10 / DEX 13 | Cleave, mana drain, slowing waves, barriers, a charged party attack, and shield breaking |
 
 Planning proceeds in party order, skipping fallen allies. Action resolution uses
 all combatants' effective speed (normally Rowan 15 → Warden 13 → Lyra 12 → Maro 10).
@@ -88,8 +102,9 @@ and its rhythm, and victory/defeat cancels the rest of the sequence.
 Heroes recover 2 MP each at the start of the next planning round, once per round.
 **Guard / Recover also launches the character's
 instrument minigame**; its protection and MP recovery depend on accuracy.
-Two shared Field Tonics restore 65 HP or revive a fallen ally with 55 HP.
-Queued tonics reserve shared stock so two allies cannot promise the same item.
+Two shared HP potions restore 65 HP or revive a fallen ally with 55 HP.
+Two shared MP potions restore 12 MP to a living ally. Queued potions reserve
+shared stock so allies cannot promise the same item.
 Items and MP are spent once, when the action executes. A revived ally rejoins
 planning next round. Victory cancels remaining actions without charging them.
 Perfect expose, shielding, healing, and guard take effect in execution order,
@@ -108,13 +123,13 @@ damage afterward. Exactly **100%** adds a skill-specific bonus; 99% does not.
 | --- | --- | --- |
 | Downstroke | 72 damage | Critical ×1.5: 108 damage |
 | Spark | 84 magic damage | Critical ×1.5: 126 damage |
-| Rending Riff | 112 damage and up to -4 enemy SPD | Expose: +25% incoming damage for 2 enemy turns |
+| Rending Riff | 112 damage and up to -4 enemy DEX | Expose: +25% incoming damage for 2 enemy turns |
 | Flame Sonata | 130 magic damage | Burn: 18 HP at the start of each of 2 enemy turns |
 | Iron Chorus | 34 shield HP for each living ally | ×1.5 shield potency: 51 HP |
 | Mending Chord | 80 HP to one living ally | Also restore 6 MP to that ally |
 | Drumstrike | 80 damage | Critical ×1.5: 120 damage |
 | Thunder Roll | 116 damage | Stagger: skip the Warden’s next response |
-| Rallying Beat | 4 MP and up to +4 SPD to each living ally | Also heal each living ally by 20 HP |
+| Rallying Beat | 4 MP and up to +4 DEX to each living ally | Also heal each living ally by 20 HP |
 | Guard / Recover | 75% next-hit reduction and up to 4 MP, scaled by accuracy | Fully block the next hit and recover up to 8 MP |
 
 For example, a 50% Downstroke deals 36 damage; a 50% guard reduces the next hit
@@ -128,7 +143,7 @@ positive accuracy); 0% creates no effect. They last through the application
 round and the next two full rounds, and expire at round boundaries. Reapplying
 refreshes duration and keeps the stronger magnitude. Haste and slow coexist;
 effective speed is base speed + haste - slow, with a minimum of 1. Dissonant
-Wave also inflicts -3 SPD on each surviving ally for the same duration. A perfect
+Wave also inflicts -3 DEX on each surviving ally for the same duration. A perfect
 Thunder Roll staggers the Warden's next action, even if it has already acted
 this round.
 
@@ -157,8 +172,10 @@ Rhythm controls and notes reveal only after the HUD reaches zero opacity. Hidden
 rhythm input is not judged, and chart playback waits if the transition outlasts
 the normal preparation. The camera timing and framing remain unchanged.
 A ScreenBackdrop TextureRect covers the entire viewport behind the moving stage,
-including wide-screen margins. Command buttons and beatmap notes retain their
-script-driven implementation for the next UI migration pass.
+including wide-screen margins. Command rows, nested menu panels, status icons,
+and utility/target controls now live in reusable editor-authored scenes. Beatmap
+notes retain their script-driven drawing. See [combat/README.md](combat/README.md)
+for node ownership and editor setup.
 
 Typography pairs `ui/display_font.tres` (Palatino/Georgia/Noto Serif) headings
 with the shared scalable body font and theme in `ui/clear_font.tres` and
@@ -186,17 +203,37 @@ so their typography and placement remain consistent at different window sizes.
 
 ### Beatmap variety
 
-`combat/combat_beatmaps.gd` supplies **six distinct short maps per instrument**.
-Each action, including guard, draws a randomized map from its instrument's
-shuffle bag: all six appear before the bag refills, and the first map of a new
-bag cannot repeat the previous map. Guitar keeps one chord shape through the
-action while varying downstrokes, alternating eighths, folk, island, and
-syncopated patterns. Piano varies rising/falling phrases, repeated notes,
-arpeggios, chord pulses, and brief holds. Timpani varies both the placement and
-timing of six hits across patterns such as crescents, zigzags, and orbits. The
-overlay shows the current map's
-name, actual strum pattern, and the skill's perfect bonus. Tempo and phrase
-length are unchanged; the longer Rhythm Lab teaching charts remain available.
+`combat/combat_beatmaps.gd` supplies **six variations for each instrument and
+skill difficulty** (54 combat maps). Each instrument/tier has its own shuffle bag;
+all six appear before it refills, with no immediate repeat across bag boundaries.
+
+| Difficulty | Tempo / length | Notes | Current actions |
+| --- | --- | --- | --- |
+| Simple | 100 BPM / 4 beats | 4 | Basic attacks and Guard / Recover |
+| Standard | 120 BPM / 4 beats | 6–8 | Iron Chorus and Mending Chord |
+| Advanced | 144 BPM / 8 beats | 12–16 | Rending Riff, Flame Sonata, Thunder Roll, Rallying Beat |
+
+Simple piano uses single taps; higher tiers add chords, arpeggios, and holds.
+Guitar keeps one held fret shape per action and uses familiar down/up patterns,
+with denser eighth-note strums on harder skills. Simple timpani uses four nearby
+circles; harder maps add hits, syncopation, and longer pointer paths. Advanced
+phrases stay under four seconds, before the existing empty preparation.
+
+Skill previews display the tier and BPM. The playfield stays free of titles and
+extra panels. Judgement windows, calibration, scoring, and perfect bonuses are
+unchanged. Backing audio and note sounds follow the selected tempo.
+
+Open `combat/rhythm_profiles/rules.tres` in the Inspector to tune MP/power
+thresholds and explicit action exceptions. Basic attacks/Guard are forced simple;
+Rallying Beat is advanced for its party-wide MP/DEX and perfect-heal effects.
+Other skills become advanced at 8 MP or power 40, standard at 4 MP, and simple
+below that. The three profile resources beside it expose tempo and phrase length.
+Rhythm Lab retains its longer teaching charts.
+
+Run `godot --headless --path . --script tests/test_skill_rhythm.gd` for all-tier
+chart validity, perfect/miss scoring, skill assignment, shuffle bags, and audio
+timing checks. `python tools/generate_practice_audio.py --combat-only` rebuilds
+only the short two-bar combat backing tracks used at each playback speed.
 
 The always-running `global/game_shell.gd` autoload owns pause, controls, settings,
 and save/load. The battle is split into `combat/battle_state.gd` (rules), `combat/combat_scene.gd`
@@ -329,3 +366,47 @@ phrases against actual audio playback, including preparation, pause and completi
 
 Optional visual check: `godot --path . --rendering-method gl_compatibility
 --script tests/preview_rhythm.gd` writes preview PNGs under `tests/`.
+
+`godot --headless --path . --script tests/test_combat_components.gd` checks the
+save codec independently of a scene, cancellation of an awaited presentation,
+and restart after an attack impact. Runtime effect-atlas frames are cached and
+validated by the Effects node; rhythm audio players are authored in their own
+reusable scene rather than created by the controller.
+
+`tests/test_battle_menu.gd` checks nested navigation, read-only stats/equipment,
+shared item reservations and execution, DEF/DEX behavior, and older-save migration.
+`tests/preview_battle_menu.gd` renders each section and a wider viewport for layout review.
+
+`tests/test_instruments_and_circle_keys.gd` verifies the swapped HUD rows,
+removal of the guitar/piano props, and mouse/D/F input (including remapping,
+preparation, pause, and resized canvases). It uses a SubViewport cursor and runs
+headlessly without moving the operating-system mouse.
+
+### Warden strategy and status icons
+
+The default eight-round rotation is **Heavy Cleave → Siphoning Aria → Dissonant
+Wave → Ironbark Ward → Gathering Storm → Shattering Strike → Dissonant Wave →
+Siphoning Aria**, then it repeats. A stored charge replaces the next unstaggered
+action with **Cataclysm**, so the normal sixth-round Shattering Strike is replaced
+when the charge succeeds. Stagger delays the storm rather than clearing it.
+
+Use Guard or shields to prepare for Cataclysm. Fully blocked hits prevent the
+wave's slow and Siphon's MP drain. Guard also preserves a shield against
+Shattering Strike. Ironbark absorbs 120 direct damage; lingering burn bypasses
+it. Below 35% HP, Fury increases the Warden's raw attack damage by 20%.
+
+Small square icons beneath the boss card and each ally's MP bar show active
+statuses. Hover for the effect and duration; corner counters show remaining
+rounds/actions or shield HP. Icons hide with their cards on nested menus and
+while ally-target buttons occupy the same space.
+
+Guitar down cues use warm amber and up cues use cool blue, including the key
+areas, moving notes, and practice patterns. Both directions retain full arrows.
+
+`tests/test_enemy_and_statuses.gd` covers enemy interactions, status icons and
+lifetimes, saves, and simulated balance. `tests/simulate_encounter.gd` prints
+sample basic/strategic results at several accuracy levels. At 75% accuracy the
+current sample basic-attack policy loses in 7 rounds; a resource-aware support
+policy wins in 10. These deterministic samples are an initial tuning aid, not a
+substitute for player playtesting. `tests/preview_statuses.gd` renders the icons,
+strum colors, barrier, and charge presentation.

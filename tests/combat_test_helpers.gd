@@ -5,8 +5,8 @@ const Circles = preload("res://rhythm/circle_visuals.gd")
 static func prepare(rhythm: Node) -> void:
 	# Fast-forward only the visual intro when testing input/scoring directly.
 	var battle = rhythm.get_parent()
-	if battle.has_method("draw_hud") and not rhythm.gameplay_revealed:
-		battle.focus_tween.custom_step(battle.rhythm_focus_in_seconds + battle.rhythm_hud_fade_seconds + 0.1)
+	if battle.has_node("RhythmFocus") and not rhythm.gameplay_revealed:
+		battle.focus.transition.custom_step(battle.focus.zoom_in_seconds + battle.focus.hud_fade_seconds + 0.1)
 
 static func perfect(rhythm: Node) -> void:
 	prepare(rhythm)
@@ -19,7 +19,7 @@ static func perfect(rhythm: Node) -> void:
 			while rhythm.instrument == "piano" and (1 << lane) != int(note.mask):
 				lane += 1
 			rhythm.session.press(note.time, lane, note.mask, note.direction)
-	rhythm.time = Rhythm.END
+	rhythm.time = rhythm.end_seconds
 	rhythm.held = 15
 	rhythm._process(0)
 

@@ -24,7 +24,7 @@ func run() -> void:
 		var actor = actors[index]
 		var valid_frame: bool = actor.sprite.frame != frames[index] if actor == scene.foe else actor.sprite.frame == frames[index]
 		check(valid_frame and actor.sprite.offset == Vector2.ZERO and actor.sprite.scale == Vector2.ONE, "Idle uses real frames or static pose, never transform oscillation: " + actor.name)
-	check(scene.font.multichannel_signed_distance_field and scene.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR, "Text uses scalable font and smooth filtering")
+	check(load("res://ui/clear_font.tres").multichannel_signed_distance_field and scene.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR, "Text uses scalable font and smooth filtering")
 	check(scene.heroes[0].texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST and scene.stage.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "Sprites retain pixel filtering")
 	check(not scene.stage.has_node("Foreground") and not scene.stage.has_node("Atmosphere/BackgroundTint") and scene.get_node("Battlefield/Background").modulate == Color.WHITE, "Ambient tint and added foliage are removed")
 	for actor in scene.heroes:
@@ -35,7 +35,7 @@ func run() -> void:
 	scene.choose_action(0)
 	scene.choose_action(0)
 	await create_timer(0.25).timeout
-	check(scene.stage.scale.x > 1 and scene.stage.scale.x < scene.rhythm_camera_zoom, "Focus eases in gradually")
+	check(scene.stage.scale.x > 1 and scene.stage.scale.x < scene.focus.camera_zoom, "Focus eases in gradually")
 	check(scene.hud.modulate.a == 1.0, "HUD stays opaque while zoom-in leaves lower background uncovered")
 	check(not scene.rhythm.gameplay_visible() and not scene.rhythm.gameplay_revealed, "Playfield is hidden throughout HUD and camera transition")
 	var event := InputEventKey.new()
@@ -44,10 +44,10 @@ func run() -> void:
 	scene.rhythm.preparation_left = 0
 	scene.rhythm._input(event)
 	check(scene.rhythm.session.stray_inputs == 0 and scene.rhythm.session.perfect == 0, "Hidden playfield accepts no rhythm judgments")
-	await create_timer(scene.rhythm_focus_in_seconds).timeout
-	check(scene.focused_actor == scene.heroes[0] and scene.heroes[0].z_index > scene.rhythm.z_index and not scene.heroes[0].z_as_relative, "Only real active actor is above dimmer")
+	await create_timer(scene.focus.zoom_in_seconds).timeout
+	check(scene.focus.active_actor == scene.heroes[0] and scene.heroes[0].z_index > scene.rhythm.z_index and not scene.heroes[0].z_as_relative, "Only real active actor is above dimmer")
 	check(scene.stage.scale.x > 1 and scene.heroes[0].scale.x > base_scale.x, "Performance zooms battlefield and active actor")
-	check((scene.stage.position + scene.heroes[0].position * scene.stage.scale).is_equal_approx(scene.rhythm_actor_feet), "Actor is framed beside open playfield")
+	check((scene.stage.position + scene.heroes[0].position * scene.stage.scale).is_equal_approx(scene.focus.actor_feet), "Actor is framed beside open playfield")
 	await process_frame
 	check(scene.rhythm.gameplay_visible() and is_zero_approx(scene.hud.modulate.a), "Gameplay reveals only once HUD is fully transparent")
 	var shell = root.get_node("GameShell")
@@ -59,29 +59,29 @@ func run() -> void:
 	shell.resume_game(false)
 	Helpers.perfect(scene.rhythm)
 	check(scene.phase == "focus_return" and scene.rhythm.presentation_outro and scene.history.is_empty(), "Performance returns to full view before applying action")
-	await create_timer(scene.rhythm_focus_out_seconds * 0.5).timeout
-	check(scene.stage.scale.x > 1 and scene.stage.scale.x < scene.rhythm_camera_zoom and scene.rhythm.presentation_weight > 0 and scene.rhythm.presentation_weight < 1, "Return zoom and tint fade continuously")
+	await create_timer(scene.focus.zoom_out_seconds * 0.5).timeout
+	check(scene.stage.scale.x > 1 and scene.stage.scale.x < scene.focus.camera_zoom and scene.rhythm.presentation_weight > 0 and scene.rhythm.presentation_weight < 1, "Return zoom and tint fade continuously")
 	check(is_equal_approx(scene.hud.modulate.a, 1.0), "HUD returns before zoom-out exposes unpainted bottom")
 	var returning_position: Vector2 = scene.stage.position
 	shell.open_menu()
 	await create_timer(0.15).timeout
 	check(scene.stage.position == returning_position, "Pause freezes zoom-out")
 	shell.resume_game(false)
-	await create_timer(scene.rhythm_focus_out_seconds * 0.5 + scene.rhythm_hud_fade_seconds + 0.08).timeout
-	check(scene.focused_actor == null and scene.stage.scale == Vector2.ONE and scene.heroes[0].scale == base_scale and scene.heroes[0].z_as_relative, "Performance restores actor and camera before attack")
+	await create_timer(scene.focus.zoom_out_seconds * 0.5 + scene.focus.hud_fade_seconds + 0.08).timeout
+	check(scene.focus.active_actor == null and scene.stage.scale == Vector2.ONE and scene.heroes[0].scale == base_scale and scene.heroes[0].z_as_relative, "Performance restores actor and camera before attack")
 	check(await Helpers.finish_round(scene), "All focused instruments still execute")
 	scene.choose_action(0)
 	scene.choose_action(0)
 	scene.choose_action(0)
 	await create_timer(0.1).timeout
 	scene.restart()
-	check(scene.focused_actor == null and scene.stage.position == Vector2.ZERO and scene.stage.scale == Vector2.ONE and scene.heroes[0].z_index == 4, "Restart interrupts focus tween and restores original scene")
+	check(scene.focus.active_actor == null and scene.stage.position == Vector2.ZERO and scene.stage.scale == Vector2.ONE and scene.heroes[0].z_index == 4, "Restart interrupts focus tween and restores original scene")
 	await create_timer(0.4).timeout
 	check(scene.stage.position == Vector2.ZERO and scene.heroes[0].scale == base_scale, "Interrupted tween cannot restore stale focus")
 	# A wide viewport gives the fitted root a left offset; tint must cover it too.
 	root.size = Vector2i(1800, 900)
 	await Helpers.settle(self)
-	var backdrop_coverage: Rect2 = scene.screen_backdrop.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, scene.screen_backdrop.size)
+	var backdrop_coverage: Rect2 = scene.get_node("ScreenBackdrop").get_global_transform_with_canvas() * Rect2(Vector2.ZERO, scene.get_node("ScreenBackdrop").size)
 	check(backdrop_coverage.grow(0.01).encloses(scene.rhythm.get_viewport_rect()), "Forest backdrop covers viewport margins at wide aspect ratios")
 	var coverage: Rect2 = scene.rhythm.get_global_transform_with_canvas() * scene.rhythm.dimmer_rect()
 	check(coverage.encloses(scene.rhythm.get_viewport_rect()), "Tint covers viewport and left/right letterbox strips")
@@ -91,9 +91,9 @@ func run() -> void:
 	Helpers.perfect(scene.rhythm)
 	await create_timer(0.2).timeout
 	scene.restart()
-	await create_timer(scene.rhythm_focus_out_seconds + scene.rhythm_hud_fade_seconds + 0.15).timeout
-	check(scene.phase == "select" and scene.history.is_empty() and scene.focused_actor == null and not scene.rhythm.visible, "Restart during zoom-out cancels pending action and restores tint")
-	scene.bgm.stop()
+	await create_timer(scene.focus.zoom_out_seconds + scene.focus.hud_fade_seconds + 0.15).timeout
+	check(scene.phase == "select" and scene.history.is_empty() and scene.focus.active_actor == null and not scene.rhythm.visible, "Restart during zoom-out cancels pending action and restores tint")
+	scene.audio.music.stop()
 	scene.rhythm.cancel()
 	scene.queue_free()
 	await create_timer(0.1).timeout

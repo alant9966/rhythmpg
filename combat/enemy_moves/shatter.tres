@@ -1,0 +1,12 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://combat/enemy_move.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "shatter"
+title = "Shattering Strike"
+description = "Targets the weakest living ally and breaks their shield before dealing damage. Guard protects the shield."
+target_mode = "lowest_hp"
+power = 70
+break_shields = true
