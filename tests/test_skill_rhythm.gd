@@ -103,7 +103,7 @@ func run() -> void:
 			rhythm.start_action(state.party[actor].instrument, action)
 			var profile := Difficulty.for_action(action)
 			check(rhythm.profile == profile and is_equal_approx(rhythm.end_seconds, Difficulty.end_seconds(profile)), action.name + " starts the selected live profile")
-			check(is_equal_approx(rhythm.audio.player.pitch_scale, Difficulty.tempo_scale(profile)) and rhythm.audio.voices.all(func(voice): return is_equal_approx(voice.pitch_scale, rhythm.audio.player.pitch_scale)), action.name + " keeps backing and notes at the same speed")
+			check(is_equal_approx(rhythm.audio.player.pitch_scale, Difficulty.tempo_scale(profile)) and rhythm.audio.voices.all(func(voice): return is_equal_approx(voice.pitch_scale, 1.0)), action.name + " changes only the silent clock speed, preserving percussion timbre")
 			check(rhythm.audio.player.stream.get_length() > (rhythm.end_seconds + 0.25) * Difficulty.tempo_scale(profile), action.name + " audio lasts beyond the final judgement")
 	for tier in ["simple", "standard", "advanced"]:
 		rhythm.start("piano", "Clock test", 3, "", tier)

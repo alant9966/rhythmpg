@@ -269,13 +269,13 @@ musical length at the new tempo, and timpani's second bar retraces its path to
 avoid an oversized jump between phrases. Difficulty does not tighten judgement
 windows or change combat damage formulas.
 
-`RhythmAudio` adjusts the existing authored players' pitch/speed consistently for
-the backing and samples. Its clock converts source playback seconds back to real
-seconds before applying audio buffering/calibration. Combat backing tracks have
-two bars plus a tail; regenerate only these using the audio generator's
-`--combat-only` option. The host's `lead_seconds` and `end_seconds` now come from
-the selected profile; `LEAD`, `BEAT`, and `END` describe only the legacy standard
-chart API used by practice/tests. Runtime callers should use `end_seconds`.
+`RhythmAudio` uses an inaudible stream as its speaker-aligned timing clock and
+shared percussion from `rhythm/hit_sounds.tres`. Only the silent clock's speed
+follows difficulty; hit sounds stay at natural pitch. Its clock converts source
+seconds to real seconds before applying buffering/calibration. The independent
+BGM does not restart, seek, or change pitch with a rhythm challenge. The host's
+`lead_seconds` and `end_seconds` come from the selected profile; `LEAD`, `BEAT`,
+and `END` describe only the standard chart API. Runtime callers use `end_seconds`.
 
 `tests/test_skill_rhythm.gd` covers every generated map, chronological perfect
 play including hold releases, no-input misses, live skill profiles, tempo-aware
@@ -349,7 +349,7 @@ Use `test_charge_release.gd` for real queue-to-impact timing and cancellation;
 
 RhythmTiming centralizes the source pickup and visual travel durations. The
 combat charts now begin at a 1.8-second source pickup instead of 0.65 seconds;
-the three generated combat backing tracks were rebuilt with the same change.
+the silent clock preserves this pickup independently of the BGM.
 At the fastest current tier this still leaves enough time for the full guitar,
 piano, or circle approach. No notes are initially revealed halfway down a lane,
 and circles enter individually rather than appearing in an opening batch.
@@ -361,3 +361,26 @@ camera and actor transforms, so even the short fade follows movement correctly.
 The existing portrait-card frame is unaffected. Tune Actor Ring Fade Seconds on
 the authored HUD node. Note-entry tests cover all instrument/tier/variation
 combinations and the fade/position behavior.
+
+
+## BGM and per-hit percussion
+
+Combat's authored Audio/BattleMusic stream is `dungeon_theme_1.wav`, looping via
+BattleAudio. Rhythm Lab has its own authored BackgroundMusic player using the
+same track; mode changes only reset its silent timing player. Default practice
+and combat share `rhythm/hit_sounds.tres`, which exposes four quiet percussion
+samples and `timing_silence.wav` in the Inspector. The silence contains no click,
+metronome, or backing music; retaining an audio clock preserves latency handling
+without coupling the chart to the BGM. No beatmap synchronization was added.
+
+The note pool's authored sprite scale is now 1.0, and PerformanceNotes draws small
+halos/glints. ChargedRelease exposes Visual Scale (default 1.25) and adds stronger
+trails and an impact sparkle even on non-perfect releases. These changes never
+alter charge duration, travel time, damage formulas, or scoring.
+
+Overworld music is a reusable AudioStreamPlayer scene instanced by both maps.
+The encounter trigger owns `enemy.gd`, now based on Node2D so it also supports
+Node2D containers with an exported Area2D reference. The old duplicate map-root
+encounter callback is removed; scene switching is deferred and guarded against
+repeated body-enter events. `test_music_and_encounter.gd` covers the saved maps
+and the actual map-to-combat transition.

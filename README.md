@@ -1,6 +1,7 @@
 # RhythmPG — woodland combat prototype
 
-Press **F5** to play the complete encounter in `scenes/combat.tscn`. Rowan uses
+Press **F5** to explore the overworld and enter the Warden encounter, or press
+**F6** with `scenes/combat.tscn` open to test combat directly. Rowan uses
 the supplied warrior sprite and guitar; Lyra uses the mage sprite and piano;
 Maro uses the fighter sprite and timpani. All three have a small instrument
 sprite from `assets/instruments/` floating gently beside them. The old drawn
@@ -225,7 +226,8 @@ two-second countdown.
 
 Skill previews display the tier and BPM. The playfield stays free of titles and
 extra panels. Judgement windows, calibration, scoring, and perfect bonuses are
-unchanged. Backing audio and note sounds follow the selected tempo.
+unchanged. The silent timing clock follows the selected tempo; BGM and
+percussion pitch remain independent.
 
 Open `combat/rhythm_profiles/rules.tres` in the Inspector to tune MP/power
 thresholds and explicit action exceptions. Basic attacks/Guard are forced simple;
@@ -237,7 +239,7 @@ Rhythm Lab retains its longer teaching charts.
 Run `godot --headless --path . --script tests/test_skill_rhythm.gd` for all-tier
 chart validity, perfect/miss scoring, skill assignment, shuffle bags, and audio
 timing checks. `python tools/generate_practice_audio.py --combat-only` rebuilds
-only the short two-bar combat backing tracks used at each playback speed.
+the older two-bar placeholder tracks, which default gameplay no longer plays.
 
 The always-running `global/game_shell.gd` autoload owns pause, controls, settings,
 and save/load. The battle is split into `combat/battle_state.gd` (rules), `combat/combat_scene.gd`
@@ -285,9 +287,9 @@ three-hero formation, combat circles, and Rhythm Lab.
 
 Open `project.godot` in Godot 4.7 and press **F6** on `scenes/rhythm_lab.tscn`,
 or enter **Rhythm Lab / F8** from combat.
-Choose Piano, Guitar, or Timpani, then click **Start phrase**. Listen to four
-count-in beats. Piano and guitar notes arrive at the hit line on the following
-beat; timpani circles use shrinking timing rings.
+Choose Piano, Guitar, or Timpani, then click **Start phrase**. Follow the visual
+countdown and incoming notes; successful hits play quiet percussion. Piano and
+guitar notes reach a hit line, while timpani uses shrinking timing rings.
 The lab uses the battle's forest backdrop, gold trim, and dark panels. The
 **Return to battle** button stays available at the top right while practicing.
 
@@ -335,7 +337,8 @@ Piano remains at **100 BPM**.
   a four-beat lead-in; guitar also defines three-second chord blocks.
 - `rhythm/rhythm_lab.gd`: visual host, keyboard and mouse input, audio clock, test controls.
 - `scenes/rhythm_lab.tscn`: independently instantiable practice scene.
-- `audio/`: original synthesized placeholder backing tracks and note samples.
+- `audio/bgm/`: supplied overworld/combat music. `audio/rhythm/`: light percussion
+  hit sounds and the inaudible timing stream. Older placeholder audio is unused.
   Python is **not** required to play. `python tools/generate_practice_audio.py`
   regenerates those assets using only Python's standard library.
 
@@ -352,7 +355,8 @@ start), `mask` (piano D=1/F=2/J=4/K=8; guitar S=1/D=2/F=4), `duration` (seconds)
 (piano=0, guitar down=1/up=-1). Use one entry per piano key, guitar strum, or timpani circle. For timpani, also
 set `position` to a normalized Vector2 inside the play area.
 Charts should be time-sorted with a count-in, and avoid same-lane overlapping holds.
-Default backing tracks use 100 BPM for piano and timpani, and 80 BPM for guitar; custom tempos require matching audio.
+Default charts use 100 BPM for piano and timpani and 80 BPM for guitar. Background
+music is independent; custom chart/backing pairs remain supported by the practice API.
 The host continues its clock silently if a custom chart outlasts the recording.
 
 Audio timing follows [Godot's speaker-aligned playback clock guidance](https://docs.godotengine.org/en/stable/tutorials/audio/sync_with_audio.html),
@@ -465,7 +469,7 @@ flight, missed phrases, and cancellation before impact.
 
 ### Readable note entrances and active-character ring
 
-Combat backing tracks and charts share a 1.8-second source pickup, giving the
+Combat charts use a 1.8-second source pickup on their silent timing clock, giving the
 first note its full travel time at every current difficulty tier. Piano notes
 enter at the top of the lanes; guitar arrows enter at the far right. CircleStrike
 introduces its first circle alone, with later circles appearing on their own
@@ -480,3 +484,33 @@ tracks the actual transformed character feet, so it cannot remain at an old
 screen position. Actor Ring Fade Seconds is editable on HUD in the Inspector.
 `tests/test_note_entry.gd` checks all 54 openings and the ring transitions;
 `tests/preview_note_entry.gd` renders the first two entrances for each instrument.
+
+
+### Music, percussion, and brighter effects
+
+Both overworld maps instance `scenes/components/overworld_music.tscn`, which plays
+and repeats `audio/bgm/field_theme_1.wav`. Combat and Rhythm Lab play
+`audio/bgm/dungeon_theme_1.wav`. The BGM runs at its original playback speed and
+is independent of the beatmap; no music/beatmap synchronization has been added.
+
+Default rhythm hosts no longer play the old metronome/backing phrases or pitched
+instrument samples. They share four quiet percussion transients through the
+Inspector-editable `rhythm/hit_sounds.tres`. An entirely silent stream supplies
+the existing audio clock, keeping scoring/calibration/pause behavior intact.
+Percussion pitch stays natural across difficulty tiers; guitar plays one sound
+per successful strum rather than stacking one per held fret. Practice mute
+covers its BGM and percussion. Regenerate the original percussion/silence assets
+with `python tools/generate_rhythm_hits.py`; the older placeholder generator's
+outputs are no longer used by the default game.
+
+Floating musical sprites are larger with soft halos and twinkling glints. Charged
+releases have a modest size increase, stronger strokes, and additional impact
+sparks. Visual Scale on ChargedRelease and Glow Opacity on PerformanceNotes are
+editable in the scene Inspector; gameplay timing and damage remain unchanged.
+
+`enemy.gd` now extends Node2D, making it safe for a Node2D container or Area2D.
+The actual overworld encounter area uses this script and connects its trigger
+once. It ignores non-player bodies and defers the combat scene change until the
+physics callback finishes. Containers can assign their Area2D through the
+Encounter Area property. `tests/test_music_and_encounter.gd` checks map loading,
+real encounter transitions, music selection/looping/pause, and percussion routing.

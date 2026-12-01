@@ -160,5 +160,9 @@ func run() -> void:
 	shell._input(key(KEY_ESCAPE))
 	await create_timer(1).timeout
 	check(not paused and not shell.is_open, "Esc closes main menu through resume countdown")
+	# Release the live BGM before the headless process shuts down its audio mixer.
+	lab.get_node("BackgroundMusic").stop()
+	lab.queue_free()
+	await create_timer(0.2).timeout
 	print("Shell checks: %d passed, %d failed" % [checks - failures, failures])
 	quit(1 if failures else 0)

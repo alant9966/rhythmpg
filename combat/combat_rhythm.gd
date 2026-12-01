@@ -238,9 +238,7 @@ func _input(event: InputEvent) -> void:
 	elif instrument == "guitar" and (shell.matches(event, "strum_up") or shell.matches(event, "strum_down")):
 		# Down strums use +1 and up strums use -1.
 		if session.press(now, 0, held, 1 if shell.matches(event, "strum_down") else -1):
-			for fret in range(3):
-				if held & (1 << fret):
-					_sound(fret)
+			_sound(0 if shell.matches(event, "strum_down") else 1)
 
 # Only judge clicks inside the timpani play area after preparation has finished.
 func click_circle(point: Vector2) -> bool:

@@ -7,7 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://ck4u8rx48i13g" path="res://assets/characters/mage.png" id="5_mage"]
 [ext_resource type="Texture2D" uid="uid://bv8yrkqmmn4f" path="res://assets/characters/fighter.png" id="6_fighter"]
 [ext_resource type="Texture2D" uid="uid://c4fmk6j1gd1r2" path="res://assets/enemies/Monster_4 SV Battler.png" id="7_warden"]
-[ext_resource type="AudioStream" uid="uid://bldprpyrk41ke" path="res://audio/battle_theme.wav" id="9_music"]
+[ext_resource type="AudioStream" path="res://audio/bgm/dungeon_theme_1.wav" id="9_music"]
 [ext_resource type="AudioStream" uid="uid://huik03vje4sy" path="res://audio/battle_impact.wav" id="10_impact"]
 [ext_resource type="Script" uid="uid://btydfyh6yx5mb" path="res://combat/battle_hud.gd" id="11_hud"]
 [ext_resource type="Texture2D" uid="uid://cf8j6a0wr578h" path="res://assets/characters/warrior.png" id="12_warrior"]

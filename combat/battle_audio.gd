@@ -1,6 +1,6 @@
 extends Node
 ## Battle music and impact playback. Streams and volumes stay in the editor.
-@export var performance_volume_db := -29.0
+@export var performance_volume_db := -19.0
 @onready var music: AudioStreamPlayer = $BattleMusic
 @onready var impact: AudioStreamPlayer = $ImpactSound
 var _normal_volume_db := -17.0
@@ -11,7 +11,7 @@ func _ready() -> void:
 	music.finished.connect(music.play)
 	music.play()
 
-# Lower battle music during an instrument challenge so its rhythm is easier to hear.
+# Slightly lower the BGM for hit feedback. Its playback never follows the beatmap clock.
 func set_performing(performing: bool) -> void:
 	music.volume_db = performance_volume_db if performing else _normal_volume_db
 

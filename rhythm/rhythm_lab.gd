@@ -5,6 +5,7 @@ const Shell = preload("res://global/game_shell.gd")
 ## consume performance_finished. Escape opens the global pause menu.
 signal performance_finished(result: Dictionary)
 
+const HIT_SOUNDS = preload("res://rhythm/hit_sounds.tres")
 const Charts = preload("res://rhythm/practice_charts.gd")
 const Session = preload("res://rhythm/rhythm_session.gd")
 const StrumVisuals = preload("res://rhythm/strum_visuals.gd")
@@ -69,6 +70,7 @@ func _ready() -> void:
 	music.finished.connect(func(): audio_ended_at = Time.get_ticks_usec())
 	for i in range(8):
 		var voice := AudioStreamPlayer.new()
+		voice.volume_db = -7.0
 		add_child(voice)
 		voices.append(voice)
 	session.judged.connect(_on_judged)
@@ -120,10 +122,8 @@ func _select(mode: String) -> void:
 	instrument = mode
 	session.setup(instrument, Charts.make_chart(instrument))
 	performance_end_time = Charts.phrase_end(instrument)
-	sounds.clear()
-	for lane in range(4):
-		sounds.append(load("res://audio/%s_%d.wav" % [instrument, lane]))
-	music.stream = load("res://audio/%s_practice.wav" % instrument)
+	sounds.assign(HIT_SOUNDS.samples)
+	music.stream = HIT_SOUNDS.timing_stream
 	piano_button.disabled = mode == "piano"
 	guitar_button.disabled = mode == "guitar"
 	timpani_button.disabled = mode == "timpani"
@@ -149,6 +149,8 @@ func start_performance(mode: String = "piano", chart: Array[Dictionary] = [], ba
 			performance_end_time = maxf(performance_end_time, float(note.time) + float(note.duration))
 	if backing:
 		music.stream = backing
+	# A caller-supplied backing should not compete with the default practice BGM.
+	$BackgroundMusic.stream_paused = backing != null
 	results.clear()
 	held_mask = 0
 	song_time = -0.1
@@ -172,6 +174,7 @@ func _reset() -> void:
 	running = false
 	paused = false
 	preparation_left = 0.0
+	$BackgroundMusic.stream_paused = false
 	hit_feedback.reset(instrument, true)
 	held_mask = 0
 	song_time = 0.0
@@ -191,9 +194,10 @@ func _toggle_pause() -> void:
 
 # Lower volume instead of stopping playback, so muting does not change rhythm timing.
 func _set_muted(value: bool) -> void:
+	$BackgroundMusic.volume_db = -80.0 if value else -19.0
 	music.volume_db = -80.0 if value else 0.0
 	for voice in voices:
-		voice.volume_db = -80.0 if value else 0.0
+		voice.volume_db = -80.0 if value else -7.0
 
 # Follow the audio the player hears, continuing time after a track ends if a custom chart needs longer.
 func _clock() -> float:
@@ -263,9 +267,7 @@ func _input(event: InputEvent) -> void:
 			_play_note(lane)
 	elif instrument == "guitar" and (shell.matches(event, "strum_down") or shell.matches(event, "strum_up")):
 		if session.press(time, 0, held_mask, 1 if shell.matches(event, "strum_down") else -1):
-			for fret in range(3):
-				if held_mask & (1 << fret):
-					_play_note(fret)
+			_play_note(0 if shell.matches(event, "strum_down") else 1)
 
 func click_circle(point: Vector2) -> bool:
 	if not running or instrument != "timpani" or paused or preparation_left > 0 or shell.is_open or not Circles.PRACTICE_AREA.has_point(point):
@@ -300,6 +302,7 @@ func _finish() -> void:
 	running = false
 	session.finished = true
 	music.stop()
+	$BackgroundMusic.stream_paused = false
 	results = session.result()
 	pause_button.disabled = true
 	feedback = "Phrase complete — replay or try the other instrument."
@@ -320,7 +323,7 @@ func _draw() -> void:
 	draw_line(Vector2(52, 91), Vector2(1148, 91), Style.GOLD, 1)
 	_text("PRACTICE MODE", Vector2(574, 142), 13, MUTED)
 	_text("CIRCLESTRIKE / TIMPANI" if instrument == "timpani" else ("CHORDFALL / PIANO" if instrument == "piano" else "STRUMLINE / GUITAR"), Vector2(52, 184), 14, Style.GOLD)
-	_text("%d BPM  /  4-BEAT COUNT-IN" % (Charts.GUITAR_BPM if instrument == "guitar" else Charts.BPM), Vector2(840, 183), 16, MUTED)
+	_text("%d BPM  /  PRACTICE PHRASE" % (Charts.GUITAR_BPM if instrument == "guitar" else Charts.BPM), Vector2(840, 183), 16, MUTED)
 	if instrument == "timpani":
 		_draw_timpani_lab()
 		_draw_footer()

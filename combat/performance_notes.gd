@@ -2,6 +2,7 @@ extends Node2D
 ## Visual energy earned by real note hits. This node never applies damage or statuses.
 @export var enemy: Node2D
 @export var float_height := 3.5
+@export_range(0.0, 0.5, 0.01) var glow_opacity := 0.18
 @onready var release_effect: Node2D = $ChargedRelease
 var _instrument := "guitar"
 @onready var pool: Array[Node] = $Particles.get_children()
@@ -86,6 +87,19 @@ func clear() -> void:
 	hit_count = 0
 	_time = 0.0
 	queue_redraw()
+
+# Soft halos and small glints make earned notes readable without covering the performer.
+func _draw() -> void:
+	for note in _notes:
+		var sprite: Sprite2D = note.sprite
+		if not sprite.visible or sprite.modulate.a <= 0:
+			continue
+		var alpha: float = sprite.modulate.a
+		draw_circle(sprite.position, 8, Color(_color, glow_opacity * alpha))
+		var glint: Vector2 = sprite.position + Vector2(7, -7 + sin(_time * 4 + note.index) * 2)
+		var color := Color(_color, alpha * (0.45 + sin(_time * 5 + note.index) * 0.2))
+		draw_line(glint - Vector2(2, 0), glint + Vector2(2, 0), color, 1.0, true)
+		draw_line(glint - Vector2(0, 2), glint + Vector2(0, 2), color, 1.0, true)
 
 func _process(delta: float) -> void:
 	_time += delta

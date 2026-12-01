@@ -1,6 +1,7 @@
 extends Node
 ## Audio clock and sample voices for a rhythm performance; nodes live in the scene.
 @onready var player: AudioStreamPlayer = $BackingTrack
+@export var sound_set: Resource = preload("res://rhythm/hit_sounds.tres")
 var voices: Array[AudioStreamPlayer] = []
 var tempo_scale := 1.0
 var samples: Array[AudioStream] = []
@@ -9,17 +10,15 @@ func _ready() -> void:
 	for voice in $Voices.get_children():
 		voices.append(voice as AudioStreamPlayer)
 
-# Load this instrument's backing track and note sounds, reusing the audio nodes from the scene.
-func load_instrument(instrument: String, speed: float = 1.0) -> void:
+# Reuse the scene audio nodes for an inaudible clock and shared percussion hit sounds.
+func load_instrument(_instrument: String, speed: float = 1.0) -> void:
 	stop()
 	tempo_scale = speed
 	player.pitch_scale = speed
 	for voice in voices:
-		voice.pitch_scale = speed
-	samples.clear()
-	for lane in range(4):
-		samples.append(load("res://audio/%s_%d.wav" % [instrument, lane]) as AudioStream)
-	player.stream = load("res://audio/combat_%s.wav" % instrument) as AudioStream
+		voice.pitch_scale = 1.0 # Percussion keeps its natural timbre at every difficulty.
+	samples.assign(sound_set.samples)
+	player.stream = sound_set.timing_stream
 	player.stream_paused = false
 
 func play_backing() -> void:

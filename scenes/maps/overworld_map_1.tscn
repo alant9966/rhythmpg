@@ -5,6 +5,10 @@
 [ext_resource type="Script" uid="uid://djvwo5dcwjiki" path="res://scenes/maps/overword_map_1.gd" id="3_8cxfk"]
 [ext_resource type="PackedScene" uid="uid://f56yifx0jtv3" path="res://scenes/enemies/static_enemy_1.tscn" id="4_8cxfk"]
 
+[ext_resource type="PackedScene" path="res://scenes/components/overworld_music.tscn" id="music_field"]
+
+[ext_resource type="Script" path="res://scenes/maps/enemy.gd" id="enemy_encounter"]
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_8cxfk"]
 texture = ExtResource("1_b5xha")
 0:0/0 = 0
@@ -395,6 +399,7 @@ limit_bottom = 640
 
 [node name="static_enemy_1" type="Area2D" parent="." unique_id=1381012154]
 position = Vector2(1.215, 0)
+script = ExtResource("enemy_encounter")
 
 [node name="enemy" parent="static_enemy_1" unique_id=533440349 instance=ExtResource("4_8cxfk")]
 position = Vector2(704, 429)
@@ -409,5 +414,6 @@ shape = SubResource("RectangleShape2D_eae6q")
 position = Vector2(947.5, 492)
 shape = SubResource("RectangleShape2D_od1pj")
 
-[connection signal="body_entered" from="static_enemy_1" to="." method="_static_enemy_one_area_entered"]
+[node name="OverworldMusic" parent="." instance=ExtResource("music_field")]
+
 [connection signal="body_entered" from="go_to_world_2" to="." method="_go_to_world_2_body_entered"]
