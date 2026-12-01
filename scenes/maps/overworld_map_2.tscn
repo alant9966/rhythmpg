@@ -5,6 +5,8 @@
 
 [ext_resource type="PackedScene" path="res://scenes/components/overworld_music.tscn" id="music_field"]
 
+[ext_resource type="Script" path="res://global/map_return.gd" id="map_return"]
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ardca"]
 texture = ExtResource("1_jsq7n")
 0:0/0 = 0
@@ -398,3 +400,6 @@ limit_right = 576
 limit_bottom = 752
 
 [node name="OverworldMusic" parent="." instance=ExtResource("music_field")]
+
+[node name="MapReturn" type="Node" parent="."]
+script = ExtResource("map_return")

@@ -384,3 +384,19 @@ Node2D containers with an exported Area2D reference. The old duplicate map-root
 encounter callback is removed; scene switching is deferred and guarded against
 repeated body-enter events. `test_music_and_encounter.gd` covers the saved maps
 and the actual map-to-combat transition.
+
+
+## Victory returns to exploration
+
+EncounterFlow is an autoload storing the map path, player path/position, and
+trigger path when enemy.gd starts combat. After the normal victory pose, the
+combat root waits Victory Return Delay in pausable game time and asks that
+service to return. Its run-ID check cancels the pending return after restart.
+Defeat does not leave combat automatically.
+
+The MapReturn node authored in each map registers it with GameShell and defers
+restoration until its actors are ready. Defeated encounter nodes are detached
+before being freed, removing their physics bodies before the player is moved
+back. This prevents collision recovery from pushing the returning player and
+prevents immediate retriggering. Cleared encounters are remembered for the
+current game session. Editor-launched combat falls back to overworld_map_1.

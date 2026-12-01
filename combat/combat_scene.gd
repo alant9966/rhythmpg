@@ -1,6 +1,8 @@
 extends Control
 ## Coordinates planning and action resolution. Child nodes own presentation and UI.
 const Rules = preload("res://combat/battle_state.gd")
+@export_range(0.25, 3.0, 0.05) var victory_return_delay := 1.25
+var _return_scheduled := false
 const Save = preload("res://combat/battle_save.gd")
 const Phase = preload("res://combat/battle_phase.gd")
 
@@ -257,10 +259,20 @@ func _show_outcome() -> void:
 		roster.celebrate(battle)
 	banner = "The path is clear." if phase == Phase.VICTORY else "The melody fades. Try a different arrangement."
 	menu.show_outcome()
+	if phase == Phase.VICTORY and not _return_scheduled:
+		_return_scheduled = true
+		_return_after_victory(_run_id)
+
+# Leave a moment for the victory pose. Pausing freezes this wait; restarting cancels it.
+func _return_after_victory(token: int) -> void:
+	await get_tree().create_timer(victory_return_delay, false).timeout
+	if token == _run_id and phase == Phase.VICTORY:
+		get_node("/root/EncounterFlow").return_after_victory()
 
 # Cancel the old battle before resetting its rules, visuals, audio, and menus.
 func restart() -> void:
 	_run_id += 1
+	_return_scheduled = false
 	focus.reset()
 	presentation.cancel()
 	performance_notes.clear()

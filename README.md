@@ -514,3 +514,21 @@ once. It ignores non-player bodies and defers the combat scene change until the
 physics callback finishes. Containers can assign their Area2D through the
 Encounter Area property. `tests/test_music_and_encounter.gd` checks map loading,
 real encounter transitions, music selection/looping/pause, and percussion routing.
+
+
+### Returning after victory
+
+Winning shows the victory pose briefly, then automatically returns to the map
+where the encounter began. EncounterFlow remembers the player's map position
+and removes the defeated enemy/trigger before restoring it, preventing an
+immediate repeat encounter. Cleared encounters remain removed while this game
+session runs. Combat opened directly in the editor returns to the first map.
+Defeat keeps the existing retry flow. Pause freezes the return delay, and restart
+cancels a pending return. The delay is editable as Victory Return Delay on the
+combat root (default 1.25 seconds).
+
+Both maps contain an authored MapReturn component. `global/encounter_flow.gd`
+holds the cross-scene context; the combat controller only requests the return
+after victory. `tests/test_victory_return.gd` exercises a real lethal action,
+position restoration, cleared collision/trigger removal, pause, restart,
+defeat, and the standalone-combat fallback.

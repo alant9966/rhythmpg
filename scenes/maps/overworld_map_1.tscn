@@ -9,6 +9,8 @@
 
 [ext_resource type="Script" path="res://scenes/maps/enemy.gd" id="enemy_encounter"]
 
+[ext_resource type="Script" path="res://global/map_return.gd" id="map_return"]
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_8cxfk"]
 texture = ExtResource("1_b5xha")
 0:0/0 = 0
@@ -415,5 +417,8 @@ position = Vector2(947.5, 492)
 shape = SubResource("RectangleShape2D_od1pj")
 
 [node name="OverworldMusic" parent="." instance=ExtResource("music_field")]
+
+[node name="MapReturn" type="Node" parent="."]
+script = ExtResource("map_return")
 
 [connection signal="body_entered" from="go_to_world_2" to="." method="_go_to_world_2_body_entered"]
