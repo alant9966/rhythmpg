@@ -20,9 +20,10 @@ const INK := Style.INK
 const MUTED := Style.MUTED
 const HIT_Y := 630.0
 const TOP_Y := 230.0
-const TRAVEL := 2.0
-const EMPTY_RUNWAY_SECONDS := 1.0
+const TRAVEL := 2.35
+const EMPTY_RUNWAY_SECONDS := 2.0
 
+@onready var hit_feedback: Control = $HitFeedback
 var session = Session.new()
 var instrument := "piano"
 var running := false
@@ -71,6 +72,7 @@ func _ready() -> void:
 		add_child(voice)
 		voices.append(voice)
 	session.judged.connect(_on_judged)
+	session.note_hit.connect(hit_feedback.hit)
 	piano_button = _button("01  PIANO", Rect2(52, 114, 160, 44), func(): _select("piano"))
 	guitar_button = _button("02  GUITAR", Rect2(224, 114, 160, 44), func(): _select("guitar"))
 	timpani_button = _button("03  TIMPANI", Rect2(396, 114, 160, 44), func(): _select("timpani"))
@@ -152,7 +154,9 @@ func start_performance(mode: String = "piano", chart: Array[Dictionary] = [], ba
 	song_time = -0.1
 	running = true
 	audio_ended_at = -1
-	feedback = "Listen to four count-in beats."
+	feedback = "Get ready."
+	hit_feedback.reset(mode, true)
+	hit_feedback.countdown_left = EMPTY_RUNWAY_SECONDS
 	preparation_left = EMPTY_RUNWAY_SECONDS
 	start_button.text = "Restart phrase"
 	pause_button.disabled = false
@@ -168,6 +172,7 @@ func _reset() -> void:
 	running = false
 	paused = false
 	preparation_left = 0.0
+	hit_feedback.reset(instrument, true)
 	held_mask = 0
 	song_time = 0.0
 	results.clear()
@@ -199,10 +204,13 @@ func _clock() -> float:
 
 # Leave an empty runway first, then advance scoring until the whole phrase has finished.
 func _process(delta: float) -> void:
-	feedback_life = maxf(0.0, feedback_life - delta)
+	if not paused:
+		feedback_life = maxf(0.0, feedback_life - delta)
+	hit_feedback.countdown_left = preparation_left
 	if running and not paused:
 		if preparation_left > 0:
 			preparation_left = maxf(0, preparation_left - delta)
+			hit_feedback.countdown_left = preparation_left
 			if preparation_left == 0:
 				music.play()
 			queue_redraw()
@@ -282,6 +290,7 @@ func _play_note(lane: int) -> void:
 	voices[0].play()
 
 func _on_judged(message: String, successful: bool) -> void:
+	hit_feedback.judge(message, successful)
 	feedback = message
 	feedback_color = Color("83e2c3") if successful else Color("ff9b93")
 	feedback_life = 0.65
@@ -419,7 +428,8 @@ func _draw_footer() -> void:
 		draw_style_box(_panel(), Rect2(370, 370, 460, 130))
 		_text("PAUSED", Vector2(530, 418), 28)
 		_text("Resume when you’re ready." if instrument == "timpani" else "Re-hold the keys you were playing.", Vector2(393, 465), 17, MUTED)
-	_text(feedback, Vector2(52, 746), 16, feedback_color)
+	if not running or feedback_life <= 0:
+		_text(feedback, Vector2(52, 746), 16, feedback_color)
 	_text("Esc pause menu    " + shell.key_name("back") + " reset", Vector2(52, 776), 15, MUTED)
 	_text("Timing offset", Vector2(832, 754), 15, MUTED)
 

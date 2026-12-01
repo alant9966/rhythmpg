@@ -1,0 +1,174 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://combat/performance_notes.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/performance/music_note.svg" id="2"]
+
+[ext_resource type="PackedScene" path="res://scenes/components/charged_release.tscn" id="3"]
+
+[node name="PerformanceNotes" type="Node2D"]
+z_index = 41
+z_as_relative = false
+script = ExtResource("1")
+
+[node name="Particles" type="Node2D" parent="."]
+
+[node name="Note00" type="Sprite2D" parent="Particles"]
+visible = false
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2")
+
+[node name="Note01" type="Sprite2D" parent="Particles"]
+visible = false
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2")
+
+[node name="Note02" type="Sprite2D" parent="Particles"]
+visible = false
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2")
+
+[node name="Note03" type="Sprite2D" parent="Particles"]
+visible = false
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2")
+
+[node name="Note04" type="Sprite2D" parent="Particles"]
+visible = false
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2")
+
+[node name="Note05" type="Sprite2D" parent="Particles"]
+visible = false
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2")
+
+[node name="Note06" type="Sprite2D" parent="Particles"]
+visible = false
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2")
+
+[node name="Note07" type="Sprite2D" parent="Particles"]
+visible = false
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2")
+
+[node name="Note08" type="Sprite2D" parent="Particles"]
+visible = false
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2")
+
+[node name="Note09" type="Sprite2D" parent="Particles"]
+visible = false
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2")
+
+[node name="Note10" type="Sprite2D" parent="Particles"]
+visible = false
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2")
+
+[node name="Note11" type="Sprite2D" parent="Particles"]
+visible = false
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2")
+
+[node name="Note12" type="Sprite2D" parent="Particles"]
+visible = false
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2")
+
+[node name="Note13" type="Sprite2D" parent="Particles"]
+visible = false
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2")
+
+[node name="Note14" type="Sprite2D" parent="Particles"]
+visible = false
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2")
+
+[node name="Note15" type="Sprite2D" parent="Particles"]
+visible = false
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2")
+
+[node name="Note16" type="Sprite2D" parent="Particles"]
+visible = false
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2")
+
+[node name="Note17" type="Sprite2D" parent="Particles"]
+visible = false
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2")
+
+[node name="Note18" type="Sprite2D" parent="Particles"]
+visible = false
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2")
+
+[node name="Note19" type="Sprite2D" parent="Particles"]
+visible = false
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2")
+
+[node name="Note20" type="Sprite2D" parent="Particles"]
+visible = false
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2")
+
+[node name="Note21" type="Sprite2D" parent="Particles"]
+visible = false
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2")
+
+[node name="Note22" type="Sprite2D" parent="Particles"]
+visible = false
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2")
+
+[node name="Note23" type="Sprite2D" parent="Particles"]
+visible = false
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2")
+
+[node name="Note24" type="Sprite2D" parent="Particles"]
+visible = false
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2")
+
+[node name="Note25" type="Sprite2D" parent="Particles"]
+visible = false
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2")
+
+[node name="Note26" type="Sprite2D" parent="Particles"]
+visible = false
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2")
+
+[node name="Note27" type="Sprite2D" parent="Particles"]
+visible = false
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2")
+
+[node name="Note28" type="Sprite2D" parent="Particles"]
+visible = false
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2")
+
+[node name="Note29" type="Sprite2D" parent="Particles"]
+visible = false
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2")
+
+[node name="Note30" type="Sprite2D" parent="Particles"]
+visible = false
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2")
+
+[node name="Note31" type="Sprite2D" parent="Particles"]
+visible = false
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2")
+
+[node name="ChargedRelease" parent="." instance=ExtResource("3")]

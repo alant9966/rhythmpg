@@ -44,10 +44,10 @@ static func draw(view: Control) -> void:
 	right(view, "%d / %d" % [view.battle.enemy.hp, view.battle.enemy.max_hp], Vector2(196, 168), 134, 14)
 	bar(view, Rect2(44, 181, 286, 5), view.displayed_enemy_hp / view.battle.enemy.max_hp, Color("a66f58"))
 
-	if view.battle.turn_cursor < view.battle.party.size() and view.battle.outcome.is_empty():
-		c.draw_set_transform(view.heroes[view.battle.turn_cursor].ground, 0, Vector2(1, 0.27))
-		c.draw_circle(Vector2.ZERO, 49, Color(view.actor_ring_color, 0.07))
-		c.draw_arc(Vector2.ZERO, 49, 0, TAU, 64, view.actor_ring_color, view.actor_ring_width)
+	if view.actor_ring_opacity > 0 and view.battle.turn_cursor >= 0 and view.battle.turn_cursor < view.heroes.size():
+		c.draw_set_transform(view.actor_ring_position(), 0, Vector2(1, 0.27))
+		c.draw_circle(Vector2.ZERO, 49, Color(view.actor_ring_color, 0.07 * view.actor_ring_opacity))
+		c.draw_arc(Vector2.ZERO, 49, 0, TAU, 64, Color(view.actor_ring_color, view.actor_ring_color.a * view.actor_ring_opacity), view.actor_ring_width)
 		c.draw_set_transform(Vector2.ZERO)
 
 	# One continuous lower menu, instead of three boxed status dashboards.

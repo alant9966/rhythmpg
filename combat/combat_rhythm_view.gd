@@ -3,6 +3,7 @@ extends RefCounted
 const Style = preload("res://rhythm/rhythm_theme.gd")
 const Strum = preload("res://rhythm/strum_visuals.gd")
 const Circles = preload("res://rhythm/circle_visuals.gd")
+const Timing = preload("res://rhythm/rhythm_timing.gd")
 const COLORS := [Color("88dbd3"), Color("abc7ff"), Color("d3b0ec"), Color("f5cf85")]
 
 static func text(view: Control, value: String, point: Vector2, px: int = 20, color: Color = Style.INK) -> void:
@@ -28,8 +29,6 @@ static func draw(view: Control) -> void:
 		text(view, "Aim with mouse · Click or %s / %s" % [view.shell.key_name("circle_1"), view.shell.key_name("circle_2")], Vector2(135, 600), 17, Style.MUTED)
 		if view.preparation_left <= 0:
 			Circles.draw(view, view.session.notes, view.time, Circles.COMBAT_AREA, view.font)
-	if view.preparation_left <= 0 and view.feedback != "READY":
-		centered(view, view.feedback.capitalize(), Rect2(110, 650, 640, 42), 26, Style.GOLD)
 	view.draw_set_transform(Vector2.ZERO)
 
 # Move notes toward the hit line using their remaining time; long notes also have hold tails.
@@ -51,11 +50,11 @@ static func piano_board(view: Control) -> void:
 			var lane := 0
 			while (1 << lane) != int(note.mask):
 				lane += 1
-			var y: float = HIT - (float(note.time) - view.time) / 0.85 * (HIT - TOP)
-			var tail: float = HIT - (float(note.time) + float(note.duration) - view.time) / 0.85 * (HIT - TOP)
+			var y: float = HIT - (float(note.time) - view.time) / Timing.PIANO_TRAVEL * (HIT - TOP)
+			var tail: float = HIT - (float(note.time) + float(note.duration) - view.time) / Timing.PIANO_TRAVEL * (HIT - TOP)
 			if note.state == "holding":
 				y = HIT
-			if y < TOP + 10 or tail > HIT + 22:
+			if y < TOP or tail > HIT + 22:
 				continue
 			var x := 200.0 + lane * 145
 			if note.duration > 0:
@@ -74,8 +73,9 @@ static func guitar_board(view: Control) -> void:
 		for note in view.session.notes:
 			if note.state == "done":
 				continue
-			var x: float = HIT_X + (float(note.time) - view.time) / 1.15 * 530
-			if x < HIT_X - 30 or x > 735:
+			var remaining: float = float(note.time) - view.time
+			var x: float = HIT_X + remaining / Timing.GUITAR_TRAVEL * (735.0 - HIT_X)
+			if remaining > Timing.GUITAR_TRAVEL or x < HIT_X - 30:
 				continue
 			view.draw_circle(Vector2(x, CENTER_Y), 31, Strum.direction_color(int(note.direction)))
 			Strum.arrow(view, Vector2(x, CENTER_Y), int(note.direction), 47, Color("152031"))

@@ -75,10 +75,12 @@ def generate_practice():
 def generate_combat():
     # Two bars at 120 BPM. Combat adjusts playback speed to match the selected tier.
     for instrument in ("piano", "guitar", "timpani"):
-        track = [0.0] * int(5.15 * RATE)
+        # Match RhythmTiming.SOURCE_PICKUP so notes enter from the playfield edge.
+        pickup = 1.8
+        track = [0.0] * int((pickup + 4.5) * RATE)
         tone(track, 0.04, 880, 0.06, 0.16)
         for beat in range(9):
-            start = 0.65 + beat * 0.5
+            start = pickup + beat * 0.5
             tone(track, start, 1000 if beat % 4 == 0 else 700, 0.04, 0.13)
             if beat < 8:
                 if instrument == "timpani":
@@ -88,7 +90,7 @@ def generate_combat():
         if instrument != "timpani":
             for freq in (261.6256, 329.6276, 391.9954):
                 for bar in range(2):
-                    tone(track, 0.65 + bar * 2.0, freq, 1.7, 0.035, instrument == "guitar")
+                    tone(track, pickup + bar * 2.0, freq, 1.7, 0.035, instrument == "guitar")
         write(f"combat_{instrument}.wav", track)
 
 

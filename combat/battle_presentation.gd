@@ -1,5 +1,5 @@
 extends Node
-## Animates already-resolved combat events. Never mutates HP, MP, or turn order.
+## Owns action timing and visuals. The scene applies rules only after windup reaches impact.
 signal caption_changed(message: String)
 const Actor = preload("res://combat/battle_actor.gd")
 const GOLD := Color("c5ae7b")
@@ -12,24 +12,51 @@ const BLUE := Color("98a6b8")
 @export var effects: Node2D
 @export var feedback: Control
 @export var audio: Node
+@export var performance_notes: Node2D
 var _generation := 0
 var _tweens: Array[Tween] = []
 
 func _ready() -> void:
-	assert(stage != null and roster != null and effects != null and feedback != null and audio != null, "Assign ActionPresentation dependencies in the Inspector.")
+	assert(stage != null and roster != null and effects != null and feedback != null and audio != null and performance_notes != null, "Assign ActionPresentation dependencies in the Inspector.")
+
+# Hold the charge until the actor swings/casts, then wait for that same attack to arrive.
+# Returning false lets restart/cancellation stop the scene before it applies any damage.
+func windup_player(actor: int, action: Dictionary, accuracy: float) -> bool:
+	var token := _generation
+	var hero: Node2D = roster.party[actor]
+	hero.play(Actor.Motion.GUARD if action.id == "guard" else hero.attack_motion)
+	var charged: bool = performance_notes.has_charge(hero) and accuracy > 0
+	var windup: float = performance_notes.release_effect.windup_seconds if charged else 0.18
+	_move_to(hero, hero.ground + Vector2(-22 if hero.lunges_on_attack else -10, -4), windup, Tween.TRANS_QUAD)
+	if not await _wait(windup, token):
+		return false
+	if charged and action.target == "enemy":
+		performance_notes.release_attack(str(action.id), accuracy == 1.0)
+		if not await _wait(performance_notes.release_effect.flight_seconds, token):
+			return false
+		performance_notes.release_effect.impact()
+	elif charged:
+		performance_notes.finish()
+		if not await _wait(0.18, token):
+			return false
+	else:
+		performance_notes.finish()
+	return token == _generation
 
 # Show an already-calculated skill result using movement, effects, sound, and floating text.
-func play_player(actor: int, action: Dictionary, target: int, event: Dictionary, state: BattleState) -> void:
+func play_player(actor: int, action: Dictionary, target: int, event: Dictionary, state: BattleState, wound_up: bool = false) -> void:
 	var token := _generation
 	var heroes: Array[Node2D] = roster.party
 	var foe: Node2D = roster.enemy
 	var accuracy: float = event.accuracy
-	heroes[actor].play(Actor.Motion.GUARD if action.id == "guard" else heroes[actor].attack_motion)
 	var enemy_action: bool = action.target == "enemy"
 	var origin: Vector2 = heroes[actor].ground
-	_move_to(heroes[actor], Vector2(foe.ground.x + 150, foe.ground.y + 20) if heroes[actor].lunges_on_attack and enemy_action else origin + Vector2(-18, -5), 0.18, Tween.TRANS_QUAD)
-	if not await _wait(0.18, token):
-		return
+	# Items and standalone presentation callers retain the short conventional windup.
+	if not wound_up:
+		heroes[actor].play(Actor.Motion.GUARD if action.id == "guard" else heroes[actor].attack_motion)
+		_move_to(heroes[actor], origin + Vector2(-18, -5), 0.18, Tween.TRANS_QUAD)
+		if not await _wait(0.18, token):
+			return
 	if event.missed:
 		var point: Vector2 = foe.position if enemy_action else (heroes[target].position if target >= 0 else origin)
 		feedback.show_popup("MISS", point + Vector2(0, -150), MUTED)
@@ -122,6 +149,7 @@ func enemy_windup() -> void:
 # Mark all earlier animations as outdated and stop their movement when restarting.
 func cancel() -> void:
 	_generation += 1
+	performance_notes.clear()
 	for tween in _tweens:
 		if tween.is_valid():
 			tween.kill()

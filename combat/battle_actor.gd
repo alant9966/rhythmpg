@@ -3,7 +3,6 @@ extends Node2D
 enum Motion { IDLE = 1, CHANT = 2, GUARD = 3, HURT = 4, ATTACK = 7,
 	DRUM = 9, CAST = 10, VICTORY = 13, DEFEAT = 17 }
 
-@export var has_timpani := false
 @export var idle_animation: StringName = &"idle"
 @export var attack_motion: Motion = Motion.ATTACK
 @export var preparation_motion: Motion = Motion.GUARD
@@ -11,7 +10,7 @@ enum Motion { IDLE = 1, CHANT = 2, GUARD = 3, HURT = 4, ATTACK = 7,
 @export var lunges_on_attack := false
 @onready var sprite: Sprite2D = $Sprite
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
-@onready var timpani: Node2D = $TimpaniProps
+@onready var instrument: Sprite2D = $Instrument
 var ground := Vector2.ZERO
 var motion := -1
 var flash := 0.0
@@ -43,6 +42,6 @@ func _process(delta: float) -> void:
 	sprite.modulate = Color(3, 1.5, 1.2) if flash > 0 else (Color("858595") if dead else Color.WHITE)
 	_sync_instrument()
 
-# Keep props on the real actor so camera focus, movement, and drawing order include them.
+# The instrument scene handles floating. Keep it attached during movement/focus, and hide it on defeat.
 func _sync_instrument() -> void:
-	timpani.visible = has_timpani and not dead
+	instrument.visible = instrument.texture != null and not dead

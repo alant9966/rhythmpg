@@ -103,7 +103,7 @@ func run() -> void:
 	root.add_child(scene)
 	current_scene = scene
 	await settle_scene()
-	check(scene.heroes.size() == 3 and scene.heroes[2].has_timpani, "Maro sprite and drums are staged")
+	check(scene.heroes.size() == 3 and scene.heroes[2].instrument.texture.resource_path == "res://assets/instruments/Drum.png", "Maro sprite and drums are staged")
 	scene.choose_action(0)
 	scene.choose_action(0)
 	check(scene.phase == "select" and scene.battle.turn_cursor == 2 and scene.battle.queued_actions.size() == 2 and scene.battle.enemy.hp == scene.battle.enemy.max_hp, "First two selections wait for Maro without rhythm")

@@ -21,7 +21,7 @@ command selection, speed order, rhythm timing, skill effects, and save formats.
 | CommandMenu | `battle_menu.gd` | Command, target, and utility buttons; descriptions; signals reporting player intent. |
 | HUD/TurnOrder | `battle_turn_order.gd` | Move the four authored circular portraits into the rules' current action order. |
 | RhythmFocus | `battle_focus.gd` | Camera framing, actor layering, HUD fades, and revealing the minigame after the HUD disappears. |
-| ActionPresentation | `battle_presentation.gd` | Animate an already-resolved combat event and play its feedback. |
+| ActionPresentation | `battle_presentation.gd` | Coordinate windup/arrival, then animate resolved impact feedback. |
 | RhythmOverlay | `combat_rhythm.gd` | Rhythm input, preparation, scoring, beatmap variation, and completion. |
 | RhythmOverlay/RhythmAudio | `rhythm_audio.gd` | Backing track, speaker-aligned clock, and the sample voice pool. |
 | Audio | `battle_audio.gd` | Battle music, performance ducking, and impact sound. |
@@ -55,8 +55,9 @@ own the state they render. Neither view reaches back into the root controller.
 2. BattleState selects the next living combatant by effective speed.
 3. Before an ally acts, the root asks RhythmFocus to frame it and starts the
    rhythm session. Focus reveals the playfield only after the HUD fade finishes.
-4. On rhythm completion, the root waits for the normal battle view to return,
-   then applies the skill once through BattleState.
+4. On rhythm completion, notes form a held charge while the normal battle view
+   returns. ActionPresentation plays the swing/cast and musical release; the root
+   applies the skill once through BattleState when that release arrives.
 5. ActionPresentation consumes that result. It does not change HP, MP, status
    durations, or turn order. The root resumes the sequence after it finishes.
 6. After all combatants act, BattleState starts the next planning round.
@@ -176,9 +177,18 @@ a swap in progress, and its final placement at two viewport shapes.
 
 ## Instrument props and circle input
 
-The guitar and piano prop instances have been detached from BattleActor for now;
-only the timpani props are visible. Their unused reusable scenes remain available
-for future work, but no actor script depends on them.
+Each BattleActor contains an instance of `scenes/components/floating_instrument.tscn`.
+Its Sprite2D texture is assigned per party member in `combat.tscn`, using the
+three images in `assets/instruments/`. The old drawn timpani nodes are removed.
+The boss has no instrument texture, so its instrument stays hidden.
+
+The reusable scene sets the instrument to its actor's left at `(-23, -24)` with
+scale `0.34`. Its AnimationPlayer loops a smooth 3.2-second vertical bob using
+Sprite2D offset (±2.5 source pixels, roughly ±3 screen pixels at party scales).
+Edit position/scale on the Instrument node and motion in the Animation panel.
+This independent animation keeps floating through attack poses, follows camera
+focus and actor movement, and pauses with the game. BattleActor hides the
+instrument when its owner falls and restores it on revival.
 
 Utility buttons now use the top row (Y = 18) and HUD/TurnOrder uses Y = 80.
 Change their placement in the menu and combat scenes, respectively.
@@ -270,3 +280,84 @@ chart API used by practice/tests. Runtime callers should use `end_seconds`.
 `tests/test_skill_rhythm.gd` covers every generated map, chronological perfect
 play including hold releases, no-input misses, live skill profiles, tempo-aware
 audio clocks, and independent shuffle bags.
+
+
+## Live rhythm feedback and performance notes
+
+RhythmSession emits `note_hit` once per successful note head, after its normal
+judgement. Sustains still emit their existing judgement for feedback but never
+emit another hit. CombatRhythm forwards this signal to two independent visuals:
+its HitFeedback child shows hit-line/target bursts, while the combat scene connects
+it to Battlefield/PerformanceNotes to gather one musical sprite per note.
+The practice scene instances the same HitFeedback scene without combat particles.
+
+HitFeedback draws inside the host's logical 1200×800 layout and owns short-lived
+bursts and judgement swells. Countdown drawing uses the host's preparation time;
+in combat that time only advances after the HUD fade/reveal. Notes and scoring
+remain hidden/disabled until the 3, 2, 1, Start! sequence finishes. Pause freezes
+all of these nodes using their normal inherited scene processing.
+
+PerformanceNotes uses 32 authored Sprite2D slots, not runtime-created nodes.
+`begin()` assigns the performer and `add_note()` reveals another slot. At phrase
+completion, `hold_charge()` collapses the notes into the instrument. The action
+windup calls `release_attack()` for an attack or `finish()` for support dispersal. It converts
+actor/enemy positions into battlefield-local coordinates, so camera movement,
+focus, and enemy placement cannot detach the sprites from their targets. Its
+absolute Z=41 keeps the notes above the rhythm dimmer alongside the active actor.
+Restart/outcome clears the pool; generation cancellation for battle resolution is
+unchanged. This presentation node never writes battle stats or applies damage.
+
+CircleLayout assigns targets to the nearest free slot across the approach window
+plus late-hit tolerance. This preserves phrase timing while avoiding repeated
+positions that are visible simultaneously, including joins between bars. The
+spacing grid fits full hit discs inside the playfield; approach rings remain
+free to cross. Practice rearranges its complete combined chart, not each bar alone.
+
+Run `test_rhythm_response.gd` for the new integration and spacing checks. The
+normal combat, action-queue, shell, and practice tests remain the regression checks.
+
+
+## Integrated charge and release
+
+PerformanceNotes/ChargedRelease instances `charged_release.tscn`. Its AnimationPlayer
+animates normalized travel progress, with actual duration set by the exported
+Flight Seconds property. Charge Seconds controls note collapse, and Windup Seconds
+aligns release with the second frame of the existing attack/cast animation
+(default 0.125 seconds). Guitar energy forms a crescent, piano a travelling chord
+staff, and timpani a ground-level pulse. Perfect performances add a radial flourish;
+the number of earned note heads controls visual size.
+
+The camera return no longer launches a separate volley. Notes remain charged and
+follow their owner through that transition. ActionPresentation.windup_player starts
+the character animation and releases the charge. Once travel finishes it places
+the musical impact on the enemy and returns control to CombatScene, which applies
+the skill exactly once. play_player then shows the resolved damage/heal text,
+enemy reaction, atlas effects, and sound in the same frame. Its optional wound_up
+argument preserves standalone presentation callers and conventional item usage.
+Items retain their immediate resource-use behavior.
+
+Both windup and flight wait in pausable game time and check the presentation's
+cancellation generation. Restart clears the charge and invalidates the pending
+rules callback, so an abandoned projectile cannot spend MP or apply late damage.
+The save checkpoint still restores to planning rather than a partial animation.
+
+Use `test_charge_release.gd` for real queue-to-impact timing and cancellation;
+`preview_charge_release.gd` captures each instrument at charge, release, and impact.
+
+
+## Full approaches and ground-ring transitions
+
+RhythmTiming centralizes the source pickup and visual travel durations. The
+combat charts now begin at a 1.8-second source pickup instead of 0.65 seconds;
+the three generated combat backing tracks were rebuilt with the same change.
+At the fastest current tier this still leaves enough time for the full guitar,
+piano, or circle approach. No notes are initially revealed halfway down a lane,
+and circles enter individually rather than appearing in an opening batch.
+The Chord Pulse variation staggers its opening while preserving later chords.
+
+BattleHUD fades the ground ring to zero outside selection/targeting. Its drawing
+position converts the actual actor feet into HUD coordinates, including the
+camera and actor transforms, so even the short fade follows movement correctly.
+The existing portrait-card frame is unaffected. Tune Actor Ring Fade Seconds on
+the authored HUD node. Note-entry tests cover all instrument/tier/variation
+combinations and the fade/position behavior.

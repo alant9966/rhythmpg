@@ -1,6 +1,7 @@
 [gd_scene format=3]
 [ext_resource type="Script" path="res://combat/combat_rhythm.gd" id="1_rhythm"]
 [ext_resource type="PackedScene" path="res://scenes/components/rhythm_audio.tscn" id="2_audio"]
+[ext_resource type="PackedScene" path="res://scenes/components/rhythm_feedback.tscn" id="3_feedback"]
 [node name="CombatRhythm" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -11,3 +12,5 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_rhythm")
 [node name="RhythmAudio" parent="." instance=ExtResource("2_audio")]
+
+[node name="HitFeedback" parent="." instance=ExtResource("3_feedback")]

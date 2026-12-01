@@ -7,6 +7,8 @@ const Statuses = preload("res://combat/battle_statuses.gd")
 const StatusRow = preload("res://combat/battle_status_row.gd")
 @export var actor_ring_color := Color(0.77, 0.68, 0.48, 0.9)
 @export_range(1.0, 6.0, 0.5) var actor_ring_width := 3.5
+@export_range(0.05, 0.5, 0.01) var actor_ring_fade_seconds := 0.16
+var actor_ring_opacity := 1.0
 @onready var shell: Node = get_node("/root/GameShell")
 @onready var feedback: Control = $Feedback
 @onready var turn_order: TurnOrder = $TurnOrder
@@ -49,6 +51,14 @@ func set_menu_page(page: String, heading: String) -> void:
 func shows_party_cards() -> bool:
 	return menu_page not in ["skills", "stats", "items", "equipment"]
 
+# Only selection needs a ground marker. During its fade, follow the actual feet,
+# including camera movement and actor animation, instead of the stored rest position.
+func wants_actor_ring() -> bool:
+	return battle != null and phase in ["select", "target"] and battle.outcome.is_empty() and battle.turn_cursor >= 0 and battle.turn_cursor < heroes.size() and battle.party[battle.turn_cursor].hp > 0
+
+func actor_ring_position() -> Vector2:
+	return get_global_transform_with_canvas().affine_inverse() * heroes[battle.turn_cursor].get_global_transform_with_canvas().origin
+
 func _sync_portraits() -> void:
 	for index in range(3):
 		get_node("Portrait%d" % index).visible = shows_party_cards()
@@ -72,6 +82,7 @@ func _refresh_statuses() -> void:
 
 # Set displayed health straight to the real values when starting or loading a battle.
 func snap_health() -> void:
+	actor_ring_opacity = 1.0 if wants_actor_ring() else 0.0
 	displayed_enemy_hp = float(battle.enemy.hp)
 	displayed_party_hp.clear()
 	for hero in battle.party:
@@ -85,6 +96,7 @@ func snap_health() -> void:
 func _process(delta: float) -> void:
 	if battle == null:
 		return
+	actor_ring_opacity = move_toward(actor_ring_opacity, 1.0 if wants_actor_ring() else 0.0, delta / actor_ring_fade_seconds)
 	turn_order.refresh(battle)
 	_sync_portraits()
 	_refresh_statuses()

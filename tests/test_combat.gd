@@ -93,7 +93,7 @@ func run() -> void:
 			session.press(note.time, lane, note.mask, note.direction)
 		session.advance(Rhythm.END, 10 if mode == "piano" else 3)
 		check(session.accuracy() == 1.0 and session.is_complete(), mode + " combat chart scores 100%")
-		check(Rhythm.END < 3.0, mode + " combat performance lasts under three seconds")
+		check(Rhythm.END < 4.0, mode + " standard combat phrase includes a full visual pickup")
 	# Scene integration: commands first, actual instruments at execution.
 	var scene = load("res://scenes/combat.tscn").instantiate()
 	root.add_child(scene)
@@ -120,7 +120,7 @@ func run() -> void:
 	scene.choose_action(0)
 	scene.choose_action(3)
 	check(scene.rhythm.instrument == "guitar", "First acting ally starts guitar after all commands")
-	await create_timer(scene.rhythm.EMPTY_RUNWAY_SECONDS + scene.rhythm.end_seconds + 1.2).timeout
+	await create_timer(scene.focus.zoom_in_seconds + scene.focus.hud_fade_seconds + scene.rhythm.EMPTY_RUNWAY_SECONDS + scene.rhythm.end_seconds + 1.2).timeout
 	check(scene.battle.enemy.hp == scene.battle.enemy.max_hp and scene.resonance == [0.0], "Actual no-input audio performance misses at execution")
 	check(await Helpers.finish_round(scene), "Remaining rhythm and enemy action finish round")
 	scene.restart()

@@ -2,8 +2,9 @@
 
 Press **F5** to play the complete encounter in `scenes/combat.tscn`. Rowan uses
 the supplied warrior sprite and guitar; Lyra uses the mage sprite and piano;
-Maro uses the fighter sprite and timpani. Rowan and Lyra currently have no
-battlefield instrument drawings; Maro retains his timpani props.
+Maro uses the fighter sprite and timpani. All three have a small instrument
+sprite from `assets/instruments/` floating gently beside them. The old drawn
+timpani props have been removed.
 The Hollow Warden uses `Monster_4 SV Battler.png`, against `forest_clearing.png`.
 This is a fully 2D scene with a receding painted ground, staggered positions and
 sprite scales, contact shadows, light shafts, and motes. Ambient color tint and
@@ -46,11 +47,13 @@ and defeat poses; packed effect atlases provide impacts, fire, shielding, and he
   play. Only the gameplay, keybindings, and brief hit judgments remain; skill titles
   and descriptions are hidden. Piano lanes,
   guitar frets/strums, and timpani circles use the open space on the left.
-  A two-second empty preparation leads into a skill-specific difficulty tier:
+  A brief **3, 2, 1, Start!** countdown begins after the HUD fades out, then leads
+  into a skill-specific difficulty tier:
   **100 BPM / 4 notes** for simple actions, **120 BPM / 6–8 notes** for standard
   skills, and **144 BPM / 12–16 notes** for advanced skills. Sustains add scoring
-  opportunities beyond the note count. Performances last about **2.65–3.88 seconds**.
-  Rhythm Lab retains its teaching layout, one-second opening, and longer charts.
+  opportunities beyond the note count. Performances last about **3.8–4.84 seconds**.
+  Rhythm Lab shares the countdown and hit feedback while retaining its longer
+  teaching charts.
 - Focus loss also opens global pause. **Backspace** deliberately resolves a
   combat performance at 0% accuracy; the action spends its turn and MP but has
   **no effect**. Esc always pauses without forfeiting. Backspace also returns from ally
@@ -155,7 +158,7 @@ references these nodes instead of constructing a duplicate stage. Only temporary
 effects are removed on restart. The 1200 × 800 design canvas fits the viewport
 without changing authored actor or scenery coordinates.
 
-`scenes/components/battle_actor.tscn` contains the sprite, shadow, timpani props,
+`scenes/components/battle_actor.tscn` contains the sprite, shadow, floating instrument,
 effect anchor, and AnimationPlayer. Hero idle cells 9–11 are pixel-identical, so
 heroes use a static frame 9 pose. The Warden loops its distinct first-row frames
 0 → 1 → 2 → 1. No idle animation changes sprite scale or offset. Chant, guard,
@@ -217,7 +220,8 @@ Simple piano uses single taps; higher tiers add chords, arpeggios, and holds.
 Guitar keeps one held fret shape per action and uses familiar down/up patterns,
 with denser eighth-note strums on harder skills. Simple timpani uses four nearby
 circles; harder maps add hits, syncopation, and longer pointer paths. Advanced
-phrases stay under four seconds, before the existing empty preparation.
+phrases include a full visual pickup and stay under five seconds, excluding the
+two-second countdown.
 
 Skill previews display the tier and BPM. The playfield stays free of titles and
 extra panels. Judgement windows, calibration, scoring, and perfect bonuses are
@@ -410,3 +414,69 @@ current sample basic-attack policy loses in 7 rounds; a resource-aware support
 policy wins in 10. These deterministic samples are an initial tuning aid, not a
 substitute for player playtesting. `tests/preview_statuses.gd` renders the icons,
 strum colors, barrier, and charge presentation.
+
+
+### Rhythm hit feedback and musical energy
+
+All instruments now have a small burst at the hit line/target on successful hits,
+and judgement labels briefly swell before settling and fading. Combat piano
+notes travel for 1.15 seconds, guitar arrows for 1.45 seconds, and circle approach
+rings for 1.2 seconds; these visual speeds give more reading time while leaving
+skill BPM, scoring windows, and damage rules intact. Practice scrolling has also
+slowed slightly (2.35-second travel). The 3, 2, 1, Start! introduction lasts two
+seconds, accepts fret preparation without scoring, and pauses with the game.
+
+Each successful combat note creates one tiny musical sprite around the active
+character. Chords create a sprite per key; sustaining a held key does not create
+extra sprites. The sprites ease outward and bob gently during the phrase. At its
+end, they collapse into the instrument and remain charged while the camera
+returns. Rowan releases a sound slash, Lyra a chord spell (warm-colored for Flame
+Sonata), and Maro a ground pulse. The character's swing/cast/drum strike releases
+that single attack. Its arrival synchronizes HP/MP/status changes, impact art,
+enemy reaction, sound, and damage text. Perfect scores add a larger finishing
+flourish; more earned notes increase the release's visual strength.
+Support/guard charges disperse with the character's action; missed/forfeited
+attempts never launch an attack. Battle formulas and accuracy rules are unchanged.
+
+`scenes/components/rhythm_feedback.tscn` supplies shared combat/practice feedback;
+its script exposes burst lifetime and judgement swell in the Inspector.
+`scenes/components/performance_notes.tscn` supplies 32 editor-authored reusable
+sprites under Battlefield/PerformanceNotes. This separate node handles gathering,
+flight, and fading, so scoring does not need to know about combat visuals.
+
+Timpani maps use `rhythm/circle_layout.gd` to reserve separate target slots over
+the full visible approach/judgement interval. Solid target discs cannot overlap,
+including between bars and across practice phrases; decorative approach rings
+can still cross. Timing and six-map variation bags are preserved.
+
+`tests/test_rhythm_response.gd` verifies circle spacing, countdown sequencing,
+per-hit feedback/particle counts, sustain handling, pause behavior, attack/support
+endings, and restart cleanup. `tests/preview_rhythm_response.gd` renders the new
+countdown and all three modes. `preview_charge_release.gd` renders the three
+instrument charges, releases, and impacts.
+
+
+`scenes/components/charged_release.tscn` owns the shared travel AnimationPlayer.
+Its Inspector settings control charge, windup, and flight duration. The node's
+script draws the instrument-specific release. `tests/test_charge_release.gd`
+checks damage/cost timing, enemy impact feedback, perfect flourishes, pausing in
+flight, missed phrases, and cancellation before impact.
+
+
+### Readable note entrances and active-character ring
+
+Combat backing tracks and charts share a 1.8-second source pickup, giving the
+first note its full travel time at every current difficulty tier. Piano notes
+enter at the top of the lanes; guitar arrows enter at the far right. CircleStrike
+introduces its first circle alone, with later circles appearing on their own
+approach schedule. The Chord Pulse variation opens with two staggered single
+notes before its later chords. Beat spacing and skill BPM remain unchanged.
+Shared entrance/travel settings live in `rhythm/rhythm_timing.gd`; the original
+audio generator uses the same source pickup.
+
+The ground ring fades out during rhythm focus, camera return, action resolution,
+and enemy turns, then fades back in during selection/targeting. While fading it
+tracks the actual transformed character feet, so it cannot remain at an old
+screen position. Actor Ring Fade Seconds is editable on HUD in the Inspector.
+`tests/test_note_entry.gd` checks all 54 openings and the ring transitions;
+`tests/preview_note_entry.gd` renders the first two entrances for each instrument.

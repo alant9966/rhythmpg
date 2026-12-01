@@ -13,6 +13,7 @@ const Menu = preload("res://combat/battle_menu.gd")
 const Focus = preload("res://combat/battle_focus.gd")
 const Presentation = preload("res://combat/battle_presentation.gd")
 const Audio = preload("res://combat/battle_audio.gd")
+const PerformanceNotes = preload("res://combat/performance_notes.gd")
 const Rhythm = preload("res://combat/combat_rhythm.gd")
 
 @onready var shell: Node = get_node("/root/GameShell")
@@ -25,6 +26,7 @@ const Rhythm = preload("res://combat/combat_rhythm.gd")
 @onready var focus: Focus = $RhythmFocus
 @onready var presentation: Presentation = $ActionPresentation
 @onready var audio: Audio = $Audio
+@onready var performance_notes: PerformanceNotes = $Battlefield/PerformanceNotes
 @onready var rhythm: Rhythm = $RhythmOverlay
 @onready var heroes: Array[Node2D] = roster.party
 @onready var foe: Node2D = roster.enemy
@@ -66,6 +68,7 @@ func _ready() -> void:
 	menu.detail_changed.connect(hud.details.show_entry)
 	presentation.caption_changed.connect(func(message: String): banner = message)
 	rhythm.completed.connect(_performance_finished)
+	rhythm.note_hit.connect(performance_notes.add_note)
 	_show_commands()
 	shell.register_scene(self)
 
@@ -172,6 +175,7 @@ func _start_performance() -> void:
 	audio.set_performing(true)
 	banner = "%s — %s" % [battle.party[actor].name, selected_action.name]
 	rhythm.start_action(battle.party[actor].instrument, selected_action)
+	performance_notes.begin(heroes[actor], battle.party[actor].instrument)
 
 # Keep the rhythm score, return to the full battle view, then apply the skill.
 func _performance_finished(result: Dictionary) -> void:
@@ -180,6 +184,10 @@ func _performance_finished(result: Dictionary) -> void:
 	# Remember which battle this wait belongs to, so restarting cannot resume an old turn.
 	var token := _run_id
 	var accuracy := float(result.accuracy)
+	if accuracy > 0:
+		performance_notes.hold_charge()
+	else:
+		performance_notes.finish()
 	resonance.append(accuracy)
 	phase = Phase.FOCUS_RETURN
 	await focus.return_to_battle()
@@ -189,19 +197,25 @@ func _performance_finished(result: Dictionary) -> void:
 	audio.set_performing(false)
 	_resolve_player(accuracy)
 
-# Apply the skill once, then let the presentation node show the result.
+# Wind up the charged action, apply it once at impact, then show the result.
 func _resolve_player(accuracy: float) -> void:
 	# Remember which battle this wait belongs to, so restarting cannot resume an old turn.
 	var token := _run_id
 	var actor := battle.turn_cursor
-	var event := battle.apply_player(actor, selected_action, selected_target, accuracy)
-	if event.is_empty():
-		_resolve_next_queued_action()
-		return
 	phase = Phase.RESOLVE
 	banner = str(selected_action.name)
+	var is_item := battle.is_item(selected_action)
+	if not is_item:
+		if not await presentation.windup_player(actor, selected_action, accuracy) or token != _run_id:
+			return
+	# Damage, healing, MP costs, and statuses happen together at the visible impact.
+	var event := battle.apply_player(actor, selected_action, selected_target, accuracy)
+	if event.is_empty():
+		performance_notes.clear()
+		_resolve_next_queued_action()
+		return
 	history.append(battle.last_event)
-	await presentation.play_player(actor, selected_action, selected_target, event, battle)
+	await presentation.play_player(actor, selected_action, selected_target, event, battle, not is_item)
 	if token != _run_id:
 		return
 	roster.update_poses(battle)
@@ -234,6 +248,7 @@ func _next_turn() -> void:
 
 func _show_outcome() -> void:
 	focus.reset()
+	performance_notes.clear()
 	phase = battle.outcome
 	save_checkpoint = _snapshot()
 	rhythm.cancel()
@@ -248,6 +263,7 @@ func restart() -> void:
 	_run_id += 1
 	focus.reset()
 	presentation.cancel()
+	performance_notes.clear()
 	stage.cancel_shake()
 	rhythm.cancel()
 	effects.clear()

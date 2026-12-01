@@ -116,7 +116,7 @@ func run() -> void:
 	current_scene = scene
 	await Helpers.settle(self)
 	check(scene.stage == scene.get_node("Battlefield") and scene.heroes[0] == scene.get_node("Battlefield/Actors/Rowan"), "Controller uses authored nodes")
-	check(scene.stage.get_child_count() == 4 and scene.heroes[2].timpani.get_child_count() == 2, "No duplicate stage and Maro retains drums")
+	check(scene.stage.get_child_count() == 5 and scene.heroes[2].instrument.get_node("AnimationPlayer").has_animation("float"), "No duplicate stage and Maro has an authored floating instrument")
 	check(scene.heroes[0].animation_player.has_animation("attack") and scene.foe.sprite.flip_h and scene.foe.sprite.position.y == -32, "Combat animations and enemy cell size are configured")
 	scene.choose_action(0)
 	check(scene.phase == "select" and scene.battle.turn_cursor == 1 and not scene.rhythm.active, "Command immediately advances planning with no minigame")
@@ -139,7 +139,9 @@ func run() -> void:
 	check(scene.phase == "rhythm" and scene.battle.turn_cursor == 0 and scene.battle.resolution_active, "Rhythm starts only when first ally executes")
 	Helpers.perfect(scene.rhythm)
 	await create_timer(scene.focus.zoom_out_seconds + scene.focus.hud_fade_seconds + 0.05).timeout
-	check(scene.phase == "resolve" and scene.history.size() == 1 and scene.battle.enemy.hp == scene.battle.enemy.max_hp - 108, "Performance applies its action after returning to full combat")
+	check(scene.phase == "resolve" and scene.history.is_empty() and scene.battle.enemy.hp == scene.battle.enemy.max_hp, "Returning to combat holds damage until the charged attack connects")
+	await create_timer(scene.performance_notes.release_effect.windup_seconds + scene.performance_notes.release_effect.flight_seconds + 0.05).timeout
+	check(scene.history.size() == 1 and scene.battle.enemy.hp == scene.battle.enemy.max_hp - 108, "Charged impact applies its action once")
 	var shell = root.get_node("GameShell")
 	shell.open_menu()
 	await create_timer(0.3).timeout

@@ -2,6 +2,7 @@ class_name RhythmSession
 extends RefCounted
 ## Pure gameplay state: no scene, audio, input, or combat dependencies.
 signal judged(text: String, successful: bool)
+signal note_hit(note: Dictionary)
 
 # Timing tolerances are in seconds: perfect allows 65 ms on either side of a note.
 const PERFECT_WINDOW := 0.065
@@ -122,6 +123,8 @@ func _judge(selected: Dictionary, precise: bool) -> bool:
 	combo += 1
 	max_combo = maxi(max_combo, combo)
 	judged.emit("PERFECT" if precise else "GOOD", true)
+	# Emit once for the initial hit. Completing a sustain never creates a second note.
+	note_hit.emit(selected)
 	return true
 
 # Record an extra or incorrect input without consuming a note, so the player can still hit it correctly.

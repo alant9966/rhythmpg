@@ -3,6 +3,7 @@ const Shell = preload("res://global/game_shell.gd")
 @onready var shell: Shell = get_node("/root/GameShell")
 ## Owns rhythm input and session timing; RhythmAudio owns playback and voices.
 signal completed(result: Dictionary)
+signal note_hit(note: Dictionary)
 @export_range(0.0, 1.0, 0.01) var dim_opacity := 0.78
 const Session = preload("res://rhythm/rhythm_session.gd")
 const Beatmaps = preload("res://combat/combat_beatmaps.gd")
@@ -29,6 +30,7 @@ var held := 0
 var chord_mask := 3
 var feedback := "READY"
 @onready var audio: Node = $RhythmAudio
+@onready var hit_feedback: Control = $HitFeedback
 var font: Font
 var offset_ms := 0.0
 var title := ""
@@ -44,7 +46,12 @@ var last_variation: Dictionary = {}
 func _ready() -> void:
 	font = preload("res://ui/clear_font.tres")
 	rng.randomize()
-	session.judged.connect(func(message: String, _success: bool): feedback = message)
+	session.judged.connect(func(message: String, success: bool):
+		feedback = message
+		hit_feedback.judge(message, success))
+	session.note_hit.connect(func(note: Dictionary):
+		hit_feedback.hit(note)
+		note_hit.emit(note))
 	hide()
 
 static func chart(mode: String, mask: int = 3, variation: int = 0, tier: String = "standard") -> Array[Dictionary]:
@@ -99,6 +106,8 @@ func start(mode: String, action_name: String, mask: int = 3, perfect_bonus: Stri
 	if mode == "guitar":
 		for note in notes:
 			pattern_directions.append(note.direction)
+	hit_feedback.reset(mode)
+	hit_feedback.hide()
 	session.setup(mode, notes)
 	held = 0
 	time = -0.1
@@ -117,11 +126,14 @@ func cancel() -> void:
 	paused = false
 	preparation_left = 0.0
 	audio.stop()
+	hit_feedback.reset(instrument)
+	hit_feedback.hide()
 	hide()
 
 # The camera transition calls this only after the battle menu has fully faded away.
 func reveal_gameplay() -> void:
 	gameplay_revealed = true
+	hit_feedback.show()
 	if active and preparation_left <= 0 and not audio.player.playing:
 		audio.play_backing()
 	queue_redraw()
@@ -132,6 +144,7 @@ func gameplay_visible() -> bool:
 # Keep the dark overlay visible during the return transition, with the actual rhythm notes hidden.
 func begin_outro() -> void:
 	presentation_outro = true
+	hit_feedback.hide()
 	show()
 	queue_redraw()
 
@@ -167,15 +180,19 @@ func _process(delta: float) -> void:
 	if not active or paused:
 		return
 	if not gameplay_revealed:
-		preparation_left = maxf(0, preparation_left - delta)
+		# The visible countdown starts only after the camera/HUD transition.
+		hit_feedback.hide()
 		queue_redraw()
 		return
+	hit_feedback.show()
 	if preparation_left > 0:
 		preparation_left = maxf(0, preparation_left - delta)
+		hit_feedback.countdown_left = preparation_left
 		if preparation_left == 0:
 			audio.play_backing()
 		queue_redraw()
 		return
+	hit_feedback.countdown_left = 0.0
 	time = _clock()
 	# The calibration setting is in milliseconds; the scorer expects seconds.
 	session.advance(time - offset_ms / 1000.0, held)

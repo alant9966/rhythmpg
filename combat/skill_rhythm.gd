@@ -1,6 +1,7 @@
 extends RefCounted
 ## Shared skill-to-rhythm selection for combat and its menu preview; no battle state is changed.
 static var rules: Resource = preload("res://combat/rhythm_profiles/rules.tres")
+const Timing = preload("res://rhythm/rhythm_timing.gd")
 
 static func for_action(action: Dictionary) -> Resource:
 	var id := str(action.get("id", ""))
@@ -22,7 +23,7 @@ static func tempo_scale(profile: Resource) -> float:
 	return float(profile.bpm) / 120.0
 
 static func lead_seconds(profile: Resource) -> float:
-	return 0.65 / tempo_scale(profile)
+	return Timing.SOURCE_PICKUP / tempo_scale(profile)
 
 static func end_seconds(profile: Resource) -> float:
 	return lead_seconds(profile) + profile.beats * 60.0 / profile.bpm

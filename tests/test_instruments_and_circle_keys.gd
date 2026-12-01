@@ -51,12 +51,12 @@ func run() -> void:
 	for button in scene.menu.utilities:
 		check(button.position.y == 18 and not button.get_global_rect().intersects(scene.hud.turn_order.get_global_rect()), "Utility button sits above the icons without overlap")
 	for actor in scene.heroes + [scene.foe]:
-		check(not actor.has_node("GuitarProps") and not actor.has_node("PianoProps"), "Guitar and piano drawings are detached")
-	check(scene.heroes[2].timpani.visible, "Maro retains his timpani props")
+		check(not actor.has_node("GuitarProps") and not actor.has_node("PianoProps") and not actor.has_node("TimpaniProps"), "Old instrument drawings are removed")
+	check(scene.heroes[2].instrument.visible and scene.heroes[2].instrument.texture.resource_path == "res://assets/instruments/Drum.png", "Maro uses the supplied drum sprite")
 	for actor in scene.heroes:
 		actor.dead = true
 		actor._process(0)
-		check(not actor.timpani.visible, "Fallen actor hides remaining instrument props")
+		check(not actor.instrument.visible, "Fallen actor hides remaining instrument props")
 		actor.dead = false
 		actor._process(0)
 

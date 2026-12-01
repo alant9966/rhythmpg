@@ -131,6 +131,6 @@ func run() -> void:
 		rhythm._process(0)
 		check(not rhythm.active and results.size() == before + 1 and results.back().accuracy == 0, tier + " finishes once at its own phrase end")
 	rhythm.queue_free()
-	await process_frame
+	await create_timer(0.2).timeout
 	print("Skill rhythm: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)

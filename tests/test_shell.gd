@@ -75,7 +75,7 @@ func run() -> void:
 	await create_timer(0.15).timeout
 	check(is_equal_approx(scene.rhythm.preparation_left, preparation), "Global pause freezes preparation countdown")
 	shell.resume_game(false)
-	await create_timer(2.5).timeout
+	await create_timer(scene.focus.zoom_in_seconds + scene.focus.hud_fade_seconds + scene.rhythm.EMPTY_RUNWAY_SECONDS + 0.3).timeout
 	check(scene.rhythm.preparation_left == 0 and scene.rhythm.audio.player.playing, "Countdown launches actual chart audio")
 	var song: float = scene.rhythm.time
 	shell.open_menu()

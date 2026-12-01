@@ -55,7 +55,7 @@ func run() -> void:
 	scene.choose_action(0)
 	scene.choose_action(0)
 	Helpers.perfect(scene.rhythm)
-	await create_timer(scene.focus.zoom_out_seconds + scene.focus.hud_fade_seconds + 0.25).timeout
+	await create_timer(scene.focus.zoom_out_seconds + scene.focus.hud_fade_seconds + scene.performance_notes.release_effect.windup_seconds + scene.performance_notes.release_effect.flight_seconds + 0.05).timeout
 	check(scene.history.size() == 1 and not scene.feedback.popups.is_empty(), "Attack reaches visible impact before cancellation")
 	scene.restart()
 	await create_timer(0.8).timeout

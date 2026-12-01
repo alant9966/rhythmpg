@@ -1,8 +1,11 @@
 extends RefCounted
 ## Six variations per instrument and tier. Patterns use beats; profiles choose their real tempo.
 const Difficulty = preload("res://combat/skill_rhythm.gd")
+const CircleLayout = preload("res://rhythm/circle_layout.gd")
+const Circles = preload("res://rhythm/circle_visuals.gd")
+const Timing = preload("res://rhythm/rhythm_timing.gd")
 const BEAT := 0.5
-const LEAD := 0.65
+const LEAD := Timing.SOURCE_PICKUP
 const GUITAR := [
 	{"name": "Island strum", "beats": [0, 1, 1.5, 2.5, 3, 3.5], "directions": [1, 1, -1, -1, 1, -1]},
 	{"name": "March lift", "beats": [0, 0.5, 1, 2, 3, 3.5], "directions": [1, -1, 1, 1, 1, -1]},
@@ -15,7 +18,7 @@ const GUITAR := [
 const PIANO := [
 	{"name": "Rising phrase", "notes": [[0, 0, 0], [0.5, 1, 0], [1, 2, 0], [1.5, 3, 0], [2, 0, 0], [2, 2, 0], [3, 1, 0.35], [3, 3, 0.35]]},
 	{"name": "Falling phrase", "notes": [[0, 3, 0], [0.5, 2, 0], [1, 1, 0], [1.5, 0, 0], [2, 1, 0], [2, 3, 0], [3, 0, 0.35], [3, 2, 0.35]]},
-	{"name": "Chord pulse", "notes": [[0, 0, 0], [0, 2, 0], [1, 1, 0], [1, 3, 0], [2, 0, 0], [2, 3, 0], [3, 1, 0.35], [3, 2, 0.35]]},
+	{"name": "Chord pulse", "notes": [[0, 0, 0], [0.5, 2, 0], [1, 1, 0], [1, 3, 0], [2, 0, 0], [2, 3, 0], [3, 1, 0.35], [3, 2, 0.35]]},
 	{"name": "Broken arpeggio", "notes": [[0, 0, 0], [0.5, 2, 0], [1, 1, 0], [1.5, 3, 0], [2, 2, 0], [2.5, 1, 0], [3, 0, 0], [3.5, 3, 0]]},
 	{"name": "Syncopated answer", "notes": [[0, 1, 0], [0.5, 2, 0], [1.5, 0, 0], [2, 3, 0], [2.5, 2, 0], [3, 0, 0.35], [3, 2, 0.35]]},
 	{"name": "Echo phrase", "notes": [[0, 0, 0], [0.5, 0, 0], [1, 3, 0], [1.5, 3, 0], [2, 1, 0], [2, 2, 0], [3, 0, 0.35], [3, 3, 0.35]]},
@@ -61,11 +64,12 @@ static func chart(mode: String, mask: int, variation: int, tier: String = "stand
 			elif mode == "piano":
 				notes.append(_note(profile, index, 1 << int(SIMPLE_PIANO[variation][index])))
 			else:
-				var point: Vector2 = TIMPANI[variation].points[[0, 2, 3, 5][index]]
+				var selected := [0, 1, 3, 5] if variation == 3 else [0, 2, 3, 5]
+				var point: Vector2 = TIMPANI[variation].points[selected[index]]
 				# Keep the easiest pointer movements near the centre of the playfield.
 				point = Vector2(0.5, 0.5) + (point - Vector2(0.5, 0.5)) * 0.65
 				notes.append(_note(profile, index, 1, 0, 0, point))
-		return notes
+		return CircleLayout.arrange(notes, Circles.COMBAT_AREA) if mode == "timpani" else notes
 	for bar in range(int(profile.beats / 4)):
 		var offset := bar * 4.0
 		var next := (variation + bar) % count(mode)
@@ -83,7 +87,7 @@ static func chart(mode: String, mask: int, variation: int, tier: String = "stand
 				# The advanced second bar retraces the path, avoiding an unfair jump at the join.
 				var point: Vector2 = pattern.points[index if bar % 2 == 0 else pattern.points.size() - 1 - index]
 				notes.append(_note(profile, offset + pattern.beats[index], 1, 0, 0, point))
-	return notes
+	return CircleLayout.arrange(notes, Circles.COMBAT_AREA) if mode == "timpani" else notes
 
 static func _note(profile: Resource, beat: float, mask: int, hold_beats: float = 0.0, direction: int = 0, point: Vector2 = Vector2.ZERO) -> Dictionary:
 	var seconds_per_beat := 60.0 / float(profile.bpm)

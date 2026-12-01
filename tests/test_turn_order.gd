@@ -146,7 +146,7 @@ func run() -> void:
 	scene.choose_action(0)
 	scene.choose_action(0)
 	Helpers.perfect(scene.rhythm)
-	await create_timer(scene.focus.zoom_out_seconds + scene.focus.hud_fade_seconds + 0.05).timeout
+	await create_timer(scene.focus.zoom_out_seconds + scene.focus.hud_fade_seconds + scene.performance_notes.release_effect.windup_seconds + scene.performance_notes.release_effect.flight_seconds + 0.05).timeout
 	check(scene.phase == "resolve" and scene.battle.enemy.slow == 4 and strip._last_order == [0, 1, 2, 3], "A completed Rending Riff updates the strip through normal combat flow")
 	check(await Helpers.finish_round(scene) and scene.battle.round_number == 2, "The displayed queue still completes one action per combatant")
 	check(strip._last_order == [0, 1, 2, 3], "The next planning round displays all four icons with the remaining slow")
