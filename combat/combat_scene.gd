@@ -19,6 +19,7 @@ const PerformanceNotes = preload("res://combat/performance_notes.gd")
 const Rhythm = preload("res://combat/combat_rhythm.gd")
 
 @onready var shell: Node = get_node("/root/GameShell")
+@onready var debug_controls: Control = $DebugControls
 @onready var stage: Stage = $Battlefield
 @onready var roster: Roster = $Battlefield/Actors
 @onready var effects: Effects = $Battlefield/Effects
@@ -39,6 +40,7 @@ var phase := Phase.SELECT:
 		phase = value
 		if is_node_ready():
 			hud.phase = value
+			debug_controls.set_phase(value)
 var banner := "The Warden stirs. Rowan takes the lead.":
 	set(value):
 		banner = value
@@ -63,6 +65,7 @@ func _ready() -> void:
 	menu.target_chosen.connect(choose_target)
 	menu.back_requested.connect(_go_back)
 	menu.restart_requested.connect(restart)
+	debug_controls.skip_requested.connect(skip_battle)
 	menu.practice_requested.connect(_open_lab)
 	menu.pause_requested.connect(shell.open_menu)
 	menu.description_changed.connect(hud.set_description)
@@ -258,7 +261,11 @@ func _show_outcome() -> void:
 	if phase == Phase.VICTORY:
 		roster.celebrate(battle)
 	banner = "The path is clear." if phase == Phase.VICTORY else "The melody fades. Try a different arrangement."
-	menu.show_outcome()
+	# Victory flows straight back to exploration; only defeat needs retry controls.
+	if phase == Phase.DEFEAT:
+		menu.show_defeat()
+	else:
+		menu.clear()
 	if phase == Phase.VICTORY and not _return_scheduled:
 		_return_scheduled = true
 		_return_after_victory(_run_id)
@@ -268,6 +275,25 @@ func _return_after_victory(token: int) -> void:
 	await get_tree().create_timer(victory_return_delay, false).timeout
 	if token == _run_id and phase == Phase.VICTORY:
 		get_node("/root/EncounterFlow").return_after_victory()
+
+# A test skip uses the same victory/map-return path and invalidates all pending actions.
+func skip_battle() -> void:
+	if not debug_controls.is_enabled() or get_tree().paused or phase in [Phase.VICTORY, Phase.DEFEAT]:
+		return
+	_run_id += 1
+	focus.reset()
+	presentation.cancel()
+	stage.cancel_shake()
+	rhythm.cancel()
+	effects.clear()
+	feedback.clear()
+	roster.reset_positions()
+	audio.set_performing(false)
+	battle.enemy.hp = 0
+	battle._check_outcome()
+	battle.last_event = "Battle skipped for testing."
+	history.append(battle.last_event)
+	_show_outcome()
 
 # Cancel the old battle before resetting its rules, visuals, audio, and menus.
 func restart() -> void:
@@ -299,11 +325,13 @@ func _open_lab() -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo or shell.is_pause_event(event):
 		return
+	if phase == Phase.VICTORY:
+		return # Replay/practice shortcuts must not interrupt the automatic map return.
 	if shell.matches(event, "switch_mode") and phase != Phase.RHYTHM:
 		_open_lab()
 	elif phase in [Phase.SELECT, Phase.TARGET]:
 		menu.handle_shortcut(event)
-	elif phase in [Phase.VICTORY, Phase.DEFEAT] and shell.matches(event, "replay"):
+	elif phase == Phase.DEFEAT and shell.matches(event, "replay"):
 		restart()
 
 # These methods are the public scene contract consumed by GameShell.
@@ -312,8 +340,10 @@ func refresh_bindings() -> void:
 		menu.refresh_bindings()
 	elif phase == Phase.TARGET:
 		menu.show_targets(battle, selected_action)
-	elif phase in [Phase.VICTORY, Phase.DEFEAT]:
-		menu.show_outcome()
+	elif phase == Phase.DEFEAT:
+		menu.show_defeat()
+	elif phase == Phase.VICTORY:
+		menu.clear()
 	rhythm.queue_redraw()
 	hud.queue_redraw()
 

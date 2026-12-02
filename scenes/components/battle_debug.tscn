@@ -1,0 +1,22 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://combat/battle_debug.gd" id="1"]
+[node name="DebugControls" type="Control"]
+z_index = 50
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1")
+[node name="SkipBattle" type="Button" parent="."]
+layout_mode = 0
+offset_left = 420.0
+offset_top = 18.0
+offset_right = 665.0
+offset_bottom = 49.0
+theme_override_font_sizes/font_size = 14
+text = "Skip battle (test)  F9"
+tooltip_text = "Debug only: finish this encounter as a victory and return to the map."
+focus_mode = 0

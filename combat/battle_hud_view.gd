@@ -61,7 +61,8 @@ static func draw(view: Control) -> void:
 	text(view, heading, Vector2(47, 574), 27, INK, true)
 
 	if view.phase not in ["select", "target"]:
-		text(view, "Performing" if view.phase == "rhythm" else "Resolving", Vector2(52, 615), 14, MUTED)
+		var phase_label: String = {"rhythm": "Performing", "victory": "Victory", "defeat": "Defeat"}.get(view.phase, "Resolving")
+		text(view, phase_label, Vector2(52, 615), 14, MUTED)
 		c.draw_multiline_string(DISPLAY, Vector2(51, 648), view.banner, HORIZONTAL_ALIGNMENT_LEFT, 268, 22, 3, INK)
 
 	if view.shows_party_cards():
@@ -77,8 +78,9 @@ static func draw(view: Control) -> void:
 		c.draw_rect(Rect2(402, 482, 396, 38), Color(0.065, 0.065, 0.055, 0.9))
 		c.draw_string(DISPLAY, Vector2(412, 509), view.banner, HORIZONTAL_ALIGNMENT_CENTER, 376, 22, INK)
 
-	if view.phase in ["victory", "defeat"]:
-		outcome(view)
+	# The victory pose leads directly to the map; the modal results card is defeat-only.
+	if view.phase == "defeat":
+		defeat(view)
 
 # Draw one party member's portrait information, resources, active effects, and planned skill.
 static func hero(view: Control, index: int) -> void:
@@ -108,14 +110,14 @@ static func hero(view: Control, index: int) -> void:
 		if not queued.is_empty():
 			text(view, view.battle.action_for(index, queued.action_id).name, Vector2(x + 5, 744), 15, MUTED)
 
-# Show the result and the average accuracy across completed rhythm performances.
-static func outcome(view: Control) -> void:
+# Show retry information and accuracy after a defeat.
+static func defeat(view: Control) -> void:
 	view.draw_rect(Rect2(0, 76, 1200, 456), Color(0.035, 0.035, 0.03, 0.68))
 	view.draw_rect(Rect2(330, 170, 540, 318), Color("191a17"))
 
 	line(view, Vector2(350, 187), Vector2(850, 187), BRASS)
 	line(view, Vector2(350, 471), Vector2(850, 471), BRASS)
-	text(view, "Victory" if view.phase == "victory" else "Defeat", Vector2(383, 268), 48, INK, true)
+	text(view, "Defeat", Vector2(383, 268), 48, INK, true)
 
 	var average := 0.0
 	for score in view.resonance:
@@ -123,4 +125,4 @@ static func outcome(view: Control) -> void:
 	average /= maxf(1, view.resonance.size())
 
 	text(view, "%d %s · %d%% accuracy" % [view.battle.round_number, "round" if view.battle.round_number == 1 else "rounds", roundi(average * 100)], Vector2(386, 311), 18, BRASS)
-	view.draw_multiline_string(BODY, Vector2(386, 351), "The forest falls quiet. The passage is open." if view.phase == "victory" else "The party falls. Regroup and try again.", HORIZONTAL_ALIGNMENT_LEFT, 423, 17, 2, MUTED)
+	view.draw_multiline_string(BODY, Vector2(386, 351), "The party falls. Regroup and try again.", HORIZONTAL_ALIGNMENT_LEFT, 423, 17, 2, MUTED)

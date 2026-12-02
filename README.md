@@ -532,3 +532,21 @@ holds the cross-scene context; the combat controller only requests the return
 after victory. `tests/test_victory_return.gd` exercises a real lethal action,
 position restoration, cleared collision/trigger removal, pause, restart,
 defeat, and the standalone-combat fallback.
+
+
+### Quiet victory and test skip
+
+Victory now shows the character celebration without a results popup or
+Replay/Practice menu, then returns to the map automatically. Replay/practice
+shortcuts are ignored during that return. Defeat retains its retry menu.
+
+In debug/editor builds, press **F9** during any combat phase to skip the battle,
+or use **Skip battle (test)** in the planning header. Skipping cancels pending
+rhythm, attacks, and effects, then follows the same victory/map-return path and
+clears the encounter. It does not spend pending skill MP. Global pause blocks
+skip input. Release builds cannot use the shortcut or button. To disable it in
+the editor, clear Enabled on the authored DebugControls instance.
+
+`tests/test_skip_battle.gd` covers the button, real F9 input during rhythm and
+attack flight, disabled/paused controls, popup-free victory, shortcut blocking,
+and map return. The natural victory-return test checks the same menu-free flow.

@@ -80,7 +80,8 @@ func show_targets(state: BattleState, action: Dictionary) -> void:
 	_render(entries)
 	description_changed.emit(str(action.description))
 
-func show_outcome() -> void:
+# Only defeat offers retry/practice controls; victory has no modal menu.
+func show_defeat() -> void:
 	clear()
 	page = "outcome"
 	$Outcome.show()

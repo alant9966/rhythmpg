@@ -38,6 +38,8 @@
 
 [ext_resource type="PackedScene" path="res://scenes/components/performance_notes.tscn" id="32_notes"]
 
+[ext_resource type="PackedScene" path="res://scenes/components/battle_debug.tscn" id="33_debug"]
+
 [sub_resource type="Gradient" id="Gradient_qajva"]
 offsets = PackedFloat32Array(0, 0.65, 1)
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
@@ -401,6 +403,8 @@ volume_db = -17.0
 [node name="ImpactSound" type="AudioStreamPlayer" parent="Audio" unique_id=1093983763]
 stream = ExtResource("10_impact")
 volume_db = -9.0
+
+[node name="DebugControls" parent="." instance=ExtResource("33_debug")]
 
 [editable path="Battlefield/Actors/Rowan"]
 [editable path="Battlefield/Actors/Lyra"]

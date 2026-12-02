@@ -34,6 +34,7 @@ func run() -> void:
 			break
 		await create_timer(0.05).timeout
 	check(scene.phase == "victory", "A real lethal action reaches the victory pose")
+	check(scene.menu.page == "hidden" and not scene.menu.get_node("Outcome").visible, "Natural victory has no results popup or retry controls")
 	var shell = root.get_node("GameShell")
 	shell.open_menu()
 	await create_timer(0.35).timeout

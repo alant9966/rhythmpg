@@ -400,3 +400,22 @@ before being freed, removing their physics bodies before the player is moved
 back. This prevents collision recovery from pushing the returning player and
 prevents immediate retriggering. Cleared encounters are remembered for the
 current game session. Editor-launched combat falls back to overworld_map_1.
+
+
+## Victory UI and testing skip
+
+BattleMenu.show_defeat and the HUD's defeat renderer are now defeat-only.
+Victory clears command/outcome controls, leaves the celebration visible, and
+uses the existing automatic return. Rebinding refreshes cannot reopen a victory
+menu, and Replay/Practice shortcuts are ignored during victory.
+
+DebugControls instances `scenes/components/battle_debug.tscn` as the combat
+scene's last child. Its input handler therefore intercepts F9 before rhythm input
+can swallow it. The authored button appears only during selection/targeting;
+the shortcut also works during rhythm and action animations. Both the controls
+and controller gate skips on OS.is_debug_build and the exported Enabled flag.
+
+skip_battle invalidates the combat run ID, cancels presentation/focus/rhythm,
+clears effects, and enters the normal victory return. Older asynchronous action
+callbacks cannot apply damage or MP costs afterward. Defeat's retry behavior is
+unchanged. The test skip is not included in normal player keybindings.
