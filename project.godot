@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 GameShell="*res://global/game_shell.gd"
 EncounterFlow="*res://global/encounter_flow.gd"
+Tutorials="*res://scenes/components/tutorial_overlay.tscn"
 
 [display]
 

@@ -27,6 +27,7 @@ func click(button: Button) -> void:
 	root.push_input(release, true)
 	await process_frame
 func run() -> void:
+	Helpers.use_full_kits(self)
 	var scene = load("res://scenes/combat.tscn").instantiate()
 	root.add_child(scene)
 	current_scene = scene

@@ -1,4 +1,5 @@
 extends SceneTree
+const Helpers = preload("res://tests/combat_test_helpers.gd")
 ## Check difficulty selection, every generated map, and the live audio/session connection.
 const Difficulty = preload("res://combat/skill_rhythm.gd")
 const Maps = preload("res://combat/combat_beatmaps.gd")
@@ -46,6 +47,7 @@ func play_perfect(mode: String, notes: Array[Dictionary], end: float) -> bool:
 	return session.is_complete() and session.accuracy() == 1.0 and session.broken_holds == 0
 
 func run() -> void:
+	Helpers.use_full_kits(self)
 	var state := State.new()
 	var expected := [["simple", "advanced", "standard", "simple"], ["simple", "advanced", "standard", "simple"], ["simple", "advanced", "advanced", "simple"]]
 	for actor in range(3):

@@ -13,6 +13,23 @@ added foliage overlays have been removed.
 The supplied battle sheets provide attack, casting, damage, guard, victory,
 and defeat poses; packed effect atlases provide impacts, fire, shielding, and healing.
 
+## Current progression
+
+Fight one is a gentle tutorial with **Rowan and Lyra**, each using only their
+basic move. Short click-away cards explain choosing moves, health, and the first
+guitar/piano performances while the battle and music pause.
+
+Fight two adds **Maro**. Each hero can use their basic move and one support move:
+Iron Chorus, Mending Chord, or Rallying Beat. A first-use circle lesson explains
+Maro's controls. Strong attacks and Guard / Recover remain locked for the later
+areas. Shared potions stay available. Current bosses have been reduced to
+**360 HP** (Warden, basic attacks only) and **800 HP** (Vesper, lighter hex moves).
+
+See [progression and tutorials](combat/PROGRESSION.md) for the exact unlocks,
+balance, save migration, and how to enable full kits in the last two areas.
+The full-skill reference sections below also describe abilities reserved for
+those later stages; the actual Skills menu shows only current unlocks.
+
 ## Playing the encounter
 
 - **Esc** opens a global pause menu in combat and practice. Resume, save/load,

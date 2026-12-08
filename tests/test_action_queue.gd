@@ -34,6 +34,7 @@ func until_rhythm(scene: Node) -> bool:
 	return false
 
 func run() -> void:
+	Helpers.use_full_kits(self)
 	var battle = Rules.new()
 	check(battle.enemy.dexterity == 13, "Warden has speed between Rowan and Lyra")
 	check(battle.speed_order() == [0, 3, 1, 2], "All four combatants share speed order")

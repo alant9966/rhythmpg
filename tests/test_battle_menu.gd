@@ -86,6 +86,7 @@ func check_rules() -> void:
 	check(restored.party[1].dexterity == 18 and restored.party[0].strength == 24 and restored.mp_potions == 2, "Legacy migration supplies new defaults and maps speed to DEX")
 
 func run() -> void:
+	Helpers.use_full_kits(self)
 	check_rules()
 	var scene = load("res://scenes/combat.tscn").instantiate()
 	root.add_child(scene)

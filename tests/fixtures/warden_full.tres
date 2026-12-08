@@ -1,0 +1,23 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://combat/enemy_encounter.gd" id="1"]
+[ext_resource type="Resource" path="res://combat/enemy_moves/cleave.tres" id="cleave"]
+[ext_resource type="Resource" path="res://combat/enemy_moves/siphon.tres" id="siphon"]
+[ext_resource type="Resource" path="res://combat/enemy_moves/wave.tres" id="wave"]
+[ext_resource type="Resource" path="res://combat/enemy_moves/bark.tres" id="bark"]
+[ext_resource type="Resource" path="res://combat/enemy_moves/charge.tres" id="charge"]
+[ext_resource type="Resource" path="res://combat/enemy_moves/shatter.tres" id="shatter"]
+[ext_resource type="Resource" path="res://combat/enemy_moves/cataclysm.tres" id="cataclysm"]
+
+[resource]
+script = ExtResource("1")
+progression_stage = 3
+maximum_hp = 1200
+attack = 55
+defense = 12
+resistance = 10
+dexterity = 13
+fury_threshold = 0.35
+fury_multiplier = 1.2
+rotation = Array[Resource]([ExtResource("cleave"), ExtResource("siphon"), ExtResource("wave"), ExtResource("bark"), ExtResource("charge"), ExtResource("shatter"), ExtResource("wave"), ExtResource("siphon")])
+charged_attack = ExtResource("cataclysm")

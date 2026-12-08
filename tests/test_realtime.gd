@@ -1,4 +1,5 @@
 extends SceneTree
+const Helpers = preload("res://tests/combat_test_helpers.gd")
 const Shell = preload("res://global/game_shell.gd")
 var shell: Shell
 ## Exercise the actual audio clock and end-of-phrase flow (~34 seconds).
@@ -6,6 +7,7 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
+	Helpers.use_full_kits(self)
 	shell = root.get_node("GameShell")
 	var lab = load("res://scenes/rhythm_lab.tscn").instantiate()
 	root.add_child(lab)

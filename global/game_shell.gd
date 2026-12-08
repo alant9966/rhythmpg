@@ -1,6 +1,7 @@
 extends Node
 ## Always-running shell: pause, persistent controls, and safe command-point saves.
 signal bindings_changed
+signal game_resumed
 const SETTINGS := "user://controls.cfg"
 const SAVE_DIR := "user://saves"
 const DEFAULTS := {
@@ -177,6 +178,9 @@ func _input(event: InputEvent) -> void:
 # Pause when the window loses focus, and ask before closing so progress can still be saved.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		var tutorials := get_node_or_null("/root/Tutorials")
+		if tutorials != null:
+			tutorials.cancel_for_menu()
 		open_menu()
 		_show_page("quit")
 	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_inside_tree():
@@ -222,7 +226,7 @@ func resume_game(with_countdown: bool = true) -> void:
 # Let the scene refresh its timing and held keys, then restore audio and unpause gameplay.
 func _finish_resume() -> void:
 	var scene := current_scene()
-	if scene and scene.has_method("sync_after_pause"):
+	if scene and scene.is_inside_tree() and not scene.is_queued_for_deletion() and scene.has_method("sync_after_pause"):
 		scene.sync_after_pause(Time.get_ticks_usec() - paused_at)
 	for entry in paused_audio:
 		var player = entry.node.get_ref()
@@ -233,6 +237,7 @@ func _finish_resume() -> void:
 	is_open = false
 	layer.hide()
 	get_tree().paused = false
+	game_resumed.emit()
 
 # Run the short resume countdown while the rest of the game remains frozen.
 func _process(delta: float) -> void:
@@ -349,8 +354,8 @@ func _render() -> void:
 			_label("TIMPANI · CIRCLESTRIKE", 20, Color("eaca8a"), guide)
 			_label("Aim with the mouse. Left-click or press %s / %s on numbered circles in order when the shrinking ring meets the target edge. Gold marks your next circle. Circle maps use a relaxed pace, larger targets, and short cursor jumps. Early or misplaced hits count against accuracy." % [key_name("circle_1"), key_name("circle_2")], 17, Color("e8eee9"), guide)
 			_label("Choose Skills for instrument actions, Stats to inspect your character, Items for shared HP/MP potions, or Equipment to inspect the default loadout. Back exits a submenu; from the main menu it returns to the previous ally to reselect their action. DEF reduces enemy damage and DEX sets action order. STR, INT, LUK, and equipment bonuses are previews for later development.", 16, Color("e8eee9"), guide)
-			_label("The Warden drains MP, raises barriers, breaks unguarded shields, and charges Cataclysm. Vesper the Thorn Witch marks allies for Briar Reckoning, steals HP with Velvet Fang, and heals with Nightbloom. Mending Chord or HP potions cleanse Thorn Hex. Watch the square status icons and hover for details. Guard or stagger a charged storm; shields block mana drain and slow when no HP damage gets through. Burning bypasses the enemy barrier. Fury boosts its attacks below 35% HP.", 16, Color("e8eee9"), guide)
-			_label("Plan an action for each living ally first. Allies and enemies act by DEX; play each rhythm immediately before its action. Rending Riff slows the enemy, Rallying Beat hastes allies, and Dissonant Wave slows allies. Haste and slow change the order of remaining actions. Combat follows three full-song beatmaps at the BGM tempo, selecting the current song segment for each instrument. Stronger skills use denser or longer segments. A 0% score fails, partial accuracy scales the action, and 100% unlocks its special bonus.", 16, Color("e8eee9"), guide)
+			_label("The first fight is a gentle lesson with Rowan and Lyra using their basic moves. In fight two, Maro joins and each hero gains a support move. Strong attacks and Guard / Recover unlock in later areas. Vesper marks heroes with Thorn Hex. Use Mending Chord or an HP Potion to remove a mark before Briar Reckoning. Hover over status icons for help.", 16, Color("e8eee9"), guide)
+			_label("Plan an action for each living ally first. Allies and enemies act by DEX; play each rhythm immediately before its action. Rallying Beat helps the party act sooner. Later skills add more ways to change turn order. Combat follows three full-song beatmaps at the BGM tempo, selecting the current song segment for each instrument. Stronger skills use denser or longer segments. A 0% score fails, partial accuracy scales the action, and 100% unlocks its special bonus.", 16, Color("e8eee9"), guide)
 			_label("Esc pauses. %s backs out of targeting, resets practice, or resolves a combat phrase at 0%%. Choose allies with %s / %s / %s. Switch modes with %s." % [key_name("back"), key_name("command_1"), key_name("command_2"), key_name("command_3"), key_name("switch_mode")], 15, Color("a5b4bd"), guide)
 		"quit":
 			_label("Exit RhythmPG?", 32)

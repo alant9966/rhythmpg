@@ -53,6 +53,8 @@ func show_actions(state: BattleState, actor: int, section: String = "main") -> v
 			var actions := state.actions(actor)
 			for index in range(actions.size()):
 				var action: Dictionary = actions[index]
+				if not state.is_action_unlocked(actor, action.id):
+					continue
 				if state.is_item(action) != (section == "items"):
 					continue
 				entries.append({"label": action.name, "kind": "action", "index": index,

@@ -2,6 +2,14 @@ extends RefCounted
 const Rhythm = preload("res://combat/combat_rhythm.gd")
 const Circles = preload("res://rhythm/circle_visuals.gd")
 
+## Historical regressions exercise the complete kits intended for later areas.
+## Progression/tutorial integration tests deliberately do not use these fixtures.
+static func use_full_kits(tree: SceneTree) -> void:
+	var enemy = preload("res://combat/battle_enemy.gd")
+	enemy.encounter = preload("res://tests/fixtures/warden_full.tres")
+	enemy.witch = preload("res://tests/fixtures/witch_full.tres")
+	tree.root.get_node("Tutorials").enabled = false
+
 static func prepare(rhythm: Node) -> void:
 	# Fast-forward only the visual intro when testing input/scoring directly.
 	var battle = rhythm.get_parent()

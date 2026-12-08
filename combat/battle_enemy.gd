@@ -66,7 +66,7 @@ static func act(state: RefCounted) -> Dictionary:
 	if state.turn_cursor != state.party.size() or not state.outcome.is_empty():
 		return {}
 	var enemy: Dictionary = state.enemy
-	var event := {"id": "enemy", "hits": [], "burn": 0, "name": "", "staggered": false, "barrier": 0, "charging": false, "healed": 0}
+	var event := {"id": "enemy", "hits": [], "burn": 0, "name": "", "staggered": false, "barrier": 0, "charging": false, "healed": 0, "cleansed_burn": false}
 	# Lingering fire bypasses Ironbark; a burn kill prevents any further enemy effects.
 	if enemy.burn_turns > 0:
 		event.burn = enemy.burn
@@ -92,9 +92,12 @@ static func act(state: RefCounted) -> Dictionary:
 			enemy.hp = mini(enemy.max_hp, enemy.hp + move.heal_hp)
 			event.healed = enemy.hp - before
 			if move.cleanse_burn:
+				event.cleansed_burn = enemy.burn_turns > 0
 				enemy.burn = 0
 				enemy.burn_turns = 0
-			state.last_event = "%s restores %d HP and extinguishes lingering flames." % [move.title, event.healed]
+			state.last_event = "%s restores %d HP." % [move.title, event.healed]
+			if event.cleansed_burn:
+				state.last_event += " Lingering flames fade."
 		"barrier":
 			enemy.shield = maxi(enemy.shield, move.barrier_hp)
 			event.barrier = enemy.shield

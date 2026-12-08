@@ -1,4 +1,5 @@
 extends SceneTree
+const Helpers = preload("res://tests/combat_test_helpers.gd")
 const Rules = preload("res://combat/battle_state.gd")
 const Rhythm = preload("res://combat/combat_rhythm.gd")
 const Maps = preload("res://combat/combat_beatmaps.gd")
@@ -21,6 +22,7 @@ func state(actor: int = 0):
 	return battle
 
 func run() -> void:
+	Helpers.use_full_kits(self)
 	# All rhythmic commands fail at zero, without creating statuses or MP recovery.
 	for actor in range(2):
 		for index in range(4):

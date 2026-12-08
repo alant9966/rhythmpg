@@ -113,7 +113,10 @@ func play_enemy(event: Dictionary, announced: Dictionary, victory: bool) -> void
 	if announced.kind == "heal":
 		foe.play(Actor.Motion.CHANT)
 		effects.play_effect("heal", foe.position + Vector2(0, -80))
-		feedback.show_popup("+%d HP / BURN CLEANSED" % event.get("healed", 0), foe.position + Vector2(0, -155), BLUE)
+		var recovery := "+%d HP" % event.get("healed", 0)
+		if event.get("cleansed_burn", false):
+			recovery += " / BURN CLEANSED"
+		feedback.show_popup(recovery, foe.position + Vector2(0, -155), BLUE)
 		caption_changed.emit(announced.name)
 		await _wait(0.65, token)
 		return

@@ -3,25 +3,26 @@
 [ext_resource type="Script" path="res://combat/enemy_encounter.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/enemies/Monster_6 SV Battler.png" id="sprite"]
 [ext_resource type="Resource" path="res://combat/beatmaps/witch_song.tres" id="song"]
-[ext_resource type="Resource" path="res://combat/enemy_moves/hexing_glance.tres" id="hex"]
-[ext_resource type="Resource" path="res://combat/enemy_moves/velvet_fang.tres" id="fang"]
-[ext_resource type="Resource" path="res://combat/enemy_moves/briar_reckoning.tres" id="burst"]
-[ext_resource type="Resource" path="res://combat/enemy_moves/nightbloom.tres" id="heal"]
-[ext_resource type="Resource" path="res://combat/enemy_moves/thorn_volley.tres" id="volley"]
+[ext_resource type="Resource" path="res://combat/enemy_moves/intro_hex.tres" id="hex"]
+[ext_resource type="Resource" path="res://combat/enemy_moves/intro_fang.tres" id="fang"]
+[ext_resource type="Resource" path="res://combat/enemy_moves/intro_briar.tres" id="burst"]
+[ext_resource type="Resource" path="res://combat/enemy_moves/intro_nightbloom.tres" id="heal"]
+[ext_resource type="Resource" path="res://combat/enemy_moves/intro_volley.tres" id="volley"]
 
 [resource]
 script = ExtResource("1")
 id = "witch"
+progression_stage = 2
 title = "Vesper, Thorn Witch"
 introduction = "A horned enchantress entwines the far passage in cursed briars."
 opening_banner = "Vesper weaves a thorn hex. Restore marked allies before Briar Reckoning!"
 texture = ExtResource("sprite")
 song = ExtResource("song")
-maximum_hp = 1450
+maximum_hp = 800
 attack = 50
 defense = 12
 resistance = 10
-dexterity = 14
+dexterity = 11
 fury_threshold = 0.0
 fury_multiplier = 1.0
 rotation = Array[Resource]([ExtResource("hex"), ExtResource("fang"), ExtResource("hex"), ExtResource("burst"), ExtResource("heal"), ExtResource("volley")])

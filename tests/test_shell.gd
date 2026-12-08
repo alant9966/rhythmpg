@@ -1,4 +1,5 @@
 extends SceneTree
+const Helpers = preload("res://tests/combat_test_helpers.gd")
 const Shell = preload("res://global/game_shell.gd")
 var shell: Shell
 var checks := 0
@@ -21,6 +22,7 @@ func key(code: int, pressed: bool = true) -> InputEventKey:
 	return event
 
 func run() -> void:
+	Helpers.use_full_kits(self)
 	shell = root.get_node("GameShell")
 	shell.reset_bindings()
 	var scene = load("res://scenes/combat.tscn").instantiate()

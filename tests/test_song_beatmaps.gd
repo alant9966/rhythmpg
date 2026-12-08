@@ -47,6 +47,7 @@ func scoreable(mode: String, notes: Array[Dictionary], finish: float) -> bool:
 	return session.is_complete() and is_equal_approx(session.accuracy(), 1.0)
 
 func run() -> void:
+	Helpers.use_full_kits(self)
 	check(absf(Song.loop_seconds() - 128.0 * 60.0 / Song.bpm) < 0.002, "Track length matches the 110 BPM / 128 beat grid")
 	var pristine := str(Song.piano.notes)
 	for mode in ["guitar", "piano", "timpani"]:

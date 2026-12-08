@@ -1,4 +1,5 @@
 extends SceneTree
+const Helpers = preload("res://tests/combat_test_helpers.gd")
 const Shell = preload("res://global/game_shell.gd")
 var shell: Shell
 
@@ -20,6 +21,7 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
+	Helpers.use_full_kits(self)
 	shell = root.get_node("GameShell")
 	var session = Session.new()
 	var chord: Array[Dictionary] = [note(1, 1), note(1, 4)]

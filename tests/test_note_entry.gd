@@ -16,6 +16,7 @@ func check(ok: bool, message: String) -> void:
 		push_error(message)
 
 func run() -> void:
+	Helpers.use_full_kits(self)
 	for mode in ["piano", "guitar", "timpani"]:
 		for tier in ["simple", "standard", "advanced"]:
 			for variation in range(6):

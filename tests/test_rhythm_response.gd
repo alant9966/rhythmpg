@@ -46,6 +46,7 @@ func hit(rhythm: Node, note: Dictionary) -> void:
 		rhythm.session.press(note.time, lane, note.mask, note.direction)
 
 func run() -> void:
+	Helpers.use_full_kits(self)
 	for tier in ["simple", "standard", "advanced"]:
 		for variation in range(6):
 			check(separated(Maps.chart("timpani", 3, variation, tier), Circles.COMBAT_AREA), "%s circle map %d has no simultaneous target overlap" % [tier, variation])

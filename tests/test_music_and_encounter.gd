@@ -16,6 +16,7 @@ func check(ok: bool, message: String) -> void:
 		push_error(message)
 
 func run() -> void:
+	Helpers.use_full_kits(self)
 	var compatible := Node2D.new()
 	compatible.set_script(Enemy)
 	root.add_child(compatible)

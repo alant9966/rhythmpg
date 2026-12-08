@@ -46,6 +46,9 @@ var variation_bags: Dictionary = {}
 var last_variation: Dictionary = {}
 var song_origin := 0.0
 var song_scheduled := false
+var before_reveal: Callable
+var _session_generation := 0
+var tutorial_pending := false
 
 func _ready() -> void:
 	font = preload("res://ui/clear_font.tres")
@@ -132,6 +135,8 @@ func start(mode: String, action_name: String, mask: int = 3, perfect_bonus: Stri
 
 # Stop playback and hide this performance without sending a completed score.
 func cancel() -> void:
+	_session_generation += 1
+	tutorial_pending = false
 	presentation_outro = false
 	active = false
 	paused = false
@@ -143,7 +148,15 @@ func cancel() -> void:
 
 # The camera transition calls this only after the battle menu has fully faded away.
 func reveal_gameplay() -> void:
+	var generation := _session_generation
 	gameplay_revealed = true
+	tutorial_pending = true
+	queue_redraw()
+	if active and before_reveal.is_valid():
+		await before_reveal.call(instrument)
+	if generation != _session_generation or not is_inside_tree():
+		return
+	tutorial_pending = false
 	hit_feedback.show()
 	if active and song_clock != null and not song_scheduled:
 		_schedule_song_window()
@@ -209,7 +222,7 @@ func _process(delta: float) -> void:
 	if presentation_outro:
 		queue_redraw()
 		return
-	if not active or paused:
+	if not active or paused or tutorial_pending:
 		return
 	if not gameplay_revealed:
 		# The visible countdown starts only after the camera/HUD transition.
@@ -258,7 +271,7 @@ func _input(event: InputEvent) -> void:
 	if event.pressed and shell.matches(event, "back"):
 		resolve_now()
 		return
-	if not gameplay_revealed or paused or preparation_left > 0:
+	if not gameplay_revealed or paused or tutorial_pending or preparation_left > 0:
 		return
 	var now := _clock() - offset_ms / 1000.0
 	session.advance(now, held)
@@ -274,7 +287,7 @@ func _input(event: InputEvent) -> void:
 
 # Only judge clicks inside the timpani play area after preparation has finished.
 func click_circle(point: Vector2) -> bool:
-	if not gameplay_revealed or not active or instrument != "timpani" or preparation_left > 0 or paused or shell.is_open or not Circles.COMBAT_AREA.has_point(point):
+	if not gameplay_revealed or not active or instrument != "timpani" or preparation_left > 0 or paused or tutorial_pending or shell.is_open or not Circles.COMBAT_AREA.has_point(point):
 		return false
 	var now := _clock() - offset_ms / 1000.0
 	if now < lead_seconds - Session.GOOD_WINDOW:

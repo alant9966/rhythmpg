@@ -150,6 +150,7 @@ func check_rules() -> void:
 	check(Strum.direction_color(1) != Strum.direction_color(-1), "Up and down strums use distinct shared palette colors")
 
 func run() -> void:
+	Helpers.use_full_kits(self)
 	check_rules()
 	var scene = load("res://scenes/combat.tscn").instantiate()
 	root.add_child(scene)

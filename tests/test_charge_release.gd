@@ -22,6 +22,7 @@ func plan(scene: Node, actor: int, skill: int = 1) -> void:
 		scene.choose_action(skill if index == actor else 3)
 
 func run() -> void:
+	Helpers.use_full_kits(self)
 	var scene = load("res://scenes/combat.tscn").instantiate()
 	root.add_child(scene)
 	current_scene = scene

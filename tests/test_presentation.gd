@@ -10,6 +10,7 @@ func check(value: bool, message: String) -> void:
 		failures += 1
 		push_error(message)
 func run() -> void:
+	Helpers.use_full_kits(self)
 	var scene = load("res://scenes/combat.tscn").instantiate()
 	root.add_child(scene)
 	current_scene = scene

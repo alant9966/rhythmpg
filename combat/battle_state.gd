@@ -3,6 +3,8 @@ extends RefCounted
 
 ## Pure encounter rules. Accuracy is normalized, shared with RhythmSession.
 const Enemy = preload("res://combat/battle_enemy.gd")
+const Progression = preload("res://combat/progression.gd")
+var party_defaults: Array[Dictionary] = []
 var party: Array[Dictionary] = []
 var enemy: Dictionary = {}
 var encounter_id := "warden"
@@ -44,6 +46,8 @@ func reset() -> void:
 		party[actor].strength = [24, 8, 20][actor]
 		party[actor].intelligence = [8, 30, 14][actor]
 		party[actor].luck = [11, 14, 18][actor]
+	party_defaults = party.duplicate(true)
+	party.resize(Progression.party_size(progression_stage()))
 	round_number = 1
 	turn_cursor = 0
 	tonics = 2
@@ -58,6 +62,8 @@ func reset() -> void:
 
 # Describe each skill here. The menu reads these descriptions and the rules use these IDs.
 func actions(actor: int) -> Array[Dictionary]:
+	if actor < 0 or actor > 2:
+		return []
 	var result: Array[Dictionary]
 	if actor == 0:
 		result = [
@@ -93,11 +99,25 @@ func actions(actor: int) -> Array[Dictionary]:
 		"description": "Restore 65 HP, or revive a fallen ally with 55 HP. Shared by the whole party. HP potions cleanse Thorn Hex."})
 	result.append({"id": "ether", "name": "MP Potion", "cost": 0, "target": "ally", "power": 12,
 		"description": "Restore 12 MP to a living ally. Shared by the whole party."})
+	# Early support moves use standard charts; their advanced charts unlock with the full kit.
+	if progression_stage() == Progression.GROWING:
+		for action in result:
+			if action.id == Progression.SUPPORT[actor]:
+				action["rhythm_tier"] = "standard"
 	return result
+
+func progression_stage() -> int:
+	return int(Enemy.profile(enemy).progression_stage)
+
+func is_action_unlocked(actor: int, action_id: String) -> bool:
+	return Progression.unlocked(progression_stage(), actor, action_id)
+
+func unlocked_actions(actor: int) -> Array[Dictionary]:
+	return actions(actor).filter(func(action): return is_action_unlocked(actor, action.id))
 
 # Check whether this actor can pay for and use the action on their current turn.
 func can_use(actor: int, action: Dictionary) -> bool:
-	return outcome.is_empty() and turn_cursor == actor and party[actor].hp > 0 and party[actor].mp >= action.cost and (not is_item(action) or item_count(action.id) > 0)
+	return actor >= 0 and actor < party.size() and is_action_unlocked(actor, str(action.get("id", ""))) and outcome.is_empty() and turn_cursor == actor and party[actor].hp > 0 and party[actor].mp >= action.cost and (not is_item(action) or item_count(action.id) > 0)
 
 static func is_item(action: Dictionary) -> bool:
 	return action.get("id", "") in ["tonic", "ether"]

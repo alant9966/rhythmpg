@@ -48,6 +48,7 @@ func finish_as(scene: Node, accuracy: float) -> void:
 	scene._performance_finished({"accuracy": accuracy})
 
 func run() -> void:
+	Helpers.use_full_kits(self)
 	var area: Rect2 = Circles.COMBAT_AREA
 	var chart: Array[Dictionary] = Maps.chart("timpani", 1, 0)
 	var session = Session.new()

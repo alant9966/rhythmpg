@@ -14,6 +14,7 @@ func check(ok: bool, message: String) -> void:
 		push_error(message)
 
 func run() -> void:
+	Helpers.use_full_kits(self)
 	var map = load("res://scenes/maps/overworld_map_1.tscn").instantiate()
 	root.add_child(map)
 	current_scene = map

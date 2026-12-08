@@ -54,17 +54,17 @@ func shows_party_cards() -> bool:
 # Only selection needs a ground marker. During its fade, follow the actual feet,
 # including camera movement and actor animation, instead of the stored rest position.
 func wants_actor_ring() -> bool:
-	return battle != null and phase in ["select", "target"] and battle.outcome.is_empty() and battle.turn_cursor >= 0 and battle.turn_cursor < heroes.size() and battle.party[battle.turn_cursor].hp > 0
+	return battle != null and phase in ["select", "target"] and battle.outcome.is_empty() and battle.turn_cursor >= 0 and battle.turn_cursor < battle.party.size() and battle.party[battle.turn_cursor].hp > 0
 
 func actor_ring_position() -> Vector2:
 	return get_global_transform_with_canvas().affine_inverse() * heroes[battle.turn_cursor].get_global_transform_with_canvas().origin
 
 func _sync_portraits() -> void:
 	for index in range(3):
-		get_node("Portrait%d" % index).visible = shows_party_cards()
+		get_node("Portrait%d" % index).visible = shows_party_cards() and battle != null and index < battle.party.size()
 	# Follow the authored portrait positions so the frame stays aligned with each card.
 	var actor: int = battle.turn_cursor if battle != null else -1
-	active_highlight.visible = shows_party_cards() and actor >= 0 and actor < heroes.size() and battle.outcome.is_empty() and battle.party[actor].hp > 0
+	active_highlight.visible = shows_party_cards() and battle != null and actor >= 0 and actor < battle.party.size() and battle.outcome.is_empty() and battle.party[actor].hp > 0
 	if active_highlight.visible:
 		var portrait: TextureRect = get_node("Portrait%d" % actor)
 		active_highlight.position = _highlight_origin + portrait.position - $Portrait0.position
@@ -76,6 +76,9 @@ func _refresh_statuses() -> void:
 	enemy_statuses.refresh(Statuses.entries(battle.enemy, true))
 	enemy_statuses.visible = battle.outcome.is_empty()
 	for index in range(party_statuses.size()):
+		if index >= battle.party.size():
+			party_statuses[index].hide()
+			continue
 		party_statuses[index].refresh(Statuses.entries(battle.party[index]))
 		# Ally target buttons use this same strip of card space.
 		party_statuses[index].visible = shows_party_cards() and menu_page != "target" and phase != "target" and battle.outcome.is_empty()

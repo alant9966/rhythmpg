@@ -1,0 +1,11 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://combat/enemy_move.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = "nightbloom"
+title = "Nightbloom"
+description = "Foregoes attacking to restore up to 40 HP. Use this turn to heal, shield the party, or attack."
+kind = "heal"
+target_mode = "self"
+heal_hp = 40
+cleanse_burn = true

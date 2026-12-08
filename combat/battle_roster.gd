@@ -6,6 +6,8 @@ const Actor = preload("res://combat/battle_actor.gd")
 
 # Match each actor's resting pose to the rules: fallen, guarding, or idle.
 func update_poses(state: BattleState) -> void:
+	for index in range(party.size()):
+		party[index].visible = index < state.party.size()
 	for index in range(state.party.size()):
 		party[index].dead = state.party[index].hp <= 0
 		party[index].play(Actor.Motion.DEFEAT if party[index].dead else (Actor.Motion.GUARD if state.party[index].guard else Actor.Motion.IDLE))

@@ -4,7 +4,7 @@ const Rules = preload("res://combat/battle_state.gd")
 
 # Copy the battle into plain values that can be written to a save file without scene nodes.
 static func capture(state: BattleState, history: Array[String], scores: Array[float]) -> Dictionary:
-	return {"flow": "execution_rhythm", "encounter_id": state.encounter_id, "party": state.party.duplicate(true), "enemy": state.enemy.duplicate(true),
+	return {"flow": "execution_rhythm", "encounter_id": state.encounter_id, "progression_stage": state.progression_stage(), "party": state.party.duplicate(true), "enemy": state.enemy.duplicate(true),
 		"round": state.round_number, "turn": state.turn_cursor, "tonics": state.tonics, "mp_potions": state.mp_potions,
 		"outcome": state.outcome, "history": history.duplicate(), "resonance": scores.duplicate(),
 		"queue": state.queued_actions.duplicate(true) if not state.resolution_active else [],
@@ -21,16 +21,18 @@ static func is_valid(data: Dictionary) -> bool:
 		return false
 	template.encounter_id = id
 	template.reset()
+	if data.has("progression_stage") and (data.progression_stage != template.progression_stage() or (template.progression_stage() < 3 and data.party.size() != template.party.size())):
+		return false
 	for i in range(data.party.size()):
 		if not data.party[i] is Dictionary:
 			return false
 		var hero: Dictionary = data.party[i]
-		for key in template.party[i]:
+		for key in template.party_defaults[i]:
 			if key in ["guard_strength", "dexterity", "strength", "intelligence", "luck", "hex"] or key in Rules.SPEED_FIELDS:
 				continue # Optional fields are checked separately so older saves still load.
 			if not hero.has(key):
 				return false
-			if key not in ["hp", "mp", "shield", "guard", "defense"] and hero[key] != template.party[i][key]:
+			if key not in ["hp", "mp", "shield", "guard", "defense"] and hero[key] != template.party_defaults[i][key]:
 				return false
 		if not _in_range(hero.hp, 0, hero.max_hp) or not _in_range(hero.mp, 0, hero.max_mp) or not _in_range(hero.shield, 0, 1000) or not hero.guard is bool:
 			return false
@@ -90,6 +92,12 @@ static func is_valid(data: Dictionary) -> bool:
 		return false
 	if not _valid_queue(data):
 		return false
+	var tutorials = data.get("tutorial_seen", {})
+	if not tutorials is Dictionary:
+		return false
+	for key in tutorials:
+		if key not in ["fight_1", "fight_2", "instrument_guitar", "instrument_piano", "instrument_timpani", "piano_holds"] or tutorials[key] != true:
+			return false
 	var context = data.get("return_context", {})
 	if not context is Dictionary:
 		return false
@@ -118,6 +126,8 @@ static func _valid_queue(data: Dictionary) -> bool:
 	var reserved_tonics := 0
 	var reserved_mp := 0
 	var template = Rules.new()
+	template.encounter_id = str(data.get("encounter_id", "warden"))
+	template.reset()
 	for entry in queue:
 		if not entry is Dictionary or not _in_range(entry.get("actor"), 0, count - 1) or not entry.get("action_id") is String or (entry.has("accuracy") and not _in_range(entry.accuracy, 0, 1, false)) or not _in_range(entry.get("target"), -1, count - 1):
 			return false
@@ -126,6 +136,8 @@ static func _valid_queue(data: Dictionary) -> bool:
 			return false
 		seen[actor] = true
 		var action: Dictionary = template.action_for(actor, entry.action_id)
+		if data.has("progression_stage") and not template.is_action_unlocked(actor, entry.action_id):
+			return false
 		if action.is_empty() or data.party[actor].mp < action.cost:
 			return false
 		if action.target == "ally":
@@ -159,7 +171,7 @@ static func restore(state: BattleState, data: Dictionary) -> void:
 		return
 	state.encounter_id = str(data.get("encounter_id", "warden"))
 	state.reset()
-	for i in range(data.party.size()):
+	for i in range(mini(data.party.size(), state.party.size())):
 		for key in state.party[i]:
 			if key == "hex":
 				state.party[i].hex = int(data.party[i].get("hex", 0))
@@ -187,25 +199,44 @@ static func restore(state: BattleState, data: Dictionary) -> void:
 			state.enemy[key] = int(_saved_dexterity(data.enemy))
 			continue
 		state.enemy[key] = int(data.enemy.get(key, 0)) if state.enemy[key] is int else data.enemy[key]
+	# Bring pre-progression saves onto the easier encounter without increasing its HP ratio.
+	var chosen := Rules.Enemy.profile(state.enemy)
+	if state.progression_stage() < 3:
+		state.enemy.hp = ceili(float(state.enemy.hp) / state.enemy.max_hp * chosen.maximum_hp)
+		state.enemy.max_hp = chosen.maximum_hp
+		state.enemy.attack = chosen.attack
+		state.enemy.dexterity = chosen.dexterity
+	if chosen.charged_attack == null:
+		state.enemy.charging = false
 	state.round_number = int(data.round)
 	state.turn_cursor = int(data.turn)
 	state.tonics = int(data.tonics)
 	state.mp_potions = int(data.get("mp_potions", 2))
 	state.outcome = data.outcome
-	if state.outcome == "defeat" and data.party.size() < state.party.size():
-		state.party[2].hp = 0
+	if state.outcome == "defeat":
+		for actor in range(data.party.size(), state.party.size()):
+			state.party[actor].hp = 0
 	state.queued_actions.clear()
 	for entry in data.get("queue", []):
+		if int(entry.actor) >= state.party.size() or not state.is_action_unlocked(int(entry.actor), str(entry.action_id)) or int(entry.target) >= state.party.size():
+			continue
 		state.queued_actions.append({"actor": int(entry.actor), "action_id": str(entry.action_id),
 			"target": int(entry.target)})
 	state.spent_actors.clear()
 	if data.has("queue"):
 		for actor in data.get("spent", []):
-			state.spent_actors.append(int(actor))
+			if int(actor) < state.party.size():
+				state.spent_actors.append(int(actor))
 	elif state.outcome.is_empty():
 		# Legacy mid-round saves already applied earlier actors' effects.
-		for actor in range(state.turn_cursor):
+		for actor in range(mini(state.turn_cursor, state.party.size())):
 			state.spent_actors.append(actor)
+	state._check_outcome()
+	if state.outcome.is_empty():
+		state.turn_cursor = state.next_planner()
+		if state.turn_cursor < 0:
+			# A legacy round may already have spent every hero remaining in the smaller party.
+			state.finish_round()
 
 # Saves from before the stat rename stored DEX under the name speed.
 static func _saved_dexterity(entity: Dictionary) -> Variant:

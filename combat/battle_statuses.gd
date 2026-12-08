@@ -20,7 +20,7 @@ static func entries(entity: Dictionary, enemy: bool = false) -> Array[Dictionary
 		return result
 	if int(entity.get("hex", 0)) > 0:
 		result.append(_entry("hex", "Thorn Hex", 1, false,
-			"Briar Reckoning adds %d raw damage and consumes this mark. Mending Chord or an HP potion cleanses it; Guard and shields block the initial mark." % entity.hex))
+			"Briar Reckoning adds %d raw damage and consumes this mark. Mending Chord or an HP potion removes it; blocking all damage with a shield prevents the mark." % entity.hex))
 	if int(entity.get("shield", 0)) > 0:
 		result.append(_entry("shield", "Barrier" if enemy else "Shield", entity.shield, true,
 			"Absorbs %d damage before HP. Burning bypasses enemy barriers." % entity.shield))

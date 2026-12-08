@@ -12,9 +12,12 @@ var _last_speeds: Array[int] = []
 var _last_round := -1
 var _initialized := false
 var _motion: Tween
+var _party_count := -1
+var _authored_icons: Array[Control] = []
 
 
 func _ready() -> void:
+	_authored_icons.assign(icons)
 	assert(not icons.is_empty(), "Assign TurnOrder icons in actor-ID order in the Inspector.")
 	for icon in icons:
 		assert(is_instance_valid(icon), "Every TurnOrder icon must reference an authored Control.")
@@ -22,6 +25,16 @@ func _ready() -> void:
 
 # Checking four combatants is cheap; only changed orders start an animation.
 func refresh(state: BattleState, animate: bool = true) -> void:
+	if _party_count != state.party.size():
+		_stop_motion()
+		for icon in _authored_icons:
+			icon.hide()
+		icons.assign(_authored_icons.slice(0, state.party.size()))
+		icons.append(_authored_icons.back())
+		_party_count = state.party.size()
+		_initialized = false
+		_last_order.clear()
+		_last_speeds.clear()
 	assert(icons.size() == state.party.size() + 1, "TurnOrder needs one icon per ally and enemy.")
 	visible = state.outcome.is_empty()
 	if not visible:

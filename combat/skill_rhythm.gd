@@ -7,6 +7,8 @@ static func for_action(action: Dictionary) -> Resource:
 	var id := str(action.get("id", ""))
 	if id in ["tonic", "ether"]:
 		return null # Consumables never start an instrument challenge.
+	if action.get("rhythm_tier", "") in ["simple", "standard", "advanced"]:
+		return for_tier(action.rhythm_tier)
 	if id in rules.simple_actions:
 		return rules.simple
 	if id in rules.advanced_actions or int(action.get("cost", 0)) >= rules.advanced_mp_cost or int(action.get("power", 0)) >= rules.advanced_power:

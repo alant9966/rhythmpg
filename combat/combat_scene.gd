@@ -2,6 +2,7 @@ extends Control
 ## Coordinates planning and action resolution. Child nodes own presentation and UI.
 const Rules = preload("res://combat/battle_state.gd")
 const Enemy = preload("res://combat/battle_enemy.gd")
+const TutorialContent = preload("res://combat/tutorial_content.gd")
 @export_enum("warden", "witch") var encounter_id := "warden"
 @export_range(0.25, 3.0, 0.05) var victory_return_delay := 1.25
 var _return_scheduled := false
@@ -88,6 +89,7 @@ func _configure_encounter(id: String) -> void:
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	hud.configure(battle, heroes, resonance)
+	roster.update_poses(battle)
 	hud.phase = phase
 	hud.banner = banner
 	menu.action_chosen.connect(choose_action)
@@ -103,8 +105,28 @@ func _ready() -> void:
 	presentation.caption_changed.connect(func(message: String): banner = message)
 	rhythm.completed.connect(_performance_finished)
 	rhythm.note_hit.connect(performance_notes.add_note)
+	rhythm.before_reveal = _teach_instrument
 	_show_commands()
 	shell.register_scene(self)
+	_show_intro.call_deferred()
+
+func _show_intro() -> void:
+	if not is_inside_tree() or not battle.outcome.is_empty():
+		return
+	var stage_number := battle.progression_stage()
+	if stage_number <= 2:
+		await get_node("/root/Tutorials").show_once(self, "fight_%d" % stage_number, TutorialContent.encounter(stage_number))
+
+func _teach_instrument(mode: String) -> void:
+	var tutorials := get_node("/root/Tutorials")
+	var completed: bool = await tutorials.show_once(self, "instrument_" + mode, TutorialContent.instrument(mode, shell, rhythm.chord_mask))
+	if not completed:
+		return
+	if mode == "piano" and rhythm.profile != null and rhythm.profile.key != "simple":
+		await tutorials.show_once(self, "piano_holds", TutorialContent.piano_holds())
+
+func _exit_tree() -> void:
+	get_node("/root/Tutorials").cancel_owner(self)
 
 # Open the menu for the next ally who still needs to choose an action.
 func _show_commands() -> void:
@@ -387,7 +409,9 @@ func _snapshot() -> Dictionary:
 
 # Return a separate copy of the last planning point, even if an animation is currently playing.
 func make_save() -> Dictionary:
-	return save_checkpoint.duplicate(true)
+	var result := save_checkpoint.duplicate(true)
+	result["tutorial_seen"] = get_node("/root/Tutorials").seen.duplicate()
+	return result
 
 static func valid_save(data: Dictionary) -> bool:
 	return Save.is_valid(data)
@@ -396,6 +420,8 @@ static func valid_save(data: Dictionary) -> bool:
 func restore_save(data: Dictionary) -> void:
 	if not Save.is_valid(data):
 		return
+	for key in data.get("tutorial_seen", {}):
+		get_node("/root/Tutorials").seen[key] = true
 	var saved_id := str(data.get("encounter_id", "warden"))
 	if saved_id != encounter_id:
 		_configure_encounter(saved_id)

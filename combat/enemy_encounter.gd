@@ -1,5 +1,6 @@
 extends Resource
 @export var id := "warden"
+@export_range(1, 3, 1) var progression_stage := 1
 @export var title := "The Hollow Warden"
 @export var introduction := "An ancient sentinel bars the woodland passage."
 @export var opening_banner := "The Warden stirs. Rowan takes the lead."

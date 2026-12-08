@@ -16,6 +16,7 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
+	Helpers.use_full_kits(self)
 	var battle = Rules.new()
 	battle.party.resize(2)
 	var event: Dictionary = battle.apply_player(0, battle.actions(0)[0], -1, 0)

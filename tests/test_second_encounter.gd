@@ -157,6 +157,7 @@ func boss_is_reachable(map: Node2D) -> bool:
 	return false
 
 func run() -> void:
+	Helpers.use_full_kits(self)
 	rules_checks()
 	chart_checks()
 	var flow = root.get_node("EncounterFlow")

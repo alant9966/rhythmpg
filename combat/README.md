@@ -432,3 +432,14 @@ identity and textures come from the selected profile.
 
 See [SECOND_ENCOUNTER.md](SECOND_ENCOUNTER.md) for Vesper's moves, counterplay,
 Leviathan maps, quieter hitsounds, and the easier CircleStrike mapping baseline.
+
+## Area progression and teaching cards
+
+The Warden now selects progression stage 1: two heroes with basic attacks only.
+Vesper selects stage 2: Maro joins and each hero adds a support move. The future
+complete stage unlocks strong attacks and Guard / Recover. Menus and combat
+rules share the unlock checks, and the authored HUD/roster hide absent members.
+First-use cards pause through GameShell and delay music-window selection until
+the lesson closes. See [PROGRESSION.md](PROGRESSION.md) for current boss balance,
+tutorial ownership, migration, and full-kit test fixtures. Earlier full-ability
+reference sections describe mechanics that are now reserved for later areas.
