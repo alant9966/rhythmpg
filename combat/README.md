@@ -22,9 +22,9 @@ command selection, speed order, rhythm timing, skill effects, and save formats.
 | HUD/TurnOrder | `battle_turn_order.gd` | Move the four authored circular portraits into the rules' current action order. |
 | RhythmFocus | `battle_focus.gd` | Camera framing, actor layering, HUD fades, and revealing the minigame after the HUD disappears. |
 | ActionPresentation | `battle_presentation.gd` | Coordinate windup/arrival, then animate resolved impact feedback. |
-| RhythmOverlay | `combat_rhythm.gd` | Rhythm input, preparation, scoring, beatmap variation, and completion. |
-| RhythmOverlay/RhythmAudio | `rhythm_audio.gd` | Backing track, speaker-aligned clock, and the sample voice pool. |
-| Audio | `battle_audio.gd` | Battle music, performance ducking, and impact sound. |
+| RhythmOverlay | `combat_rhythm.gd` | Rhythm input, preparation, song-window selection, scoring, and completion. |
+| RhythmOverlay/RhythmAudio | `rhythm_audio.gd` | Sample voice pool; independent timing stream only for standalone overlays. |
+| Audio | `battle_audio.gd` | Battle music, native looping, shared audible song clock, performance ducking, and impact sound. |
 
 The reusable overlay is `scenes/components/combat_rhythm.tscn`. Its audio child is
 an instance of `scenes/components/rhythm_audio.tscn`. Instantiate the overlay scene
@@ -39,7 +39,8 @@ construct its editor-authored children.
   tested without loading a scene. Disk I/O remains with the global GameShell.
 - `battle_phase.gd`: named phase strings. Strings remain stable for existing
   callers and integration tests.
-- `combat_beatmaps.gd`: beatmap data and chart construction.
+- `battle_song.gd` / `song_beatmap.gd`: full-song chart resources and current-position slicing.
+- `combat_beatmaps.gd`: legacy short charts for standalone overlays and deterministic tests.
 - `battle_enemy.gd`: enemy targeting, move resolution, and the editable encounter profile.
 - `battle_statuses.gd`: read-only conversion of rule values into icon descriptions.
 - `rhythm/rhythm_session.gd`: scene-independent judgment and accuracy scoring.
@@ -87,6 +88,11 @@ and effect sprites manage their own animation lifetimes.
 
 The prototype still has three authored party slots; adding a fourth member also
 requires updating the roster, rules, portrait nodes, and HUD column layout.
+
+The Warden's song/chart configuration and significant synchronization limits are
+documented in [beatmaps/README.md](beatmaps/README.md). Skill tiers control note
+density and window length at the song tempo; their old BPM settings only affect
+independent short-chart overlays.
 
 ## Battle-menu pages and editable content
 
@@ -254,32 +260,27 @@ and animating a portrait automatically carries its badge with it.
 
 ## Skill rhythm difficulty
 
-`skill_rhythm.gd` selects a profile from `rhythm_profiles/rules.tres`. Both the
-combat host and skill preview use this one selector, so they agree on difficulty.
-Open that resource in the Inspector to change the cost/power thresholds or the
-simple/advanced action ID exceptions. It references the three editable profiles:
-100 BPM simple (4 taps), 120 BPM standard (6–8 notes), and 144 BPM advanced
-(12–16 notes). Simple maps are one four-beat phrase; advanced maps join two
-four-beat phrases. Keep the simple profile at four beats.
+`skill_rhythm.gd` selects a profile from `rhythm_profiles/rules.tres`; the host
+and menu preview share this selector. Profiles choose a difficulty key and a
+four- or eight-beat window. For the Warden, `battle_song.gd` filters the current
+song chart by difficulty at the BGM's fixed 110 BPM. Guitar retains the action's
+fret shape; piano adds chords/holds; timpani arranges nonoverlapping targets.
+Difficulty does not tighten judgment windows or change combat damage formulas.
 
-`combat_beatmaps.gd` authors beat positions and builds elapsed-second charts at
-the profile's BPM. Each instrument/tier keeps its own six-variation shuffle bag.
-Guitar uses a constant fret mask through both bars. Piano holds retain their
-musical length at the new tempo, and timpani's second bar retraces its path to
-avoid an oversized jump between phrases. Difficulty does not tighten judgement
-windows or change combat damage formulas.
+BattleAudio owns native WAV looping and the latency-corrected music clock.
+CombatRhythm captures a song window after reveal, with a two-second countdown
+and a full approach before the first hit. Its `lead_seconds` and `end_seconds`
+come from that window, not the old profile BPM. RhythmAudio plays natural-pitch
+hit percussion without starting an independent timing stream. See
+[beatmaps/README.md](beatmaps/README.md) for configuration, authoring, and limits.
 
-`RhythmAudio` uses an inaudible stream as its speaker-aligned timing clock and
-shared percussion from `rhythm/hit_sounds.tres`. Only the silent clock's speed
-follows difficulty; hit sounds stay at natural pitch. Its clock converts source
-seconds to real seconds before applying buffering/calibration. The independent
-BGM does not restart, seek, or change pitch with a rhythm challenge. The host's
-`lead_seconds` and `end_seconds` come from the selected profile; `LEAD`, `BEAT`,
-and `END` describe only the standard chart API. Runtime callers use `end_seconds`.
+Standalone overlays retain `combat_beatmaps.gd` and the profile BPM for their
+legacy short-chart API. `LEAD`, `BEAT`, and `END` refer only to that API;
+runtime callers use each performance's `end_seconds`.
 
-`tests/test_skill_rhythm.gd` covers every generated map, chronological perfect
-play including hold releases, no-input misses, live skill profiles, tempo-aware
-audio clocks, and independent shuffle bags.
+`tests/test_song_beatmaps.gd` covers song selection, chronological perfect play,
+loop seams, calibration, native audio loops, pause, and live completion.
+`test_skill_rhythm.gd` covers tier selection and the independent chart API.
 
 
 ## Live rhythm feedback and performance notes
@@ -370,8 +371,8 @@ BattleAudio. Rhythm Lab has its own authored BackgroundMusic player using the
 same track; mode changes only reset its silent timing player. Default practice
 and combat share `rhythm/hit_sounds.tres`, which exposes four quiet percussion
 samples and `timing_silence.wav` in the Inspector. The silence contains no click,
-metronome, or backing music; retaining an audio clock preserves latency handling
-without coupling the chart to the BGM. No beatmap synchronization was added.
+metronome, or backing music. Practice and standalone overlays retain this silent
+clock; Warden combat follows the BGM directly and only uses the percussion samples.
 
 The note pool's authored sprite scale is now 1.0, and PerformanceNotes draws small
 halos/glints. ChargedRelease exposes Visual Scale (default 1.25) and adds stronger
@@ -419,3 +420,15 @@ skip_battle invalidates the combat run ID, cancels presentation/focus/rhythm,
 clears effects, and enters the normal victory return. Older asynchronous action
 callbacks cannot apply damage or MP costs afterward. Defeat's retry behavior is
 unchanged. The test skip is not included in normal player keybindings.
+
+## Multiple boss profiles
+
+The shared combat root configures the encounter before child audio starts.
+`warden_encounter.tres` and `witch_encounter.tres` provide enemy identity, sprite,
+rotation, stats, and song charts. Map triggers export an encounter ID; save data
+and practice round trips preserve it. The existing actor and turn-order node
+paths retain their original names for scene compatibility, while their visible
+identity and textures come from the selected profile.
+
+See [SECOND_ENCOUNTER.md](SECOND_ENCOUNTER.md) for Vesper's moves, counterplay,
+Leviathan maps, quieter hitsounds, and the easier CircleStrike mapping baseline.

@@ -159,7 +159,7 @@ func run() -> void:
 	check(lab.instrument == "timpani", "Rhythm Lab offers a Timpani tab")
 	lab.start_performance("timpani")
 	var variant: int = lab.timpani_variation
-	check(lab.session.notes.size() == 24 and lab.music.stream != null, "Practice uses four circle patterns with backing audio")
+	check(lab.session.notes.size() <= 16 and lab.session.notes.size() >= 8 and lab.music.stream != null, "Practice uses relaxed circle patterns with backing audio")
 	lab.start_performance("timpani")
 	check(variant != lab.timpani_variation, "Practice restart varies its opening pattern")
 	lab.preparation_left = 0
@@ -188,7 +188,7 @@ func run() -> void:
 		seen[previous] = true
 	check(repeat_free and seen.size() == 6, "Timpani shuffle covers all maps without immediate repeats")
 	await create_timer(Rhythm.EMPTY_RUNWAY_SECONDS + Rhythm.END + 0.5).timeout
-	check(results.size() == 1 and results[0].accuracy == 0 and results[0].missed == 6, "Actual timpani audio run finishes and accounts for misses")
+	check(results.size() == 1 and results[0].accuracy == 0 and results[0].missed == results[0].note_count, "Actual timpani audio run finishes and accounts for all relaxed-map misses")
 	rhythm.queue_free()
 	scene.audio.music.stop()
 	scene.rhythm.cancel()

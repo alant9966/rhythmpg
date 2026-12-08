@@ -5,6 +5,7 @@ extends RefCounted
 const Enemy = preload("res://combat/battle_enemy.gd")
 var party: Array[Dictionary] = []
 var enemy: Dictionary = {}
+var encounter_id := "warden"
 var round_number := 1
 var turn_cursor := 0
 # Shared party supplies. The HP potion keeps its old internal name for save compatibility.
@@ -32,7 +33,9 @@ func reset() -> void:
 		{"name": "Maro", "job": "Percussionist", "instrument": "timpani", "hp": 148, "max_hp": 148,
 			"mp": 28, "max_mp": 28, "attack": 28, "magic": 14, "defense": 12, "dexterity": 10, "shield": 0, "guard": false, "guard_strength": 0.0},
 	]
-	enemy = Enemy.starting_stats()
+	enemy = Enemy.starting_stats(encounter_id)
+	for hero in party:
+		hero["hex"] = 0
 	for entity in party + [enemy]:
 		for key in SPEED_FIELDS:
 			entity[key] = 0
@@ -46,7 +49,7 @@ func reset() -> void:
 	tonics = 2
 	mp_potions = 2
 	outcome = ""
-	last_event = "An ancient sentinel bars the woodland passage."
+	last_event = Enemy.profile(enemy).introduction
 	queued_actions.clear()
 	resolution_queue.clear()
 	resolution_index = 0
@@ -72,7 +75,7 @@ func actions(actor: int) -> Array[Dictionary]:
 			{"id": "flame", "name": "Flame Sonata", "cost": 8, "target": "enemy", "power": 45,
 				"perfect": "BURN 18 / 2 TURNS", "description": "Up to 130 damage, scaled by accuracy. Perfect: burn for 18 HP on each of 2 enemy turns."},
 			{"id": "heal", "name": "Mending Chord", "cost": 7, "target": "ally", "power": 35,
-				"perfect": "RESTORE 6 MP", "description": "Restore up to 80 HP, scaled by accuracy. Perfect: also restore 6 MP. Living allies only."},
+				"perfect": "RESTORE 6 MP", "description": "Restore up to 80 HP, scaled by accuracy. Perfect: also restore 6 MP. Living allies only. Cleanses Thorn Hex."},
 		]
 	else:
 		result = [
@@ -87,7 +90,7 @@ func actions(actor: int) -> Array[Dictionary]:
 		"perfect": "FULL BLOCK / +4 BONUS MP", "description": "Play your instrument: up to 75% next-hit reduction and 4 MP, scaled by accuracy. Perfect: full block and 8 MP."})
 	# Items share the action queue, but are shown in their own menu and skip rhythm.
 	result.append({"id": "tonic", "name": "HP Potion", "cost": 0, "target": "ally", "power": 65,
-		"description": "Restore 65 HP, or revive a fallen ally with 55 HP. Shared by the whole party."})
+		"description": "Restore 65 HP, or revive a fallen ally with 55 HP. Shared by the whole party. HP potions cleanse Thorn Hex."})
 	result.append({"id": "ether", "name": "MP Potion", "cost": 0, "target": "ally", "power": 12,
 		"description": "Restore 12 MP to a living ally. Shared by the whole party."})
 	return result
@@ -307,6 +310,7 @@ func apply_player(actor: int, action: Dictionary, target: int, accuracy: float) 
 			party[actor].mp = mini(party[actor].max_mp, party[actor].mp + event.mp)
 			last_event = "%s guards the next hit by %d%% and recovers %d MP." % [party[actor].name, event.amount, event.mp]
 		"tonic", "heal":
+			party[target].hex = 0 # A successful restorative action cleanses Vesper's mark.
 			var amount: int = 65 if action.id == "tonic" else maxi(1, roundi(80 * a))
 			if action.id == "tonic":
 				tonics -= 1

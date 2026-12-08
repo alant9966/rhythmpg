@@ -76,11 +76,11 @@ func run() -> void:
 	check(is_equal_approx(scene.rhythm.preparation_left, preparation), "Global pause freezes preparation countdown")
 	shell.resume_game(false)
 	await create_timer(scene.focus.zoom_in_seconds + scene.focus.hud_fade_seconds + scene.rhythm.EMPTY_RUNWAY_SECONDS + 0.3).timeout
-	check(scene.rhythm.preparation_left == 0 and scene.rhythm.audio.player.playing, "Countdown launches actual chart audio")
+	check(scene.rhythm.preparation_left == 0 and scene.rhythm.song_scheduled and scene.audio.music.playing, "Countdown joins the ongoing battle music")
 	var song: float = scene.rhythm.time
 	shell.open_menu()
 	await create_timer(0.2).timeout
-	check(is_equal_approx(scene.rhythm.time, song) and scene.rhythm.audio.player.stream_paused, "Pause freezes active rhythm clock and audio")
+	check(is_equal_approx(scene.rhythm.time, song) and scene.audio.music.stream_paused, "Pause freezes active rhythm clock and BGM")
 	check(shell.save_slot(1) == "Saved in slot 1.", "Create combat save slot")
 	var saved := shell.read_slot(1)
 	check(saved.payload.enemy.hp == saved.payload.enemy.max_hp and saved.payload.turn == 2, "Mid-action save uses command checkpoint")

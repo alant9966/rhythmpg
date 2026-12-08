@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://vndsws25a76q"
+path="res://.godot/imported/2-07 294 - Leviathan (Battle Loop).mp3-cd6bd4e7cc452d7c58e89755a0bf9233.mp3str"
+
+[deps]
+
+source_file="res://audio/bgm/2-07 294 - Leviathan (Battle Loop).mp3"
+dest_files=["res://.godot/imported/2-07 294 - Leviathan (Battle Loop).mp3-cd6bd4e7cc452d7c58e89755a0bf9233.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

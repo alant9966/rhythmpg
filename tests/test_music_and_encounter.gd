@@ -1,5 +1,5 @@
 extends SceneTree
-## Verify saved map compatibility, real encounter entry, and independent rhythm audio.
+## Verify saved map compatibility, real encounter entry, and song-linked combat audio.
 const Enemy = preload("res://scenes/maps/enemy.gd")
 const Helpers = preload("res://tests/combat_test_helpers.gd")
 const Sounds = preload("res://rhythm/hit_sounds.tres")
@@ -50,11 +50,11 @@ func run() -> void:
 	await create_timer(0.1).timeout
 	var scene = current_scene
 	check(scene.scene_file_path == "res://scenes/combat.tscn", "A player entering the trigger loads combat once without a native-type error")
-	check(scene.audio.music.playing and scene.audio.music.stream.resource_path == "res://audio/bgm/dungeon_theme_1.wav", "Combat plays the dungeon theme")
+	check(scene.audio.music.playing and scene.audio.song.stream.resource_path == "res://audio/bgm/dungeon_theme_1.wav", "Combat plays the dungeon theme")
 	var stream = scene.audio.music.stream
 	for mode in ["piano", "guitar", "timpani"]:
 		scene.rhythm.start(mode, "Audio test", 3, "", "advanced")
-		check(scene.rhythm.audio.player.stream == Sounds.timing_stream, mode + " uses the silent clock instead of the old metronome")
+		check(scene.rhythm.audio.player.stream == null and scene.rhythm.song_clock == scene.audio, mode + " follows BGM without a separate silent clock")
 		check(scene.rhythm.audio.samples == Sounds.samples, mode + " uses the light percussion set")
 		scene.rhythm.audio.play_sample(0)
 		check(scene.rhythm.audio.voices.any(func(voice): return voice.playing and voice.stream == Sounds.samples[0] and voice.pitch_scale == 1), mode + " hit plays percussion at its natural pitch")

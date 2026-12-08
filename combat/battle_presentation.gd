@@ -105,11 +105,18 @@ func play_enemy(event: Dictionary, announced: Dictionary, victory: bool) -> void
 		await _wait(0.5, token)
 		return
 	if event.staggered:
-		caption_changed.emit("WARDEN STAGGERED")
+		caption_changed.emit("ENEMY STAGGERED")
 		feedback.show_popup("STAGGERED", foe.position + Vector2(0, -155), GOLD)
 		await _wait(0.65, token)
 		return
 	# Defensive and charging moves have their own feedback rather than a fake attack lunge.
+	if announced.kind == "heal":
+		foe.play(Actor.Motion.CHANT)
+		effects.play_effect("heal", foe.position + Vector2(0, -80))
+		feedback.show_popup("+%d HP / BURN CLEANSED" % event.get("healed", 0), foe.position + Vector2(0, -155), BLUE)
+		caption_changed.emit(announced.name)
+		await _wait(0.65, token)
+		return
 	if int(event.get("barrier", 0)) > 0 or bool(event.get("charging", false)):
 		var charging := bool(event.get("charging", false))
 		foe.play(Actor.Motion.CHANT if charging else Actor.Motion.GUARD)
@@ -118,8 +125,10 @@ func play_enemy(event: Dictionary, announced: Dictionary, victory: bool) -> void
 		caption_changed.emit("Guard or stagger the coming storm!" if charging else "Ironbark Ward")
 		await _wait(0.65, token)
 		return
-	foe.play(Actor.Motion.ATTACK)
-	_move_to(foe, foe.ground + Vector2(75, 0), 0.2)
+	var magical: bool = announced.move.magical
+	foe.play(Actor.Motion.CAST if magical else Actor.Motion.ATTACK)
+	if not magical:
+		_move_to(foe, foe.ground + Vector2(75, 0), 0.2)
 	if not await _wait(0.2, token):
 		return
 	audio.play_impact()
@@ -128,7 +137,7 @@ func play_enemy(event: Dictionary, announced: Dictionary, victory: bool) -> void
 		var hero: Node2D = heroes[hit.target]
 		hero.flash = 0.23
 		hero.play(Actor.Motion.HURT)
-		effects.play_effect("magic" if announced.target == -1 else "strike", hero.position + Vector2(0, -80))
+		effects.play_effect("magic" if magical or announced.target == -1 else "strike", hero.position + Vector2(0, -80))
 		feedback.show_popup(str(hit.amount) if hit.amount > 0 else "BLOCK", hero.position + Vector2(0, -155), Color("ffc2ac"))
 		if hit.absorbed > 0:
 			feedback.show_popup("SHIELD -%d" % hit.absorbed, hero.position + Vector2(0, -195), BLUE)
@@ -136,6 +145,12 @@ func play_enemy(event: Dictionary, announced: Dictionary, victory: bool) -> void
 			feedback.show_popup("MP -%d" % hit.drained, hero.position + Vector2(0, -195), BLUE)
 		if int(hit.get("broken", 0)) > 0:
 			feedback.show_popup("SHATTER -%d" % hit.broken, hero.position + Vector2(0, -195), MUTED)
+		if int(hit.get("hexed", 0)) > 0:
+			feedback.show_popup("THORN HEX", hero.position + Vector2(0, -195), GOLD)
+		if int(hit.get("detonated", 0)) > 0:
+			feedback.show_popup("HEX BURST", hero.position + Vector2(0, -195), GOLD)
+	if int(event.get("healed", 0)) > 0:
+		feedback.show_popup("+%d HP" % event.healed, foe.position + Vector2(0, -155), BLUE)
 	_move_to(foe, foe.ground, 0.25)
 	if not await _wait(0.25, token):
 		return

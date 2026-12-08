@@ -36,8 +36,8 @@ and defeat poses; packed effect atlases provide impacts, fire, shielding, and he
   remaining order, animating when haste or slow changes their positions.
   Completed actions leave the strip; a new round restores the living combatants.
 - **Warrior:** hold the displayed **S/D/F** shape for the whole action and strum
-  with **Down/Up arrows**. Combat chooses among six strumming patterns; follow
-  the actual arrow sequence shown for the current action.
+  with **Down/Up arrows**. Combat selects strums from the current part of the
+  song's full guitar beatmap; follow the displayed arrow sequence.
 - **Mage:** use **D/F/J/K** for the falling notes, chords, and brief holds.
 - **Percussionist:** aim with the mouse and **left-click or press D/F** to hit
   the numbered circles in order. Hit when
@@ -49,12 +49,15 @@ and defeat poses; packed effect atlases provide impacts, fire, shielding, and he
   and descriptions are hidden. Piano lanes,
   guitar frets/strums, and timpani circles use the open space on the left.
   A brief **3, 2, 1, Start!** countdown begins after the HUD fades out, then leads
-  into a skill-specific difficulty tier:
-  **100 BPM / 4 notes** for simple actions, **120 BPM / 6–8 notes** for standard
-  skills, and **144 BPM / 12–16 notes** for advanced skills. Sustains add scoring
-  opportunities beyond the note count. Performances last about **3.8–4.84 seconds**.
+  into a skill-specific difficulty tier at the **BGM's 110 BPM**. Simple actions
+  select four beats with sparse notes, standard skills select four beats with
+  extra notes/chords/holds, and advanced skills select eight denser beats.
+  Each instrument has one full-song beatmap; the current music position chooses
+  the slice, including slices across the native audio loop. A full note approach
+  follows the countdown. Performances take about **5.3-8.4 seconds** after reveal.
   Rhythm Lab shares the countdown and hit feedback while retaining its longer
-  teaching charts.
+  teaching charts. See [song beatmaps](combat/beatmaps/README.md) for authoring,
+  timing details, validation, and known limitations.
 - Focus loss also opens global pause. **Backspace** deliberately resolves a
   combat performance at 0% accuracy; the action spends its turn and MP but has
   **no effect**. Esc always pauses without forfeiting. Backspace also returns from ally
@@ -207,39 +210,35 @@ so their typography and placement remain consistent at different window sizes.
 
 ### Beatmap variety
 
-`combat/combat_beatmaps.gd` supplies **six variations for each instrument and
-skill difficulty** (54 combat maps). Each instrument/tier has its own shuffle bag;
-all six appear before it refills, with no immediate repeat across bag boundaries.
+The Warden uses three full-song resources in `combat/beatmaps/`, selected by
+instrument. Each skill reads the next playable slice at the BGM's current song
+position, after the camera reveal and countdown. Timing follows the audible music
+at 110 BPM, including native loop crossings and global pause/resume.
 
-| Difficulty | Tempo / length | Notes | Current actions |
+| Difficulty | Song tempo / length | Pattern | Current actions |
 | --- | --- | --- | --- |
-| Simple | 100 BPM / 4 beats | 4 | Basic attacks and Guard / Recover |
-| Standard | 120 BPM / 4 beats | 6–8 | Iron Chorus and Mending Chord |
-| Advanced | 144 BPM / 8 beats | 12–16 | Rending Riff, Flame Sonata, Thunder Roll, Rallying Beat |
+| Simple | 110 BPM / 4 beats | Sparse taps or strums | Basic attacks and Guard / Recover |
+| Standard | 110 BPM / 4 beats | Extra notes, chords, and holds | Iron Chorus and Mending Chord |
+| Advanced | 110 BPM / 8 beats | Denser, longer phrases | Rending Riff, Flame Sonata, Thunder Roll, Rallying Beat |
 
-Simple piano uses single taps; higher tiers add chords, arpeggios, and holds.
-Guitar keeps one held fret shape per action and uses familiar down/up patterns,
-with denser eighth-note strums on harder skills. Simple timpani uses four nearby
-circles; harder maps add hits, syncopation, and longer pointer paths. Advanced
-phrases include a full visual pickup and stay under five seconds, excluding the
-two-second countdown.
+Each chart carries minimum difficulty tags, so all tiers follow the same song
+map. Guitar retains the skill's fret shape; piano has independent lanes/chords
+and holds; timpani uses numbered targets with overlap prevention. Skill previews
+show tier, beat count, and BGM tempo. Judgment windows, calibration, scoring,
+and perfect bonuses are unchanged. Hit percussion retains its natural pitch.
 
-Skill previews display the tier and BPM. The playfield stays free of titles and
-extra panels. Judgement windows, calibration, scoring, and perfect bonuses are
-unchanged. The silent timing clock follows the selected tempo; BGM and
-percussion pitch remain independent.
+Open `combat/rhythm_profiles/rules.tres` to tune skill-to-tier selection and the
+profile resources to set phrase length. Their old tempo properties apply only
+to independent overlays. The Warden uses `warden_song.tres` for BPM, beat offset,
+and chart references. `combat/combat_beatmaps.gd` retains the old short charts
+for independent overlays and compatibility tests; Rhythm Lab retains its teaching
+charts. See [song beatmaps](combat/beatmaps/README.md) for authoring and known limits.
 
-Open `combat/rhythm_profiles/rules.tres` in the Inspector to tune MP/power
-thresholds and explicit action exceptions. Basic attacks/Guard are forced simple;
-Rallying Beat is advanced for its party-wide MP/DEX and perfect-heal effects.
-Other skills become advanced at 8 MP or power 40, standard at 4 MP, and simple
-below that. The three profile resources beside it expose tempo and phrase length.
-Rhythm Lab retains its longer teaching charts.
-
-Run `godot --headless --path . --script tests/test_skill_rhythm.gd` for all-tier
-chart validity, perfect/miss scoring, skill assignment, shuffle bags, and audio
-timing checks. `python tools/generate_practice_audio.py --combat-only` rebuilds
-the older two-bar placeholder tracks, which default gameplay no longer plays.
+Run `godot --headless --path . --script tests/test_song_beatmaps.gd` for full-song
+selection, loops, scoring, and live audio verification. `test_skill_rhythm.gd`
+retains coverage of skill selection and the independent short-chart API.
+`python tools/generate_song_beatmaps.py` reproduces the three song arrangements;
+`generate_practice_audio.py --combat-only` rebuilds older unused placeholder audio.
 
 The always-running `global/game_shell.gd` autoload owns pause, controls, settings,
 and save/load. The battle is split into `combat/battle_state.gd` (rules), `combat/combat_scene.gd`
@@ -491,12 +490,13 @@ screen position. Actor Ring Fade Seconds is editable on HUD in the Inspector.
 Both overworld maps instance `scenes/components/overworld_music.tscn`, which plays
 and repeats `audio/bgm/field_theme_1.wav`. Combat and Rhythm Lab play
 `audio/bgm/dungeon_theme_1.wav`. The BGM runs at its original playback speed and
-is independent of the beatmap; no music/beatmap synchronization has been added.
+drives the Warden's song-synchronized beatmaps. Rhythm Lab retains independent
+teaching charts.
 
 Default rhythm hosts no longer play the old metronome/backing phrases or pitched
 instrument samples. They share four quiet percussion transients through the
-Inspector-editable `rhythm/hit_sounds.tres`. An entirely silent stream supplies
-the existing audio clock, keeping scoring/calibration/pause behavior intact.
+Inspector-editable `rhythm/hit_sounds.tres`. Combat uses the BGM as its audio
+clock; practice and independent overlays retain the silent timing stream.
 Percussion pitch stays natural across difficulty tiers; guitar plays one sound
 per successful strum rather than stacking one per held fret. Practice mute
 covers its BGM and percussion. Regenerate the original percussion/silence assets
@@ -550,3 +550,19 @@ the editor, clear Enabled on the authored DebugControls instance.
 `tests/test_skip_battle.gd` covers the button, real F9 input during rhythm and
 attack flight, disabled/paused controls, popup-free victory, shortcut blocking,
 and map return. The natural victory-return test checks the same menu-free flow.
+
+### Second encounter and relaxed circle mapping
+
+The northeast end of map two now leads to **Vesper, Thorn Witch**, using
+`Monster_6 SV Battler.png` and **2-07 294 - Leviathan (Battle Loop)**. Both bosses
+use the same combat scene, UI, party, and battle flow. Vesper uses hex marks,
+life-stealing bites, party-wide thorn bursts, and healing rather than the
+Warden's moves. Mending Chord and HP potions cleanse her marks before they burst.
+Leviathan has three full-song charts on a 90 BPM half-time grid.
+
+Note-hit percussion is 9 dB quieter, at -16 dB. CircleStrike now has larger
+targets, a longer approach, fewer notes, and shorter cursor jumps across both
+fights and practice. The shared mapping rules and beatmap authoring instructions
+preserve this easier baseline for future tracks. See
+[second encounter details](combat/SECOND_ENCOUNTER.md) for the moveset, timing,
+save/load behavior, verification, and initial balance limits.

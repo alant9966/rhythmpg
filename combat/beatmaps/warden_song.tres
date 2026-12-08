@@ -1,0 +1,17 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://combat/battle_song.gd" id="1"]
+[ext_resource type="AudioStream" path="res://audio/bgm/dungeon_theme_1.wav" id="2"]
+[ext_resource type="Resource" path="res://combat/beatmaps/warden_guitar.tres" id="3"]
+[ext_resource type="Resource" path="res://combat/beatmaps/warden_piano.tres" id="4"]
+[ext_resource type="Resource" path="res://combat/beatmaps/warden_timpani.tres" id="5"]
+
+[resource]
+script = ExtResource("1")
+stream = ExtResource("2")
+bpm = 110.0
+beat_offset_seconds = 0.0
+loop_beats = 128.0
+guitar = ExtResource("3")
+piano = ExtResource("4")
+timpani = ExtResource("5")

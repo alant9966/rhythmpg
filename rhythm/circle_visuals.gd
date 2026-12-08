@@ -1,7 +1,7 @@
 extends RefCounted
 const Timing = preload("res://rhythm/rhythm_timing.gd")
 const APPROACH := Timing.CIRCLE_APPROACH
-const RADIUS := 40.0
+const RADIUS := 44.0
 const COMBAT_AREA := Rect2(135, 215, 590, 330)
 const PRACTICE_AREA := Rect2(298, 250, 632, 400)
 

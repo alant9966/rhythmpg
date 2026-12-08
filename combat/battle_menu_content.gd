@@ -27,7 +27,7 @@ static func skill(state: BattleState, actor: int, action: Dictionary) -> Diction
 		"flame": effect = "Perfect: burn for 18 HP on each of 2 enemy turns."
 		"thunder": effect = "Perfect: stagger, skipping the next enemy action."
 		"shield": effect = "Up to 34 shield HP per living ally. Perfect: 51 shield HP."
-		"heal": effect = "Up to 80 HP restored to one living ally. Perfect: also restore 6 MP."
+		"heal": effect = "Up to 80 HP restored and Thorn Hex cleansed. Perfect: also restore 6 MP."
 		"rally": effect = "Up to 4 MP and +4 DEX for 2 rounds per living ally. Perfect: also heal 20 HP each."
 		"guard": effect = "Up to 75% next-hit reduction and 4 MP. Perfect: full block and 8 MP."
 	var damage := "Support skill"
@@ -38,7 +38,7 @@ static func skill(state: BattleState, actor: int, action: Dictionary) -> Diction
 			state.damage_for(actor, action, 1.0),
 		]
 	var rhythm := SkillRhythm.for_action(action)
-	var summary := "[b]MP cost[/b]  %d     [b]Target[/b]  %s     [b]Rhythm[/b]  %s · %d BPM\n" % [action.cost, _target_name(action.target), rhythm.title, rhythm.bpm]
+	var summary := "[b]MP cost[/b]  %d     [b]Target[/b]  %s     [b]Rhythm[/b]  %s / %d beats · BGM tempo\n" % [action.cost, _target_name(action.target), rhythm.title, rhythm.beats]
 	summary += "[b]Damage[/b]  %s\n[b]Effects[/b]  %s\n" % [damage, effect]
 	summary += "[color=#aaa595]0% accuracy has no effect. MP is still spent.[/color]"
 	return {"title": action.name, "description": action.description, "summary": summary}

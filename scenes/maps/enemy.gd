@@ -1,6 +1,7 @@
 extends Node2D
 ## Works on an Area2D itself or a Node2D container with an assigned trigger.
 @export var encounter_area: Area2D
+@export_enum("warden", "witch") var encounter_id := "warden"
 var _entering_combat := false
 
 func _ready() -> void:

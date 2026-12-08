@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bgir3np7b4uqo"
+path="res://.godot/imported/2-08 295 - Insidia (Battle Loop).mp3-ec71cdfdd18a851984a9975902ec77a2.mp3str"
+
+[deps]
+
+source_file="res://audio/bgm/2-08 295 - Insidia (Battle Loop).mp3"
+dest_files=["res://.godot/imported/2-08 295 - Insidia (Battle Loop).mp3-ec71cdfdd18a851984a9975902ec77a2.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

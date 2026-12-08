@@ -32,15 +32,15 @@ static func draw(view: Control) -> void:
 
 	c.draw_rect(Rect2(0, 0, 1200, 75), Color(0.065, 0.065, 0.055, 0.87))
 	text(view, "The Hollow Passage", Vector2(35, 40), 28, INK, true)
-	text(view, "Woodland Sentinel", Vector2(37, 61), 13, MUTED)
+	text(view, "Thorn Witch" if view.battle.encounter_id == "witch" else "Woodland Sentinel", Vector2(37, 61), 13, MUTED)
 	text(view, "Round %d" % view.battle.round_number, Vector2(716, 41), 21, BRASS, true)
 	line(view, Vector2(35, 74), Vector2(1165, 74), Color(0.77, 0.68, 0.48, 0.4))
 
 	# Enemy identity stays small enough to leave the painted stage visible.
 	c.draw_rect(Rect2(28, 110, 318, 90), Color(0.065, 0.065, 0.055, 0.84))
 	line(view, Vector2(28, 111), Vector2(346, 111), BRASS)
-	text(view, "The Hollow Warden", Vector2(43, 145), 24, INK, true)
-	text(view, "Sentinel", Vector2(44, 168), 13, MUTED)
+	text(view, view.battle.enemy.name, Vector2(43, 145), 24, INK, true)
+	text(view, "Hexweaver" if view.battle.encounter_id == "witch" else "Sentinel", Vector2(44, 168), 13, MUTED)
 	right(view, "%d / %d" % [view.battle.enemy.hp, view.battle.enemy.max_hp], Vector2(196, 168), 134, 14)
 	bar(view, Rect2(44, 181, 286, 5), view.displayed_enemy_hp / view.battle.enemy.max_hp, Color("a66f58"))
 

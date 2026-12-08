@@ -2,8 +2,10 @@ extends RefCounted
 ## Deterministic sample players for balance checks; this is not enemy AI or game input.
 const Rules = preload("res://combat/battle_state.gd")
 
-static func simulate(accuracy: float, strategic: bool) -> Dictionary:
+static func simulate(accuracy: float, strategic: bool, encounter_id: String = "warden") -> Dictionary:
 	var state := Rules.new()
+	state.encounter_id = encounter_id
+	state.reset()
 	var rounds := 0
 	var actions: Dictionary = {}
 	while state.outcome.is_empty() and rounds < 30:

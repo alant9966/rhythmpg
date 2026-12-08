@@ -1,10 +1,12 @@
 extends Control
 const Shell = preload("res://global/game_shell.gd")
 @onready var shell: Shell = get_node("/root/GameShell")
-## Owns rhythm input and session timing; RhythmAudio owns playback and voices.
+## Rhythm input and scoring use BattleAudio's song clock; RhythmAudio owns hit voices.
 signal completed(result: Dictionary)
 signal note_hit(note: Dictionary)
 @export_range(0.0, 1.0, 0.01) var dim_opacity := 0.78
+## Assigned by combat.tscn; standalone overlays retain their independent test/practice clock.
+@export var song_clock: Node
 const Session = preload("res://rhythm/rhythm_session.gd")
 const Beatmaps = preload("res://combat/combat_beatmaps.gd")
 const RhythmView = preload("res://combat/combat_rhythm_view.gd")
@@ -42,6 +44,8 @@ var bonus_hint := ""
 var rng := RandomNumberGenerator.new()
 var variation_bags: Dictionary = {}
 var last_variation: Dictionary = {}
+var song_origin := 0.0
+var song_scheduled := false
 
 func _ready() -> void:
 	font = preload("res://ui/clear_font.tres")
@@ -99,10 +103,14 @@ func start(mode: String, action_name: String, mask: int = 3, perfect_bonus: Stri
 	profile = Difficulty.for_tier(tier)
 	lead_seconds = Difficulty.lead_seconds(profile)
 	end_seconds = Difficulty.end_seconds(profile)
-	variation_index = _next_variation(mode, tier)
+	variation_index = _next_variation(mode, tier) if song_clock == null else 0
 	pattern_name = Beatmaps.pattern_name(mode, variation_index, tier)
 	pattern_directions.clear()
-	var notes := chart(mode, mask, variation_index, tier)
+	var notes: Array[Dictionary] = []
+	if song_clock == null:
+		notes = chart(mode, mask, variation_index, tier)
+		if mode == "timpani":
+			notes = preload("res://rhythm/circle_mapping.gd").relax(notes, Circles.COMBAT_AREA)
 	if mode == "guitar":
 		for note in notes:
 			pattern_directions.append(note.direction)
@@ -113,9 +121,12 @@ func start(mode: String, action_name: String, mask: int = 3, perfect_bonus: Stri
 	time = -0.1
 	paused = false
 	feedback = "READY"
-	audio.load_instrument(mode, Difficulty.tempo_scale(profile))
+	audio.load_instrument(mode, Difficulty.tempo_scale(profile) if song_clock == null else 1.0, song_clock == null)
 	preparation_left = EMPTY_RUNWAY_SECONDS
+	song_scheduled = false
 	active = true
+	if song_clock != null and gameplay_revealed:
+		_schedule_song_window()
 	show()
 	queue_redraw()
 
@@ -134,9 +145,28 @@ func cancel() -> void:
 func reveal_gameplay() -> void:
 	gameplay_revealed = true
 	hit_feedback.show()
-	if active and preparation_left <= 0 and not audio.player.playing:
+	if active and song_clock != null and not song_scheduled:
+		_schedule_song_window()
+	elif active and song_clock == null and preparation_left <= 0 and not audio.player.playing:
 		audio.play_backing()
 	queue_redraw()
+
+## Capture the music phase after the camera reveal. The BGM continues through preparation.
+func _schedule_song_window() -> void:
+	preparation_left = EMPTY_RUNWAY_SECONDS
+	song_origin = song_clock.song_time() + EMPTY_RUNWAY_SECONDS
+	var selected: Dictionary = song_clock.song.window(instrument, song_origin, profile.beats, profile.key, chord_mask, offset_ms / 1000.0)
+	lead_seconds = selected.lead_seconds
+	end_seconds = selected.end_seconds
+	pattern_name = "%s — song beat %.1f / %.1f BPM" % [profile.title,
+		fposmod(selected.first_song_time, song_clock.song.loop_seconds()) / song_clock.song.seconds_per_beat(), song_clock.song.bpm]
+	session.setup(instrument, selected.notes)
+	pattern_directions.clear()
+	for note in selected.notes:
+		if instrument == "guitar":
+			pattern_directions.append(note.direction)
+	time = -EMPTY_RUNWAY_SECONDS
+	song_scheduled = true
 
 func gameplay_visible() -> bool:
 	return active and gameplay_revealed and not presentation_outro
@@ -170,6 +200,8 @@ func resolve_now() -> void:
 	completed.emit(result)
 
 func _clock() -> float:
+	if song_clock != null:
+		return maxf(time, song_clock.song_time() - song_origin)
 	return audio.clock(time)
 
 # Wait for preparation and the camera reveal, then judge notes against the audio clock.
@@ -186,9 +218,9 @@ func _process(delta: float) -> void:
 		return
 	hit_feedback.show()
 	if preparation_left > 0:
-		preparation_left = maxf(0, preparation_left - delta)
+		preparation_left = maxf(0, song_origin - song_clock.song_time()) if song_clock != null else maxf(0, preparation_left - delta)
 		hit_feedback.countdown_left = preparation_left
-		if preparation_left == 0:
+		if preparation_left == 0 and song_clock == null:
 			audio.play_backing()
 		queue_redraw()
 		return

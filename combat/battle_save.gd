@@ -4,7 +4,7 @@ const Rules = preload("res://combat/battle_state.gd")
 
 # Copy the battle into plain values that can be written to a save file without scene nodes.
 static func capture(state: BattleState, history: Array[String], scores: Array[float]) -> Dictionary:
-	return {"flow": "execution_rhythm", "party": state.party.duplicate(true), "enemy": state.enemy.duplicate(true),
+	return {"flow": "execution_rhythm", "encounter_id": state.encounter_id, "party": state.party.duplicate(true), "enemy": state.enemy.duplicate(true),
 		"round": state.round_number, "turn": state.turn_cursor, "tonics": state.tonics, "mp_potions": state.mp_potions,
 		"outcome": state.outcome, "history": history.duplicate(), "resonance": scores.duplicate(),
 		"queue": state.queued_actions.duplicate(true) if not state.resolution_active else [],
@@ -16,12 +16,17 @@ static func is_valid(data: Dictionary) -> bool:
 	if not data.get("party") is Array or data.party.size() not in [2, 3] or not data.get("enemy") is Dictionary:
 		return false
 	var template = Rules.new()
+	var id = data.get("encounter_id", "warden")
+	if id not in ["warden", "witch"] or data.enemy.get("encounter_id", id) != id:
+		return false
+	template.encounter_id = id
+	template.reset()
 	for i in range(data.party.size()):
 		if not data.party[i] is Dictionary:
 			return false
 		var hero: Dictionary = data.party[i]
 		for key in template.party[i]:
-			if key in ["guard_strength", "dexterity", "strength", "intelligence", "luck"] or key in Rules.SPEED_FIELDS:
+			if key in ["guard_strength", "dexterity", "strength", "intelligence", "luck", "hex"] or key in Rules.SPEED_FIELDS:
 				continue # Optional fields are checked separately so older saves still load.
 			if not hero.has(key):
 				return false
@@ -33,10 +38,14 @@ static func is_valid(data: Dictionary) -> bool:
 			return false
 		if not _in_range(_saved_dexterity(hero), 1, 999) or not _in_range(hero.defense, 0, 999):
 			return false
+		if not _in_range(hero.get("hex", 0), 0, 100):
+			return false
 		for key in ["strength", "intelligence", "luck"]:
 			if hero.has(key) and not _in_range(hero[key], 0, 999):
 				return false
 	for key in template.enemy:
+		if key == "encounter_id":
+			continue
 		if key in ["dexterity", "shield", "charging"] or key in Rules.SPEED_FIELDS or (key == "stagger_turns" and not data.enemy.has(key)):
 			continue
 		if not data.enemy.has(key):
@@ -81,6 +90,17 @@ static func is_valid(data: Dictionary) -> bool:
 		return false
 	if not _valid_queue(data):
 		return false
+	var context = data.get("return_context", {})
+	if not context is Dictionary:
+		return false
+	if not context.is_empty():
+		if context.get("scene") not in ["res://scenes/maps/overworld_map_1.tscn", "res://scenes/maps/overworld_map_2.tscn"] or context.get("player") != "Warrior" or context.get("encounter") not in ["static_enemy_1", "static_enemy_2"]:
+			return false
+		if not context.get("position") is Array or context.position.size() != 2:
+			return false
+		for coordinate in context.position:
+			if not _in_range(coordinate, -2000, 2000, false):
+				return false
 	return true
 
 # Check that each ally has at most one choice and that targets, resources, and the next planner agree.
@@ -137,9 +157,13 @@ static func _in_range(value: Variant, low: float, high: float, integer: bool = t
 static func restore(state: BattleState, data: Dictionary) -> void:
 	if not is_valid(data):
 		return
+	state.encounter_id = str(data.get("encounter_id", "warden"))
 	state.reset()
 	for i in range(data.party.size()):
 		for key in state.party[i]:
+			if key == "hex":
+				state.party[i].hex = int(data.party[i].get("hex", 0))
+				continue
 			if key == "dexterity":
 				state.party[i][key] = int(_saved_dexterity(data.party[i]))
 				continue
@@ -154,6 +178,8 @@ static func restore(state: BattleState, data: Dictionary) -> void:
 				continue
 			state.party[i][key] = int(data.party[i][key]) if state.party[i][key] is int else data.party[i][key]
 	for key in state.enemy:
+		if key == "encounter_id":
+			continue
 		if key == "charging":
 			state.enemy[key] = bool(data.enemy.get(key, false))
 			continue

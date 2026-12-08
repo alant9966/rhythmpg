@@ -8,6 +8,12 @@ const Helpers = preload("res://tests/combat_test_helpers.gd")
 var checks := 0
 var failures := 0
 
+class SongClock extends Node:
+	var song: Resource = preload("res://combat/beatmaps/warden_song.tres")
+	var position := 0.0
+	func song_time() -> float:
+		return position
+
 func _initialize() -> void:
 	call_deferred("run")
 
@@ -50,6 +56,9 @@ func run() -> void:
 	current_scene = scene
 	await Helpers.settle(self)
 	var rhythm = scene.rhythm
+	var clock := SongClock.new()
+	root.add_child(clock)
+	rhythm.song_clock = clock
 	var particles = scene.performance_notes
 	var feedback = rhythm.hit_feedback
 	rhythm.set_process(false)
@@ -65,12 +74,14 @@ func run() -> void:
 		rhythm.reveal_gameplay()
 		var sequence: Array[String] = []
 		for tick in range(4):
+			clock.position += 0 if tick == 0 else 0.5
 			rhythm._process(0 if tick == 0 else 0.5)
 			sequence.append(feedback.countdown_text())
 		check(sequence == ["3", "2", "1", "Start!"], mode + " displays the complete countdown")
 		check(not rhythm.audio.player.playing and rhythm.session.stray_inputs == 0, mode + " countdown precedes chart playback and scoring")
+		clock.position += 0.5
 		rhythm._process(0.5)
-		check(rhythm.audio.player.playing and feedback.countdown_text() == "", mode + " starts audio after countdown")
+		check(scene.audio.music.playing and not rhythm.audio.player.playing and feedback.countdown_text() == "", mode + " joins the ongoing song after countdown")
 		rhythm.audio.stop()
 		var first: Dictionary = rhythm.session.notes[0]
 		hit(rhythm, first)
@@ -130,6 +141,7 @@ func run() -> void:
 	check(particles.phase == "idle" and particles.pool.all(func(sprite): return not sprite.visible), "Restart cancels an in-flight volley")
 	scene.audio.music.stop()
 	scene.queue_free()
+	clock.queue_free()
 	await create_timer(0.2).timeout
 	print("Rhythm response: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)

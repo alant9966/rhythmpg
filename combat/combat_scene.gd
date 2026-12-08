@@ -1,6 +1,8 @@
 extends Control
 ## Coordinates planning and action resolution. Child nodes own presentation and UI.
 const Rules = preload("res://combat/battle_state.gd")
+const Enemy = preload("res://combat/battle_enemy.gd")
+@export_enum("warden", "witch") var encounter_id := "warden"
 @export_range(0.25, 3.0, 0.05) var victory_return_delay := 1.25
 var _return_scheduled := false
 const Save = preload("res://combat/battle_save.gd")
@@ -54,6 +56,33 @@ var history: Array[String] = []
 var resonance: Array[float] = []
 # The latest planning point is safe to restore during any presentation callback.
 var save_checkpoint: Dictionary = {}
+
+## Set encounter data before child audio starts. All fights keep this same authored scene.
+func _enter_tree() -> void:
+	var game_shell := get_node("/root/GameShell")
+	var flow := get_node("/root/EncounterFlow")
+	var incoming: String = str(game_shell.pending_save.get("payload", {}).get("encounter_id", flow.pending_encounter_id))
+	flow.pending_encounter_id = ""
+	if incoming in ["warden", "witch"]:
+		encounter_id = incoming
+	_configure_encounter(encounter_id)
+
+func _configure_encounter(id: String) -> void:
+	encounter_id = id
+	battle.encounter_id = id
+	battle.reset()
+	var chosen := Enemy.profile_for_id(id)
+	get_node("Battlefield/Actors/Warden/Sprite").texture = chosen.texture
+	var portrait: TextureRect = get_node("HUD/TurnOrder/Warden/Mask/Portrait")
+	portrait.texture = portrait.texture.duplicate()
+	portrait.texture.atlas = chosen.texture
+	var battle_audio := get_node("Audio")
+	if battle_audio.is_node_ready():
+		battle_audio.configure_song(chosen.song)
+	else:
+		battle_audio.song = chosen.song
+		battle_audio.get_node("BattleMusic").stream = chosen.song.stream
+	banner = chosen.opening_banner
 
 # Connect the child nodes so menu choices, rhythm results, and captions reach the right place.
 func _ready() -> void:
@@ -314,7 +343,7 @@ func restart() -> void:
 	roster.reset_positions()
 	audio.set_performing(false)
 	hud.snap_health()
-	banner = "The Warden stirs. Rowan takes the lead."
+	banner = Enemy.profile(battle.enemy).opening_banner
 	roster.update_poses(battle)
 	_show_commands()
 
@@ -352,7 +381,9 @@ func sync_after_pause(_duration_usec: int) -> void:
 	rhythm.held = shell.held_mask(rhythm.instrument)
 
 func _snapshot() -> Dictionary:
-	return Save.capture(battle, history, resonance)
+	var result := Save.capture(battle, history, resonance)
+	result["return_context"] = get_node("/root/EncounterFlow").capture_origin()
+	return result
 
 # Return a separate copy of the last planning point, even if an animation is currently playing.
 func make_save() -> Dictionary:
@@ -365,8 +396,13 @@ static func valid_save(data: Dictionary) -> bool:
 func restore_save(data: Dictionary) -> void:
 	if not Save.is_valid(data):
 		return
+	var saved_id := str(data.get("encounter_id", "warden"))
+	if saved_id != encounter_id:
+		_configure_encounter(saved_id)
 	restart()
 	Save.restore(battle, data)
+	# Legacy saves have no origin; never reuse the other boss's current map context.
+	get_node("/root/EncounterFlow").restore_origin(data.get("return_context", {}))
 	history.assign(data.history)
 	resonance.assign(data.resonance)
 	hud.snap_health()

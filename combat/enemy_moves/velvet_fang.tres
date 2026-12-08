@@ -1,0 +1,10 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://combat/enemy_move.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = "velvet_fang"
+title = "Velvet Fang"
+description = "Bites the ally with the lowest remaining HP percentage and restores 75% of actual HP stolen. Guard or shields deny her healing."
+target_mode = "lowest_hp"
+power = 44
+lifesteal = 0.75

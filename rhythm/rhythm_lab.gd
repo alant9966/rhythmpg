@@ -70,7 +70,7 @@ func _ready() -> void:
 	music.finished.connect(func(): audio_ended_at = Time.get_ticks_usec())
 	for i in range(8):
 		var voice := AudioStreamPlayer.new()
-		voice.volume_db = -7.0
+		voice.volume_db = HIT_SOUNDS.volume_db
 		add_child(voice)
 		voices.append(voice)
 	session.judged.connect(_on_judged)
@@ -197,7 +197,7 @@ func _set_muted(value: bool) -> void:
 	$BackgroundMusic.volume_db = -80.0 if value else -19.0
 	music.volume_db = -80.0 if value else 0.0
 	for voice in voices:
-		voice.volume_db = -80.0 if value else -7.0
+		voice.volume_db = -80.0 if value else HIT_SOUNDS.volume_db
 
 # Follow the audio the player hears, continuing time after a track ends if a custom chart needs longer.
 func _clock() -> float:

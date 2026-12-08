@@ -7,6 +7,12 @@
 
 [ext_resource type="Script" path="res://global/map_return.gd" id="map_return"]
 
+[ext_resource type="PackedScene" path="res://scenes/enemies/static_enemy_2.tscn" id="witch_sprite"]
+[ext_resource type="Script" path="res://scenes/maps/enemy.gd" id="witch_encounter"]
+
+[sub_resource type="RectangleShape2D" id="WitchTriggerShape"]
+size = Vector2(72, 66)
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ardca"]
 texture = ExtResource("1_jsq7n")
 0:0/0 = 0
@@ -403,3 +409,14 @@ limit_bottom = 752
 
 [node name="MapReturn" type="Node" parent="."]
 script = ExtResource("map_return")
+
+[node name="static_enemy_2" type="Area2D" parent="."]
+position = Vector2(532, 272)
+script = ExtResource("witch_encounter")
+encounter_id = "witch"
+
+[node name="enemy" parent="static_enemy_2" instance=ExtResource("witch_sprite")]
+position = Vector2(0, -24)
+
+[node name="start_encounter" type="CollisionShape2D" parent="static_enemy_2"]
+shape = SubResource("WitchTriggerShape")

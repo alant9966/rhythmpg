@@ -7,5 +7,6 @@
 [ext_resource type="AudioStream" path="res://audio/rhythm/soft_clap.wav" id="6"]
 [resource]
 script = ExtResource("1")
+volume_db = -16.0
 timing_stream = ExtResource("2")
 samples = Array[AudioStream]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6")])

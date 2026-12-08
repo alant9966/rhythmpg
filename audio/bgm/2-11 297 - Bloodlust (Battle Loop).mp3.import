@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://cofmtlvvqadb6"
+path="res://.godot/imported/2-11 297 - Bloodlust (Battle Loop).mp3-a277711c9935f4e31adc97b6121d639a.mp3str"
+
+[deps]
+
+source_file="res://audio/bgm/2-11 297 - Bloodlust (Battle Loop).mp3"
+dest_files=["res://.godot/imported/2-11 297 - Bloodlust (Battle Loop).mp3-a277711c9935f4e31adc97b6121d639a.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://combat/battle_song.gd" id="1"]
+[ext_resource type="AudioStream" path="res://audio/bgm/2-07 294 - Leviathan (Battle Loop).mp3" id="2"]
+[ext_resource type="Resource" path="res://combat/beatmaps/witch_guitar.tres" id="3"]
+[ext_resource type="Resource" path="res://combat/beatmaps/witch_piano.tres" id="4"]
+[ext_resource type="Resource" path="res://combat/beatmaps/witch_timpani.tres" id="5"]
+[resource]
+script = ExtResource("1")
+stream = ExtResource("2")
+bpm = 90.0
+beat_offset_seconds = 0.0
+loop_beats = 112.0
+guitar = ExtResource("3")
+piano = ExtResource("4")
+timpani = ExtResource("5")

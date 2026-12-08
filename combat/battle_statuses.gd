@@ -11,12 +11,16 @@ const TEXTURES := {
 	"stagger": preload("res://assets/ui/status/stagger.svg"),
 	"charge": preload("res://assets/ui/status/charge.svg"),
 	"fury": preload("res://assets/ui/status/fury.svg"),
+	"hex": preload("res://assets/ui/status/exposed.svg"),
 }
 
 static func entries(entity: Dictionary, enemy: bool = false) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if entity.hp <= 0:
 		return result
+	if int(entity.get("hex", 0)) > 0:
+		result.append(_entry("hex", "Thorn Hex", 1, false,
+			"Briar Reckoning adds %d raw damage and consumes this mark. Mending Chord or an HP potion cleanses it; Guard and shields block the initial mark." % entity.hex))
 	if int(entity.get("shield", 0)) > 0:
 		result.append(_entry("shield", "Barrier" if enemy else "Shield", entity.shield, true,
 			"Absorbs %d damage before HP. Burning bypasses enemy barriers." % entity.shield))
@@ -42,8 +46,9 @@ static func entries(entity: Dictionary, enemy: bool = false) -> Array[Dictionary
 		result.append(_entry("charge", "Charging Cataclysm", 1, true,
 			"The next unstaggered enemy action hits the entire party hard. Prepare Guard, shields, or Stagger."))
 	if enemy and Enemy.is_furious(entity):
+		var chosen := Enemy.profile(entity)
 		result.append(_entry("fury", "Fury", 0, true,
-			"Below %d%% HP: enemy attacks deal %d%% more raw damage." % [roundi(Enemy.encounter.fury_threshold * 100), roundi((Enemy.encounter.fury_multiplier - 1) * 100)]))
+			"Below %d%% HP: enemy attacks deal %d%% more raw damage." % [roundi(chosen.fury_threshold * 100), roundi((chosen.fury_multiplier - 1) * 100)]))
 	return result
 
 static func _entry(id: String, title: String, amount: int, beneficial: bool, description: String) -> Dictionary:

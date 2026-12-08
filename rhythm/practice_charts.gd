@@ -9,6 +9,7 @@ const GUITAR_CHORD_SECONDS := 3.0
 const STRUM_BEATS := [0.0, 1.0, 1.5, 2.5, 3.0, 3.5]
 const STRUM_DIRECTIONS := [1, 1, -1, -1, 1, -1]
 const CircleLayout = preload("res://rhythm/circle_layout.gd")
+const CircleMapping = preload("res://rhythm/circle_mapping.gd")
 const Circles = preload("res://rhythm/circle_visuals.gd")
 const CombatMaps = preload("res://combat/combat_beatmaps.gd")
 
@@ -57,4 +58,4 @@ static func make_chart(instrument: String, variation: int = 0) -> Array[Dictiona
 			for i in range(STRUM_BEATS.size()):
 				notes.append({"time": chord.time + STRUM_BEATS[i] * beat_seconds("guitar"),
 					"mask": chord.mask, "duration": 0.0, "direction": STRUM_DIRECTIONS[i]})
-	return CircleLayout.arrange(notes, Circles.PRACTICE_AREA) if instrument == "timpani" else notes
+	return CircleMapping.relax(notes, Circles.PRACTICE_AREA) if instrument == "timpani" else notes

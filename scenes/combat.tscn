@@ -389,9 +389,10 @@ feedback = NodePath("../HUD/Feedback")
 audio = NodePath("../Audio")
 performance_notes = NodePath("../Battlefield/PerformanceNotes")
 
-[node name="RhythmOverlay" parent="." unique_id=122160833 instance=ExtResource("21_rhythm_scene")]
+[node name="RhythmOverlay" parent="." unique_id=122160833 node_paths=PackedStringArray("song_clock") instance=ExtResource("21_rhythm_scene")]
 z_index = 30
 layout_mode = 1
+song_clock = NodePath("../Audio")
 
 [node name="Audio" type="Node" parent="." unique_id=1833339534]
 script = ExtResource("19_audio")

@@ -1,4 +1,10 @@
 extends Resource
+@export var id := "warden"
+@export var title := "The Hollow Warden"
+@export var introduction := "An ancient sentinel bars the woodland passage."
+@export var opening_banner := "The Warden stirs. Rowan takes the lead."
+@export var texture: Texture2D = preload("res://assets/enemies/Monster_4 SV Battler.png")
+@export var song: Resource = preload("res://combat/beatmaps/warden_song.tres")
 ## Balance and move order live in an Inspector-editable resource, not UI code.
 @export_range(1, 100000) var maximum_hp := 1200
 @export_range(0, 999) var attack := 55

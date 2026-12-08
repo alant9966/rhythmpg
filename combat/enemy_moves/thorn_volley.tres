@@ -1,0 +1,10 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://combat/enemy_move.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = "thorn_volley"
+title = "Thorn Volley"
+description = "Scatters light thorns across the party. A recovery round for healing, shielding, or rebuilding MP before the next hex cycle."
+target_mode = "all"
+power = 34
+magical = true

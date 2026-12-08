@@ -5,18 +5,18 @@ script = ExtResource("1_audio")
 [node name="BackingTrack" type="AudioStreamPlayer" parent="."]
 [node name="Voices" type="Node" parent="."]
 [node name="Voice1" type="AudioStreamPlayer" parent="Voices"]
-volume_db = -7.0
+volume_db = -16.0
 [node name="Voice2" type="AudioStreamPlayer" parent="Voices"]
-volume_db = -7.0
+volume_db = -16.0
 [node name="Voice3" type="AudioStreamPlayer" parent="Voices"]
-volume_db = -7.0
+volume_db = -16.0
 [node name="Voice4" type="AudioStreamPlayer" parent="Voices"]
-volume_db = -7.0
+volume_db = -16.0
 [node name="Voice5" type="AudioStreamPlayer" parent="Voices"]
-volume_db = -7.0
+volume_db = -16.0
 [node name="Voice6" type="AudioStreamPlayer" parent="Voices"]
-volume_db = -7.0
+volume_db = -16.0
 [node name="Voice7" type="AudioStreamPlayer" parent="Voices"]
-volume_db = -7.0
+volume_db = -16.0
 [node name="Voice8" type="AudioStreamPlayer" parent="Voices"]
-volume_db = -7.0
+volume_db = -16.0

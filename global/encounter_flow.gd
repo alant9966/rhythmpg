@@ -4,11 +4,26 @@ const DEFAULT_MAP := "res://scenes/maps/overworld_map_1.tscn"
 var origin: Dictionary = {}
 var pending_return: Dictionary = {}
 var defeated: Dictionary = {}
+var pending_encounter_id := ""
+
+func capture_origin() -> Dictionary:
+	if origin.is_empty():
+		return {}
+	return {"scene": origin.scene, "player": str(origin.player), "encounter": str(origin.encounter),
+		"position": [origin.position.x, origin.position.y]}
+
+func restore_origin(saved: Dictionary) -> void:
+	if saved.is_empty():
+		origin.clear()
+		return
+	origin = {"scene": saved.scene, "player": NodePath(saved.player), "encounter": NodePath(saved.encounter),
+		"position": Vector2(saved.position[0], saved.position[1])}
 
 func begin(player: CharacterBody2D, encounter: Node) -> void:
+	pending_encounter_id = str(encounter.get("encounter_id"))
 	var map := get_tree().current_scene
 	origin = {"scene": map.scene_file_path, "player": map.get_path_to(player),
-		"position": player.position, "encounter": map.get_path_to(encounter)}
+		"position": player.position, "encounter": map.get_path_to(encounter), "encounter_id": pending_encounter_id}
 
 # Called only after victory. Remember the defeated trigger so arriving cannot restart combat.
 func return_after_victory() -> void:
