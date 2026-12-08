@@ -13,6 +13,4 @@ func _ready() -> void:
 func _on_body_entered(body: Node2D) -> void:
 	if not body is CharacterBody2D or _entering_combat:
 		return
-	_entering_combat = true
-	get_node("/root/EncounterFlow").begin(body, self)
-	get_tree().change_scene_to_file.call_deferred("res://scenes/combat.tscn")
+	_entering_combat = get_node("/root/EncounterFlow").begin(body, self)

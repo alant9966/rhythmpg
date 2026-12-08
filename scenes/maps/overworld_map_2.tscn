@@ -1,6 +1,6 @@
 [gd_scene format=4 uid="uid://bx4rn21b5g66e"]
 
-[ext_resource type="Script" uid="uid://cep0baocdmrbd" path="res://scenes/maps/overworld_map_2.gd" id="1_71pj5"]
+[ext_resource type="Script" path="res://scenes/maps/overworld_map_2.gd" id="1_71pj5"]
 [ext_resource type="Texture2D" uid="uid://bqvfgwkjj5c5s" path="res://assets/map/gentle sheets/gentle forest v01.png" id="1_jsq7n"]
 [ext_resource type="PackedScene" uid="uid://b4n0m0rht3v7b" path="res://scenes/party_members/warrior.tscn" id="2_ardca"]
 [ext_resource type="Script" uid="uid://cky7qv64uw4pc" path="res://global/map_return.gd" id="map_return"]
@@ -348,7 +348,7 @@ size = Vector2(576, 38)
 size = Vector2(576, 40)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_od1pj"]
-size = Vector2(54.25, 120.5)
+size = Vector2(40, 48)
 
 [node name="overworld_map_2" type="Node2D" unique_id=1528189034]
 y_sort_enabled = true
@@ -426,8 +426,7 @@ shape = SubResource("WitchTriggerShape")
 [node name="go_to_world_3" type="Area2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="go_to_world_3"]
-position = Vector2(548.125, 287.75)
+position = Vector2(556, 248)
 shape = SubResource("RectangleShape2D_od1pj")
 
 [connection signal="body_entered" from="go_to_world_3" to="." method="_on_go_to_world_3_body_entered"]
->>>>>>> origin/worldmap_branch

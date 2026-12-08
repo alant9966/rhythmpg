@@ -2,6 +2,8 @@
 
 [ext_resource type="Texture2D" uid="uid://bqvfgwkjj5c5s" path="res://assets/map/gentle sheets/gentle forest v01.png" id="1_aumqx"]
 [ext_resource type="PackedScene" uid="uid://b4n0m0rht3v7b" path="res://scenes/party_members/warrior.tscn" id="2_0w6sa"]
+[ext_resource type="PackedScene" path="res://scenes/components/overworld_music.tscn" id="music_field"]
+[ext_resource type="Script" path="res://global/map_return.gd" id="map_return"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_0w6sa"]
 texture = ExtResource("1_aumqx")
@@ -392,3 +394,8 @@ limit_left = 0
 limit_top = 0
 limit_right = 544
 limit_bottom = 864
+
+[node name="OverworldMusic" parent="." instance=ExtResource("music_field")]
+
+[node name="MapReturn" type="Node" parent="."]
+script = ExtResource("map_return")

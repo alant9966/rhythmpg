@@ -583,3 +583,17 @@ fights and practice. The shared mapping rules and beatmap authoring instructions
 preserve this easier baseline for future tracks. See
 [second encounter details](combat/SECOND_ENCOUNTER.md) for the moveset, timing,
 save/load behavior, verification, and initial balance limits.
+
+### Map transitions
+
+The authored route is map one → map two → map three. Each of the first two exits
+opens only after its boss is defeated. Encounter entry, map exits, and victory
+returns share a single deferred transition handler, so overlapping area signals
+cannot skip a fight or replace the scene twice. Map two's exit sits beyond the
+normal Vesper return position. Map three registers with the pause/exploration
+flow and plays the shared overworld music.
+
+`godot --headless --path . --script tests/test_map_transitions.gd` checks actual
+player movement through both exits, reachable paths using the player collider,
+encounter selection, defeat/retry, victory returns, and cleared-boss persistence
+when revisiting the earlier maps.

@@ -86,6 +86,7 @@ func _fit_menu() -> void:
 
 # Remember the active scene without keeping it alive after a scene change.
 func register_scene(scene: Node) -> void:
+	get_node("/root/EncounterFlow").scene_ready()
 	scene_ref = weakref(scene)
 	if scene.has_method("refresh_bindings") and not bindings_changed.is_connected(scene.refresh_bindings):
 		bindings_changed.connect(scene.refresh_bindings)
