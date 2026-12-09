@@ -2,8 +2,8 @@
 
 [ext_resource type="Texture2D" uid="uid://bqvfgwkjj5c5s" path="res://assets/map/gentle sheets/gentle forest v01.png" id="1_aumqx"]
 [ext_resource type="PackedScene" uid="uid://b4n0m0rht3v7b" path="res://scenes/party_members/warrior.tscn" id="2_0w6sa"]
+[ext_resource type="Script" uid="uid://cky7qv64uw4pc" path="res://global/map_return.gd" id="map_return"]
 [ext_resource type="PackedScene" path="res://scenes/components/overworld_music.tscn" id="music_field"]
-[ext_resource type="Script" path="res://global/map_return.gd" id="map_return"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_0w6sa"]
 texture = ExtResource("1_aumqx")
@@ -355,7 +355,7 @@ tile_set = SubResource("TileSet_koqur")
 
 [node name="TileMapLayer3" type="TileMapLayer" parent="." unique_id=744087397]
 y_sort_enabled = true
-tile_map_data = PackedByteArray("AAAXAAUAAQAIAAgAAAAZABQAAQAGAAMAAAAVABcAAQAGAAMAAAAQADMAAQAGAAMAAAAAADUAAQAGAAMAAAAHADUAAQAGAAUAAAAWADQAAQAGAAUAAAAZACgAAQAGAAUAAAAUAAoAAQAGAAUAAAAJACcAAQAGAAUAAAACADUAAQAIAAAAAAASADUAAQAIAAAAAAAfACsAAQAIAAMAAAAcACMAAQAIAAMAAAAcABkAAQAIAAMAAAAeAAcAAQAIAAMAAAAeAAgAAQAGAAUAAAAfAAIAAQAGAAUAAAAfABgAAQAGAAUAAAAcAB8AAQAGAAUAAAAgACYAAQAGAAUAAAAdADUAAQAGAAUAAAAeACYAAQALAAAAAAAiACcAAQALAAAAAAAfACwAAQALAAAAAAAeADIAAQALAAAAAAAgAAQAAQALAAAAAAAgAAsAAQALAAAAAAAgABEAAQALAAAAAAAgABYAAQALAAAAAAAcABMAAQALAAAAAAAcAAcAAQALAAAAAAAcAA0AAQALAAAAAAAYAAsAAQALAAAAAAAYABAAAQAIAAAAAAAcABYAAQAIAAAAAAA=")
+tile_map_data = PackedByteArray("AAAXAAUAAQAIAAgAAAAZABQAAQAGAAMAAAAVABcAAQAGAAMAAAAQADMAAQAGAAMAAAAAADUAAQAGAAMAAAAHADUAAQAGAAUAAAAWADQAAQAGAAUAAAAZACgAAQAGAAUAAAAUAAoAAQAGAAUAAAAJACcAAQAGAAUAAAACADUAAQAIAAAAAAASADUAAQAIAAAAAAAfACsAAQAIAAMAAAAcACMAAQAIAAMAAAAcABkAAQAIAAMAAAAeAAgAAQAGAAUAAAAfAAIAAQAGAAUAAAAfABgAAQAGAAUAAAAcAB8AAQAGAAUAAAAgACYAAQAGAAUAAAAdADUAAQAGAAUAAAAeACYAAQALAAAAAAAiACcAAQALAAAAAAAfACwAAQALAAAAAAAeADIAAQALAAAAAAAgAAQAAQALAAAAAAAgAAsAAQALAAAAAAAgABEAAQALAAAAAAAgABYAAQALAAAAAAAcABMAAQALAAAAAAAcAAcAAQALAAAAAAAcAA0AAQALAAAAAAAYAAsAAQALAAAAAAAYABAAAQAIAAAAAAAcABYAAQAIAAAAAAA=")
 tile_set = SubResource("TileSet_koqur")
 
 [node name="borders" type="Node2D" parent="." unique_id=202517518]
@@ -395,7 +395,7 @@ limit_top = 0
 limit_right = 544
 limit_bottom = 864
 
-[node name="OverworldMusic" parent="." instance=ExtResource("music_field")]
+[node name="OverworldMusic" parent="." unique_id=1417550329 instance=ExtResource("music_field")]
 
-[node name="MapReturn" type="Node" parent="."]
+[node name="MapReturn" type="Node" parent="." unique_id=1364807640]
 script = ExtResource("map_return")
