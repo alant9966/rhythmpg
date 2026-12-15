@@ -41,6 +41,7 @@ func run():
     check(music.playing and not music.stream_paused and is_equal_approx(music.volume_db,-22), "Map music continues quietly")
     await finish(story)
     check(not paused and story.seen.has("opening") and is_equal_approx(music.volume_db,-12), "Opening completion restores exploration")
+    check(map.get_node("Warrior/Camera2D").offset == story._camera_offset, "Dialogue restores the normal exploration camera")
     flow.restore_map(map)
     check(story.active.is_empty(), "Reloading/restoring the map does not repeat the opening")
     var ids := ["warden","witch","king","executioner"]
@@ -66,6 +67,8 @@ func run():
         await wait_scene(path)
         check(story.active == ids[i] and paused, "Victory opens the correct dialogue: " + ids[i])
         check(not current_scene.has_node("static_enemy_%d" % (i+1)), "Boss is removed before dialogue")
+        var party = current_scene.get_node("PartyFollowers")
+        check(party.followers.size() == (1 if i == 0 else 2), "Joining speakers are visible in the world during dialogue")
         await create_timer(.05).timeout
         check(story.body.get_content_height() <= story.body.size.y, "Dialogue text fits the box")
         await finish(story)

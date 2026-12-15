@@ -110,4 +110,8 @@ func restore_map(map: Node) -> void:
 			player.velocity = Vector2.ZERO
 		pending_return.clear()
 
+	if not map.has_node("PartyFollowers"):
+		var party := preload("res://global/overworld_party.gd").new()
+		party.name = "PartyFollowers"
+		map.add_child(party)
 	get_node("/root/Story").map_ready(map)

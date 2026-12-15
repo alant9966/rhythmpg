@@ -24,6 +24,8 @@ var counter: Label
 var portrait: TextureRect
 var ending: Control
 var _queued := false
+var _camera_ref: WeakRef
+var _camera_offset := Vector2.ZERO
 func _ready():
     process_mode = Node.PROCESS_MODE_ALWAYS
     layer = 160
@@ -117,9 +119,19 @@ func start(owner: Node, key: String):
     owner_ref = weakref(owner)
     active = key
     line_index = 0
+    var party = owner.get_node_or_null("PartyFollowers")
+    if party != null: party.refresh()
     for action in ["up","down","left","right"]: Input.action_release(action)
     var player = owner.get_node_or_null("Warrior")
     if player != null: player.velocity = Vector2.ZERO
+    var camera = owner.get_node_or_null("Warrior/Camera2D")
+    if camera != null:
+        _camera_ref = weakref(camera)
+        _camera_offset = camera.offset
+        # Keep the world party above the bottom dialogue panel, including near
+        # map boundaries where the normal camera cannot center on Rowan.
+        camera.offset.y += get_viewport().get_visible_rect().size.y / camera.zoom.y * .12
+        camera.force_update_scroll()
     var shell = get_node("/root/GameShell")
     shell.open_menu(true)
     shell.layer.hide()
@@ -159,6 +171,12 @@ func advance():
         ending.get_child(3).grab_focus()
     else: cancel()
 func cancel():
+    if _camera_ref != null:
+        var camera = _camera_ref.get_ref()
+        if is_instance_valid(camera):
+            camera.offset = _camera_offset
+            camera.force_update_scroll()
+        _camera_ref = null
     active = ""
     owner_ref = null
     screen.hide()
