@@ -121,7 +121,7 @@ func run() -> void:
 	if battle == null or battle.scene_file_path != "res://scenes/combat.tscn":
 		quit(1)
 		return
-	check(battle.encounter_id == "warden" and battle.battle.party.size() == 2, "Map one preserves its tutorial encounter and two-person party")
+	check(battle.encounter_id == "warden" and battle.battle.party.size() == 1, "Map one preserves its tutorial encounter and solo party")
 	for hero in battle.battle.party:
 		hero.hp = 0
 	battle.battle._check_outcome()
@@ -158,7 +158,7 @@ func run() -> void:
 	check(flow.transition_pending and flow.pending_encounter_id == "witch", "Duplicate encounter and exit signals share a single pending transition")
 	check(await wait_for_scene("res://scenes/combat.tscn"), "The overlap resolves to combat rather than skipping to map three")
 	battle = current_scene
-	check(battle.encounter_id == "witch" and battle.battle.party.size() == 3, "Map two selects Vesper and the correct progression stage")
+	check(battle.encounter_id == "witch" and battle.battle.party.size() == 2, "Map two selects Vesper and the correct progression stage")
 	# Restore a real approach point for the return; the portal must not immediately consume it.
 	flow.origin.position = Vector2(532, 300)
 	battle.victory_return_delay = 0.05
@@ -187,16 +187,48 @@ func run() -> void:
 		await physics_frame
 	Input.action_release("right")
 	check(map.get_node("Warrior").position.distance_to(position_before) > 2, "The player can move after arriving in map three")
+	await physics_frame
+	route = exit_route(map, map.get_node("static_enemy_3"), Vector2i(560, 864))
+	check(not route.is_empty(), "The third boss is reachable from the entrance using the full player collider")
+	check(await walk_exit(map, route, "res://scenes/combat.tscn"), "Walking to the end of map three starts Aurel's encounter")
+	battle = current_scene
+	if battle == null or battle.scene_file_path != "res://scenes/combat.tscn":
+		quit(1)
+		return
+	check(battle.encounter_id == "king" and battle.battle.party.size() == 3, "Map three selects Aurel with all three heroes")
+	check(battle.foe.sprite.texture.resource_path.ends_with("Monster_7 RTP Style SV Battler.png"), "The third enemy uses the requested spritesheet")
+	check(battle.audio.song.resource_path.ends_with("king_song.tres") and battle.audio.music.stream.loop, "Insidia and its charts use native looping")
+	var snapshot: Dictionary = JSON.parse_string(JSON.stringify(battle.make_save()))
+	check(battle.valid_save(snapshot) and snapshot.return_context.scene == MAP3, "Third-encounter saves include a valid map-three return")
+	flow.origin.clear()
+	battle.restore_save(snapshot)
+	check(flow.origin.scene == MAP3, "Loading restores the third map origin")
+	for hero in battle.battle.party:
+		hero.hp = 0
+	battle.battle._check_outcome()
+	battle._show_outcome()
+	check(not flow.is_defeated(MAP3, NodePath("static_enemy_3")), "Losing never clears the third encounter")
+	battle.restart()
+	check(battle.battle.party.size() == 3 and battle.encounter_id == "king", "Retry keeps the third encounter and unlocks")
+	battle.victory_return_delay = 0.25
+	battle.battle.enemy.hp = 0
+	battle.battle._check_outcome()
+	battle._show_outcome()
+	check(await wait_for_scene(MAP3), "Aurel victory returns to map three")
+	map = current_scene
+	check(flow.is_defeated(MAP3, NodePath("static_enemy_3")) and not map.has_node("static_enemy_3"), "The defeated king stays gone on return")
 	map.queue_free()
 	await Helpers.settle(self)
 	# Re-enter earlier maps: cleared bosses cannot respawn or retrigger on scene reload.
-	for path in [MAP1, MAP2]:
+	for path in [MAP1, MAP2, MAP3]:
 		map = load(path).instantiate()
 		root.add_child(map)
 		current_scene = map
 		await Helpers.settle(self)
-		check(not map.has_node("static_enemy_1" if path == MAP1 else "static_enemy_2"), "Reloading " + path + " preserves its cleared encounter")
+		check(not map.has_node("static_enemy_%d" % ([MAP1, MAP2, MAP3].find(path) + 1)), "Reloading " + path + " preserves its cleared encounter")
 		map.queue_free()
 		await Helpers.settle(self)
+	# Allow the audio mixer to release the last stopped exploration playback.
+	await create_timer(0.2).timeout
 	print("Map transitions: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)

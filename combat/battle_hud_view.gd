@@ -32,7 +32,7 @@ static func draw(view: Control) -> void:
 
 	c.draw_rect(Rect2(0, 0, 1200, 75), Color(0.065, 0.065, 0.055, 0.87))
 	text(view, "The Hollow Passage", Vector2(35, 40), 28, INK, true)
-	text(view, "Thorn Witch" if view.battle.encounter_id == "witch" else "Woodland Sentinel", Vector2(37, 61), 13, MUTED)
+	text(view, "Final Reckoning" if view.battle.encounter_id == "executioner" else "Ashen King" if view.battle.encounter_id == "king" else "Thorn Witch" if view.battle.encounter_id == "witch" else "Woodland Sentinel", Vector2(37, 61), 13, MUTED)
 	text(view, "Round %d" % view.battle.round_number, Vector2(716, 41), 21, BRASS, true)
 	line(view, Vector2(35, 74), Vector2(1165, 74), Color(0.77, 0.68, 0.48, 0.4))
 
@@ -40,7 +40,7 @@ static func draw(view: Control) -> void:
 	c.draw_rect(Rect2(28, 110, 318, 90), Color(0.065, 0.065, 0.055, 0.84))
 	line(view, Vector2(28, 111), Vector2(346, 111), BRASS)
 	text(view, view.battle.enemy.name, Vector2(43, 145), 24, INK, true)
-	text(view, "Hexweaver" if view.battle.encounter_id == "witch" else "Sentinel", Vector2(44, 168), 13, MUTED)
+	text(view, "Executioner" if view.battle.encounter_id == "executioner" else "Pyre Sovereign" if view.battle.encounter_id == "king" else "Hexweaver" if view.battle.encounter_id == "witch" else "Sentinel", Vector2(44, 168), 13, MUTED)
 	right(view, "%d / %d" % [view.battle.enemy.hp, view.battle.enemy.max_hp], Vector2(196, 168), 134, 14)
 	bar(view, Rect2(44, 181, 286, 5), view.displayed_enemy_hp / view.battle.enemy.max_hp, Color("a66f58"))
 
@@ -100,15 +100,10 @@ static func hero(view: Control, index: int) -> void:
 		diamond(view, Vector2(x + 80, 650), 4, BRASS)
 	text(view, "HP", Vector2(x + 5, 674), 12, MUTED)
 	bar(view, Rect2(x + 32, 665, 119, 4), view.displayed_party_hp[index] / h.max_hp, HEALTH if h.hp > 0 else Color("94675d"))
-	right(view, "%d/%d" % [h.hp, h.max_hp], Vector2(x + 159, 674), 77, 15)
+	right(view, "%d/%d" % [h.hp, h.max_hp], Vector2(x + 151, 674), 67, 15)
 	text(view, "MP", Vector2(x + 5, 699), 12, MUTED)
 	bar(view, Rect2(x + 32, 690, 119, 3), float(h.mp) / h.max_mp, MAGIC)
-	right(view, "%d/%d" % [h.mp, h.max_mp], Vector2(x + 159, 699), 77, 15, MAGIC)
-
-	if view.phase != "target":
-		var queued: Dictionary = view.battle.queued_for(index)
-		if not queued.is_empty():
-			text(view, view.battle.action_for(index, queued.action_id).name, Vector2(x + 5, 744), 15, MUTED)
+	right(view, "%d/%d" % [h.mp, h.max_mp], Vector2(x + 151, 699), 67, 15, MAGIC)
 
 # Show retry information and accuracy after a defeat.
 static func defeat(view: Control) -> void:

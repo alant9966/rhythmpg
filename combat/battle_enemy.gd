@@ -2,10 +2,12 @@ extends RefCounted
 ## Enemy decisions and effects. Presentation consumes the returned event separately.
 static var encounter: Resource = preload("res://combat/warden_encounter.tres")
 static var witch: Resource = preload("res://combat/witch_encounter.tres")
+static var executioner: Resource = preload("res://combat/executioner_encounter.tres")
+static var king: Resource = preload("res://combat/king_encounter.tres")
 
 static func profile_for_id(id: String) -> Resource:
-	assert(id in ["warden", "witch"], "Unknown enemy encounter.")
-	return witch if id == "witch" else encounter
+	assert(id in ["warden", "witch", "king", "executioner"], "Unknown enemy encounter.")
+	return executioner if id == "executioner" else king if id == "king" else (witch if id == "witch" else encounter)
 
 static func profile(enemy: Dictionary) -> Resource:
 	return profile_for_id(str(enemy.get("encounter_id", "warden")))
@@ -101,13 +103,16 @@ static func act(state: RefCounted) -> Dictionary:
 		"barrier":
 			enemy.shield = maxi(enemy.shield, move.barrier_hp)
 			event.barrier = enemy.shield
-			state.last_event = "Ironbark Ward raises a %d HP barrier. Burning bypasses it." % enemy.shield
+			state.last_event = "%s raises a %d HP barrier. Burning bypasses it." % [move.title, enemy.shield]
 		"charge":
 			enemy.charging = true
 			event.charging = true
-			state.last_event = "The Warden gathers a storm. Guard or stagger its next action!"
+			if move.self_expose > 0:
+				enemy.exposed = maxf(enemy.exposed, move.self_expose)
+				enemy.exposed_turns = 2
+			state.last_event = move.description
 		_:
-			if next.id == "cataclysm":
+			if move == profile(enemy).charged_attack:
 				enemy.charging = false
 			for actor in range(state.party.size()):
 				if state.party[actor].hp > 0 and (next.target == -1 or next.target == actor):
@@ -118,6 +123,9 @@ static func act(state: RefCounted) -> Dictionary:
 						enemy.hp = mini(enemy.max_hp, enemy.hp + roundi(hit.hp_lost * move.lifesteal))
 						event.healed += enemy.hp - before
 			state.last_event = str(next.name) + " strikes the party."
+	if move.recoil > 0:
+		enemy.hp = maxi(0, enemy.hp - move.recoil)
+		state.last_event += " Recoil costs %d HP." % move.recoil
 	_tick_expose(enemy)
 	state._check_outcome()
 	return event
@@ -129,6 +137,8 @@ static func _hit(state: RefCounted, actor: int, move: Resource) -> Dictionary:
 		raw = roundi(raw * profile(state.enemy).fury_multiplier)
 	var detonated: int = int(hero.get("hex", 0)) if move.detonate_hex else 0
 	raw += detonated
+	if move.execution_bonus > 0 and hero.hp * 2 < hero.max_hp:
+		raw += move.execution_bonus
 	if move.detonate_hex:
 		hero.hex = 0
 	var damage := maxi(1, raw - int(hero.defense))
@@ -155,8 +165,13 @@ static func _hit(state: RefCounted, actor: int, move: Resource) -> Dictionary:
 	hero.mp -= drained
 	if damage > 0 and hero.hp > 0 and move.slow > 0:
 		state.change_speed(hero, "slow", move.slow)
+	var rhythm_applied := ""
+	if damage > 0 and hero.hp > 0 and not move.rhythm_status.is_empty():
+		if state.RhythmStatuses.apply(hero, move.rhythm_status, move.status_performances):
+			rhythm_applied = state.RhythmStatuses.DEFINITIONS[move.rhythm_status].name
 	return {"target": actor, "amount": damage, "absorbed": absorbed, "drained": drained, "broken": broken,
-		"hexed": hexed, "detonated": detonated, "hp_lost": hp_lost}
+		"hexed": hexed, "detonated": detonated, "hp_lost": hp_lost, "rhythm_status": rhythm_applied,
+		"rhythm_remaining": int(hero.rhythm_effects.get(move.rhythm_status, 0))}
 
 static func _tick_expose(enemy: Dictionary) -> void:
 	if enemy.exposed_turns > 0:

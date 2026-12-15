@@ -4,7 +4,7 @@ const Rules = preload("res://combat/battle_state.gd")
 
 # Copy the battle into plain values that can be written to a save file without scene nodes.
 static func capture(state: BattleState, history: Array[String], scores: Array[float]) -> Dictionary:
-	return {"flow": "execution_rhythm", "encounter_id": state.encounter_id, "progression_stage": state.progression_stage(), "party": state.party.duplicate(true), "enemy": state.enemy.duplicate(true),
+	return {"flow": "execution_rhythm", "progression_revision": 2, "joint_charge": state.joint_charge, "encounter_id": state.encounter_id, "progression_stage": state.progression_stage(), "party": state.party.duplicate(true), "enemy": state.enemy.duplicate(true),
 		"round": state.round_number, "turn": state.turn_cursor, "tonics": state.tonics, "mp_potions": state.mp_potions,
 		"outcome": state.outcome, "history": history.duplicate(), "resonance": scores.duplicate(),
 		"queue": state.queued_actions.duplicate(true) if not state.resolution_active else [],
@@ -13,22 +13,31 @@ static func capture(state: BattleState, history: Array[String], scores: Array[fl
 
 # Reject missing fields, impossible values, and inconsistent progress before restoring anything.
 static func is_valid(data: Dictionary) -> bool:
-	if not data.get("party") is Array or data.party.size() not in [2, 3] or not data.get("enemy") is Dictionary:
+	if not _in_range(data.get("joint_charge", 0), 0, Rules.JOINT_COST):
+		return false
+	if not _in_range(data.get("progression_revision", 1), 1, 2):
+		return false
+	if not data.get("party") is Array or data.party.size() not in [1, 2, 3] or not data.get("enemy") is Dictionary:
 		return false
 	var template = Rules.new()
 	var id = data.get("encounter_id", "warden")
-	if id not in ["warden", "witch"] or data.enemy.get("encounter_id", id) != id:
+	if id not in ["warden", "witch", "king", "executioner"] or data.enemy.get("encounter_id", id) != id:
 		return false
 	template.encounter_id = id
 	template.reset()
-	if data.has("progression_stage") and (data.progression_stage != template.progression_stage() or (template.progression_stage() < 3 and data.party.size() != template.party.size())):
+	template.joint_charge = int(data.get("joint_charge", 0))
+	if data.get("progression_revision", 1) >= 2 and (not data.has("progression_stage") or data.party.size() != template.party.size()):
+		return false
+	if data.has("progression_stage") and data.progression_stage != template.progression_stage():
 		return false
 	for i in range(data.party.size()):
 		if not data.party[i] is Dictionary:
 			return false
 		var hero: Dictionary = data.party[i]
+		if not Rules.RhythmStatuses.valid(hero.get("rhythm_effects", {})):
+			return false
 		for key in template.party_defaults[i]:
-			if key in ["guard_strength", "dexterity", "strength", "intelligence", "luck", "hex"] or key in Rules.SPEED_FIELDS:
+			if key in ["guard_strength", "dexterity", "strength", "intelligence", "luck", "hex", "rhythm_effects"] or key in Rules.SPEED_FIELDS:
 				continue # Optional fields are checked separately so older saves still load.
 			if not hero.has(key):
 				return false
@@ -96,13 +105,16 @@ static func is_valid(data: Dictionary) -> bool:
 	if not tutorials is Dictionary:
 		return false
 	for key in tutorials:
-		if key not in ["fight_1", "fight_2", "instrument_guitar", "instrument_piano", "instrument_timpani", "piano_holds"] or tutorials[key] != true:
+		if key not in ["fight_1", "fight_2", "fight_3", "fight_4", "rhythm_adagio", "rhythm_statuses", "instrument_guitar", "instrument_piano", "instrument_timpani", "piano_holds"] or tutorials[key] != true:
 			return false
 	var context = data.get("return_context", {})
 	if not context is Dictionary:
 		return false
 	if not context.is_empty():
-		if context.get("scene") not in ["res://scenes/maps/overworld_map_1.tscn", "res://scenes/maps/overworld_map_2.tscn"] or context.get("player") != "Warrior" or context.get("encounter") not in ["static_enemy_1", "static_enemy_2"]:
+		if context.get("scene") not in ["res://scenes/maps/overworld_map_1.tscn", "res://scenes/maps/overworld_map_2.tscn", "res://scenes/maps/overworld_map_3.tscn"] or context.get("player") != "Warrior" or context.get("encounter") not in ["static_enemy_1", "static_enemy_2", "static_enemy_3", "static_enemy_4"]:
+			return false
+		var area: int = ["warden", "witch", "king", "executioner"].find(id) + 1
+		if context.scene != "res://scenes/maps/overworld_map_%d.tscn" % mini(area, 3) or context.encounter != "static_enemy_%d" % area:
 			return false
 		if not context.get("position") is Array or context.position.size() != 2:
 			return false
@@ -128,6 +140,7 @@ static func _valid_queue(data: Dictionary) -> bool:
 	var template = Rules.new()
 	template.encounter_id = str(data.get("encounter_id", "warden"))
 	template.reset()
+	template.joint_charge = int(data.get("joint_charge", 0))
 	for entry in queue:
 		if not entry is Dictionary or not _in_range(entry.get("actor"), 0, count - 1) or not entry.get("action_id") is String or (entry.has("accuracy") and not _in_range(entry.accuracy, 0, 1, false)) or not _in_range(entry.get("target"), -1, count - 1):
 			return false
@@ -136,7 +149,9 @@ static func _valid_queue(data: Dictionary) -> bool:
 			return false
 		seen[actor] = true
 		var action: Dictionary = template.action_for(actor, entry.action_id)
-		if data.has("progression_stage") and not template.is_action_unlocked(actor, entry.action_id):
+		if data.get("progression_revision", 1) >= 2 and not template.is_action_unlocked(actor, entry.action_id):
+			return false
+		if entry.action_id == "joint" and (data.get("joint_charge", 0) < Rules.JOINT_COST or data.party.any(func(hero): return hero.hp <= 0)):
 			return false
 		if action.is_empty() or data.party[actor].mp < action.cost:
 			return false
@@ -171,8 +186,14 @@ static func restore(state: BattleState, data: Dictionary) -> void:
 		return
 	state.encounter_id = str(data.get("encounter_id", "warden"))
 	state.reset()
+	state.joint_charge = int(data.get("joint_charge", 0))
 	for i in range(mini(data.party.size(), state.party.size())):
 		for key in state.party[i]:
+			if key == "rhythm_effects":
+				state.party[i][key] = data.party[i].get(key, {}).duplicate(true)
+				for effect in state.party[i][key]:
+					state.party[i][key][effect] = int(state.party[i][key][effect])
+				continue
 			if key == "hex":
 				state.party[i].hex = int(data.party[i].get("hex", 0))
 				continue
@@ -201,7 +222,7 @@ static func restore(state: BattleState, data: Dictionary) -> void:
 		state.enemy[key] = int(data.enemy.get(key, 0)) if state.enemy[key] is int else data.enemy[key]
 	# Bring pre-progression saves onto the easier encounter without increasing its HP ratio.
 	var chosen := Rules.Enemy.profile(state.enemy)
-	if state.progression_stage() < 3:
+	if state.progression_stage() < Rules.Progression.COMPLETE:
 		state.enemy.hp = ceili(float(state.enemy.hp) / state.enemy.max_hp * chosen.maximum_hp)
 		state.enemy.max_hp = chosen.maximum_hp
 		state.enemy.attack = chosen.attack

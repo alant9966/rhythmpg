@@ -11,7 +11,7 @@
 
 [resource]
 script = ExtResource("1")
-progression_stage = 3
+progression_stage = 4
 id = "witch"
 title = "Vesper, Thorn Witch"
 introduction = "A horned enchantress entwines the far passage in cursed briars."

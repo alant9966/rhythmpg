@@ -4,20 +4,47 @@ extends Node
 @export var song: Resource = preload("res://combat/beatmaps/warden_song.tres")
 @onready var music: AudioStreamPlayer = $BattleMusic
 @onready var impact: AudioStreamPlayer = $ImpactSound
+var combat_voices: Array[AudioStreamPlayer] = []
+var combat_sounds: Dictionary = {}
+var _accent_cycle := 0
+var status_bus: StringName = &"Master"
 var _normal_volume_db := -17.0
+var _song_gain_db := 0.0
 var _previous_position := 0.0
 var _loops := 0
 var _audible_time := 0.0
 
 # Native looping avoids the frame-sized gap caused by finished -> play callbacks.
 func _ready() -> void:
+	# Keep sampling loop wraps while tutorial gameplay is frozen. Normal pause
+	# still freezes this clock through stream_paused, as before.
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	status_bus = StringName("RhythmStatus_%d" % get_instance_id())
+	AudioServer.add_bus()
+	var bus_index := AudioServer.bus_count - 1
+	AudioServer.set_bus_name(bus_index, status_bus)
+	var filter := AudioEffectLowPassFilter.new()
+	filter.cutoff_hz = 1200.0
+	AudioServer.add_bus_effect(bus_index, filter)
+	AudioServer.set_bus_effect_enabled(bus_index, 0, false)
+	music.bus = status_bus
 	_normal_volume_db = music.volume_db
 	configure_song(song)
 	process_priority = -100
+	for id in ["strike", "magic", "thunder", "guard", "heal", "charge", "critical", "finale"]:
+		combat_sounds[id] = load("res://audio/combat_fx/%s.wav" % id)
+	for index in range(6):
+		var voice := AudioStreamPlayer.new()
+		voice.name = "CombatAccent%d" % index
+		voice.process_mode = Node.PROCESS_MODE_PAUSABLE
+		add_child(voice)
+		combat_voices.append(voice)
 
 func configure_song(selected: Resource) -> void:
 	music.stop()
 	song = selected
+	_song_gain_db = 4.0 if selected.resource_path.ends_with("warden_song.tres") else 0.0
+	set_performing(false)
 	music.stream = song.stream
 	assert(music.stream == song.stream, "BattleMusic must match its authored song beatmaps.")
 	assert(music.pitch_scale == 1.0, "Song beatmaps require normal-speed BGM.")
@@ -55,7 +82,33 @@ func song_time() -> float:
 
 # Slightly lower the BGM for hit feedback without changing the shared clock.
 func set_performing(performing: bool) -> void:
-	music.volume_db = performance_volume_db if performing else _normal_volume_db
+	music.volume_db = (performance_volume_db if performing else _normal_volume_db) + _song_gain_db
 
 func play_impact() -> void:
-	impact.play()
+	play_combat("strike")
+
+func play_combat(id: String, emphasis: bool = false) -> void:
+	if not combat_sounds.has(id): return
+	for voice in combat_voices:
+		if not voice.playing:
+			voice.stream = combat_sounds[id]
+			voice.volume_db = -16.0 if emphasis else -20.0
+			voice.pitch_scale = [.96, 1.0, 1.04][_accent_cycle % 3] if id in ["strike", "thunder", "guard"] else 1.0
+			_accent_cycle += 1
+			voice.play()
+			return
+
+func stop_combat() -> void:
+	impact.stop()
+	for voice in combat_voices:
+		voice.stop()
+
+func set_rhythm_muffle(muffled: bool) -> void:
+	var index := AudioServer.get_bus_index(status_bus)
+	if index > 0:
+		AudioServer.set_bus_effect_enabled(index, 0, muffled)
+func _exit_tree() -> void:
+	music.stop()
+	var index := AudioServer.get_bus_index(status_bus)
+	if index > 0:
+		AudioServer.remove_bus(index)

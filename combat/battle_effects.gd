@@ -67,3 +67,36 @@ func _load_atlas(effect_name: String) -> Dictionary:
 		return {}
 	_atlas_cache[effect_name] = {"texture": texture, "frames": frames, "scale_factor": definition.scale_factor}
 	return _atlas_cache[effect_name]
+
+## One bounded burst, cancelled with the other transient effects on restart.
+func play_crescendo(point: Vector2, allies: Array, crimson: bool = false) -> void:
+	var tint := Color("e45e68") if crimson else Color("e8c779")
+	for index in range(3):
+		play_effect(["strike", "magic", "fire"][index], point + Vector2((index - 1) * 35, -25 * index))
+	for origin in allies:
+		var beam := Line2D.new()
+		beam.width = 9.0
+		beam.default_color = tint
+		beam.points = PackedVector2Array([origin, point])
+		add_child(beam)
+		var tween := beam.create_tween()
+		tween.tween_property(beam, "modulate:a", 0.0, 0.55)
+		tween.tween_callback(beam.queue_free)
+	var wash := Polygon2D.new()
+	wash.polygon = PackedVector2Array([Vector2.ZERO, Vector2(1200, 0), Vector2(1200, 800), Vector2(0, 800)])
+	wash.color = Color(tint, 0.12)
+	add_child(wash)
+	var fade := wash.create_tween()
+	fade.tween_property(wash, "modulate:a", 0.0, 0.45)
+	fade.tween_callback(wash.queue_free)
+
+func burst(kind: String, point: Vector2, power: float = 1.0, tint: Color = Color("ffd28a")) -> void:
+	# Bound simultaneous procedural layers even during party-wide attacks.
+	if get_child_count() >= 50:
+		return
+	var effect := preload("res://combat/impact_burst.gd").new()
+	effect.kind = kind
+	effect.position = point
+	effect.tint = tint
+	effect.power = clampf(power, .5, 1.6)
+	add_child(effect)

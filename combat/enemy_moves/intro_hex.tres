@@ -4,8 +4,8 @@
 script = ExtResource("1")
 id = "hexing_glance"
 title = "Hexing Glance"
-description = "Targets the living ally with the most HP. Unblocked damage leaves a Thorn Hex: +16 raw damage from Briar Reckoning. Heal or use an HP potion to cleanse it."
+description = "Targets the living ally with the most HP. Unblocked damage leaves a Thorn Hex: +12 raw damage from Briar Reckoning. Use an HP potion to cleanse it."
 target_mode = "highest_hp"
-power = 28
-apply_hex = 16
+power = 24
+apply_hex = 12
 magical = true

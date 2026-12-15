@@ -37,7 +37,7 @@ func run() -> void:
 	scene.choose_action(0)
 	await create_timer(0.25).timeout
 	check(scene.stage.scale.x > 1 and scene.stage.scale.x < scene.focus.camera_zoom, "Focus eases in gradually")
-	check(scene.hud.modulate.a == 1.0, "HUD stays opaque while zoom-in leaves lower background uncovered")
+	check(scene.hud.modulate.a > .05 and scene.hud.modulate.a < .8, "HUD fades gradually from the start of zoom-in")
 	check(not scene.rhythm.gameplay_visible() and not scene.rhythm.gameplay_revealed, "Playfield is hidden throughout HUD and camera transition")
 	var event := InputEventKey.new()
 	event.physical_keycode = KEY_DOWN
@@ -62,7 +62,7 @@ func run() -> void:
 	check(scene.phase == "focus_return" and scene.rhythm.presentation_outro and scene.history.is_empty(), "Performance returns to full view before applying action")
 	await create_timer(scene.focus.zoom_out_seconds * 0.5).timeout
 	check(scene.stage.scale.x > 1 and scene.stage.scale.x < scene.focus.camera_zoom and scene.rhythm.presentation_weight > 0 and scene.rhythm.presentation_weight < 1, "Return zoom and tint fade continuously")
-	check(is_equal_approx(scene.hud.modulate.a, 1.0), "HUD returns before zoom-out exposes unpainted bottom")
+	check(is_zero_approx(scene.hud.modulate.a), "HUD waits until the end of zoom-out before returning over the actors")
 	var returning_position: Vector2 = scene.stage.position
 	shell.open_menu()
 	await create_timer(0.15).timeout
@@ -83,7 +83,7 @@ func run() -> void:
 	root.size = Vector2i(1800, 900)
 	await Helpers.settle(self)
 	var backdrop_coverage: Rect2 = scene.get_node("ScreenBackdrop").get_global_transform_with_canvas() * Rect2(Vector2.ZERO, scene.get_node("ScreenBackdrop").size)
-	check(backdrop_coverage.grow(0.01).encloses(scene.rhythm.get_viewport_rect()), "Forest backdrop covers viewport margins at wide aspect ratios")
+	check(backdrop_coverage.is_equal_approx(scene.get_node("CombatFrame/Strips").content_rect()), "Forest stays within the fitted composition; static strips cover viewport margins")
 	var coverage: Rect2 = scene.rhythm.get_global_transform_with_canvas() * scene.rhythm.dimmer_rect()
 	check(coverage.encloses(scene.rhythm.get_viewport_rect()), "Tint covers viewport and left/right letterbox strips")
 	scene.choose_action(0)

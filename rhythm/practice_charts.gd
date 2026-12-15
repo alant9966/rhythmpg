@@ -48,9 +48,11 @@ static func make_chart(instrument: String, variation: int = 0) -> Array[Dictiona
 				"duration": float(item[2]) * BEAT, "direction": 0})
 	elif instrument == "timpani":
 		for bar in range(4):
-			for note in CombatMaps.chart("timpani", 1, variation + bar):
-				var beat: float = (note.time - CombatMaps.LEAD) / CombatMaps.BEAT
-				note.time = (4 + bar * 4 + beat) * BEAT
+			var path := CombatMaps.chart("timpani", 1, variation + bar)
+			# Five syncopated targets per practice bar, with fair minimum spacing.
+			for index in range(5):
+				var note: Dictionary = path[index].duplicate(true)
+				note.time = (4 + bar * 4 + [0, .75, 1.5, 2.5, 3.25][index]) * BEAT
 				notes.append(note)
 	else:
 		# Keep one chord for a whole three-second bar. Only strums are timed.

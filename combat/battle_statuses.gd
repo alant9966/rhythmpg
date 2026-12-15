@@ -18,6 +18,13 @@ static func entries(entity: Dictionary, enemy: bool = false) -> Array[Dictionary
 	var result: Array[Dictionary] = []
 	if entity.hp <= 0:
 		return result
+	for id in preload("res://combat/rhythm_statuses.gd").DEFINITIONS:
+		var remaining: int = entity.get("rhythm_effects", {}).get(id, 0)
+		if remaining > 0:
+			var definition: Dictionary = preload("res://combat/rhythm_statuses.gd").DEFINITIONS[id]
+			var entry := _entry(definition.icon, definition.name, remaining, definition.good, definition.description + " Remaining performances: %d." % remaining)
+			entry.id = id
+			result.append(entry)
 	if int(entity.get("hex", 0)) > 0:
 		result.append(_entry("hex", "Thorn Hex", 1, false,
 			"Briar Reckoning adds %d raw damage and consumes this mark. Mending Chord or an HP potion removes it; blocking all damage with a shield prevents the mark." % entity.hex))
@@ -43,8 +50,9 @@ static func entries(entity: Dictionary, enemy: bool = false) -> Array[Dictionary
 		result.append(_entry("stagger", "Staggered", entity.stagger_turns, false,
 			"Skips the next enemy action. An already charged storm stays charged."))
 	if enemy and bool(entity.get("charging", false)):
-		result.append(_entry("charge", "Charging Cataclysm", 1, true,
-			"The next unstaggered enemy action hits the entire party hard. Prepare Guard, shields, or Stagger."))
+		var release: Resource = Enemy.profile(entity).charged_attack
+		result.append(_entry("charge", "Charging %s" % release.title if release != null else "Charging", 1, true,
+			"The next enemy response hits the entire party hard. Prepare Iron Chorus before the blast." if entity.get("encounter_id") == "king" else "The next unstaggered enemy action hits the entire party hard. Prepare Guard, shields, or Stagger."))
 	if enemy and Enemy.is_furious(entity):
 		var chosen := Enemy.profile(entity)
 		result.append(_entry("fury", "Fury", 0, true,

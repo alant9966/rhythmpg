@@ -75,20 +75,22 @@ func _ready() -> void:
 		voices.append(voice)
 	session.judged.connect(_on_judged)
 	session.note_hit.connect(hit_feedback.hit)
-	piano_button = _button("01  PIANO", Rect2(52, 114, 160, 44), func(): _select("piano"))
-	guitar_button = _button("02  GUITAR", Rect2(224, 114, 160, 44), func(): _select("guitar"))
-	timpani_button = _button("03  TIMPANI", Rect2(396, 114, 160, 44), func(): _select("timpani"))
+	piano_button = _button("Lyra / Piano", Rect2(224, 114, 160, 44), func(): _select("piano"))
+	guitar_button = _button("Rowan / Guitar", Rect2(52, 114, 160, 44), func(): _select("guitar"))
+	timpani_button = _button("Maro / Drums", Rect2(396, 114, 160, 44), func(): _select("timpani"))
 	mode_button = _button("Return to battle / " + shell.key_name("switch_mode"), Rect2(830, 24, 318, 44), _return_to_battle)
-	start_button = _button("Start phrase", Rect2(730, 114, 160, 44), func(): start_performance(instrument))
-	pause_button = _button("Pause", Rect2(902, 114, 110, 44), _toggle_pause)
-	_button("Reset", Rect2(1024, 114, 124, 44), _reset)
+	_button("Rhythm guide", Rect2(646, 24, 170, 44), _open_guide)
+	start_button = _button("Start phrase", Rect2(698, 114, 180, 44), func(): start_performance(instrument))
+	pause_button = _button("Pause", Rect2(890, 114, 118, 44), _toggle_pause)
+	_button("Reset", Rect2(1020, 114, 128, 44), _reset)
 	offset_control = SpinBox.new()
-	offset_control.position = Vector2(947, 730)
-	offset_control.size = Vector2(100, 36)
+	offset_control.position = Vector2(919, 740)
+	offset_control.size = Vector2(108, 34)
 	offset_control.min_value = -250
 	offset_control.max_value = 250
 	offset_control.step = 5
 	offset_control.suffix = "ms"
+	offset_control.tooltip_text = "Adjust only if hits consistently feel early or late. Positive values let you press later; negative values let you press earlier. Saved for battle too."
 	offset_control.value_changed.connect(func(value: float):
 		offset_ms = value
 		get_tree().set_meta("rhythm_offset_ms", value))
@@ -97,8 +99,8 @@ func _ready() -> void:
 	offset_control.value = float(get_tree().get_meta("rhythm_offset_ms", 0.0))
 	offset_control.get_line_edit().focus_mode = Control.FOCUS_NONE
 	mute_button = CheckButton.new()
-	mute_button.text = "Mute"
-	mute_button.position = Vector2(1055, 730)
+	mute_button.text = "Mute audio"
+	mute_button.position = Vector2(1039, 742)
 	mute_button.toggled.connect(_set_muted)
 	add_child(mute_button)
 	_select("piano")
@@ -110,8 +112,10 @@ func _button(title: String, bounds: Rect2, callback: Callable) -> Button:
 	button.text = title
 	button.position = bounds.position
 	button.size = bounds.size
-	button.focus_mode = Control.FOCUS_NONE
+	button.focus_mode = Control.FOCUS_ALL
 	Style.button(button)
+	button.add_theme_font_override("font", font)
+	button.add_theme_stylebox_override("focus", Style.panel(Color(0, 0, 0, 0), Style.GOLD))
 	button.pressed.connect(callback)
 	add_child(button)
 	return button
@@ -129,7 +133,7 @@ func _select(mode: String) -> void:
 	timpani_button.disabled = mode == "timpani"
 	for tab in [piano_button, guitar_button, timpani_button]:
 		tab.add_theme_color_override("font_disabled_color", Style.GOLD)
-		tab.add_theme_stylebox_override("disabled", Style.panel(Color("273b40"), Style.GOLD))
+		tab.add_theme_stylebox_override("disabled", Style.panel(Color("3b3d30"), Style.GOLD))
 	queue_redraw()
 
 # Start a practice attempt, optionally using a custom chart and matching backing track.
@@ -179,7 +183,7 @@ func _reset() -> void:
 	held_mask = 0
 	song_time = 0.0
 	results.clear()
-	feedback = "Choose an instrument, then start a phrase."
+	feedback = "Choose a character, then start a phrase. No HP or MP is spent."
 	feedback_color = INK
 	feedback_life = 0.0
 	session.setup(instrument, Charts.make_chart(instrument))
@@ -188,6 +192,11 @@ func _reset() -> void:
 		pause_button.text = "Pause"
 		pause_button.disabled = true
 	queue_redraw()
+
+func _open_guide() -> void:
+	shell.guide_topic = {"guitar": 1, "piano": 2, "timpani": 3}[instrument]
+	shell.open_menu()
+	shell._show_page("guide")
 
 func _toggle_pause() -> void:
 	shell.open_menu()
@@ -237,6 +246,10 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.pressed and shell.matches(event, "switch_mode"):
 		_return_to_battle()
+		return
+	if event.pressed and shell.matches(event, "replay"):
+		start_performance(instrument)
+		get_viewport().set_input_as_handled()
 		return
 	var lane: int = shell.lane(event, instrument)
 	var lane_count := 4 if instrument == "piano" else 3
@@ -305,7 +318,7 @@ func _finish() -> void:
 	$BackgroundMusic.stream_paused = false
 	results = session.result()
 	pause_button.disabled = true
-	feedback = "Phrase complete — replay or try the other instrument."
+	feedback = "Phrase complete. Replay, or try another character."
 	feedback_color = INK
 	performance_finished.emit(results)
 
@@ -318,23 +331,24 @@ func _draw() -> void:
 	draw_texture_rect(BACKGROUND, Rect2(0, -42, maxf(1200, size.x), maxf(800, size.y)), false)
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.065, 0.065, 0.055, 0.91))
 	draw_rect(Rect2(0, 0, size.x, 92), Color(0.065, 0.065, 0.055, 0.85))
-	_text("Practice", Vector2(52, 33), 14, Style.GOLD)
+	_text("THE REHEARSAL ROOM", Vector2(52, 30), 12, Style.GOLD)
 	draw_string(preload("res://ui/display_font.tres"), Vector2(50, 73), "Rhythm Lab", HORIZONTAL_ALIGNMENT_LEFT, -1, 34, INK)
 	draw_line(Vector2(52, 91), Vector2(1148, 91), Style.GOLD, 1)
-	_text("PRACTICE MODE", Vector2(574, 142), 13, MUTED)
-	_text("CIRCLESTRIKE / TIMPANI" if instrument == "timpani" else ("CHORDFALL / PIANO" if instrument == "piano" else "STRUMLINE / GUITAR"), Vector2(52, 184), 14, Style.GOLD)
-	_text("%d BPM  /  PRACTICE PHRASE" % (Charts.GUITAR_BPM if instrument == "guitar" else Charts.BPM), Vector2(840, 183), 16, MUTED)
+	_text("FREE PLAY", Vector2(578, 141), 12, MUTED)
+	_text("MARO / CIRCLESTRIKE" if instrument == "timpani" else ("LYRA / CHORDFALL" if instrument == "piano" else "ROWAN / STRUMLINE"), Vector2(52, 184), 14, Style.GOLD)
+	_text("%d BPM  /  %d NOTES  /  %.0f SEC" % [Charts.GUITAR_BPM if instrument == "guitar" else Charts.BPM, session.notes.size(), performance_end_time], Vector2(856, 183), 13, MUTED)
 	if instrument == "timpani":
 		_draw_timpani_lab()
 		_draw_footer()
 		return
-	_text(" / ".join(shell.lane_names("piano")) + " · Tap at the line. Hold long notes; press chords together." if instrument == "piano" else "Hold " + " / ".join(shell.lane_names("guitar")) + " shapes for 3s. Strum " + shell.key_name("strum_down") + " / " + shell.key_name("strum_up") + " at the line.", Vector2(52, 214), 17)
+	_text("Tap at the line. Hold long notes; play chords together." if instrument == "piano" else "Hold the lit fret keys. Strum in the arrow's direction at the white line.", Vector2(52, 213), 16, MUTED)
 	var count := 4 if instrument == "piano" else 3
 	var left := 290.0
 	var width := 620.0
 	var lane_width := width / count
 	var required_mask := int(_current_guitar_chord().mask) if instrument == "guitar" else 0
-	draw_style_box(_panel(), Rect2(52, TOP_Y, 1096, 470))
+	draw_style_box(_panel(), Rect2(276, TOP_Y, 676, 470))
+	_draw_metrics()
 	for lane in range(count):
 		var x := left + lane * lane_width
 		var pressed := (held_mask & (1 << lane)) != 0
@@ -382,59 +396,70 @@ func _draw() -> void:
 			if note.duration > 0.0:
 				draw_line(Vector2(x, maxf(TOP_Y, tail_y)), Vector2(x, minf(y, HIT_Y)), Color(LANE_COLORS[lane], 0.5), 16)
 			draw_style_box(_note_style(LANE_COLORS[lane]), Rect2(x - 45, y - 10, 90, 20))
+	if not running and results.is_empty():
+		draw_string(preload("res://ui/display_font.tres"), Vector2(left, 422), "Ready when you are", HORIZONTAL_ALIGNMENT_CENTER, width, 26, INK)
+		draw_string(font, Vector2(left, 454), "Start a phrase to begin.", HORIZONTAL_ALIGNMENT_CENTER, width, 15, MUTED)
 	draw_line(Vector2(left - 12, HIT_Y), Vector2(left + width + 12, HIT_Y), INK, 3)
-	_text("HIT", Vector2(left - 58, HIT_Y + 6), 15, MUTED)
-	_text("COMBO", Vector2(82, 280), 14, MUTED)
-	_text(str(session.combo), Vector2(82, 323), 36)
-	_text("ACCURACY", Vector2(82, 372), 14, MUTED)
-	_text("%.1f%%" % (session.accuracy() * 100), Vector2(82, 408), 26)
-	_text("%d / %d" % [session.perfect + session.good + session.missed, session.notes.size()], Vector2(977, 280), 22)
-	_text("NOTES", Vector2(977, 305), 14, MUTED)
+	_text("HIT", Vector2(916, HIT_Y - 12), 12, MUTED)
 	if instrument == "guitar":
 		_draw_guitar_chord(left, lane_width)
-		_text("STRUM PATTERN", Vector2(977, 365), 14, MUTED)
-		StrumVisuals.pattern(self, Vector2(986, 388), 26, 22)
+		_text("STRUM PATTERN", Vector2(988, 365), 14, MUTED)
+		StrumVisuals.pattern(self, Vector2(997, 388), 26, 22)
 		StrumVisuals.arrow(self, Vector2(984, 430), 1, 18, StrumVisuals.direction_color(1))
 		_text("= " + shell.key_name("strum_down"), Vector2(1000, 435), 14, MUTED)
-		StrumVisuals.arrow(self, Vector2(984, 455), -1, 18, StrumVisuals.direction_color(1))
+		StrumVisuals.arrow(self, Vector2(984, 455), -1, 18, StrumVisuals.direction_color(-1))
 		_text("= " + shell.key_name("strum_up"), Vector2(1000, 460), 14, MUTED)
 	_draw_footer()
 
+func _draw_metrics() -> void:
+	draw_style_box(_panel(), Rect2(52, TOP_Y, 208, 470))
+	draw_style_box(_panel(), Rect2(968, TOP_Y, 180, 470))
+	_text("COMBO", Vector2(76, 263), 12, MUTED)
+	_text(str(session.combo), Vector2(76, 304), 32, Style.GOLD)
+	draw_line(Vector2(76, 325), Vector2(236, 325), Color("484837"))
+	_text("ACCURACY", Vector2(76, 355), 12, MUTED)
+	_text("%.1f%%" % (session.accuracy() * 100), Vector2(76, 392), 26)
+	_text("PROGRESS", Vector2(988, 263), 12, MUTED)
+	_text("%d / %d" % [session.perfect + session.good + session.missed, session.notes.size()], Vector2(988, 298), 24)
+	_text("notes judged", Vector2(988, 322), 13, MUTED)
+	if instrument != "guitar":
+		_text("YOUR KEYS", Vector2(76, 470), 12, MUTED)
+		_text(" / ".join(shell.lane_names("piano")) if instrument == "piano" else "Click or " + shell.key_name("circle_1") + " / " + shell.key_name("circle_2"), Vector2(76, 502), 18, Style.GOLD)
+		_text("Hold notes with tails." if instrument == "piano" else "Gold = next circle", Vector2(76, 534), 14, MUTED)
+	_text("PERFECT", Vector2(988, 533), 12, MUTED)
+	_text(str(session.perfect), Vector2(988, 560), 21, Style.GOLD)
+	_text("GOOD / MISS", Vector2(988, 600), 12, MUTED)
+	_text("%d / %d" % [session.good, session.missed], Vector2(988, 628), 21)
+
 func _draw_timpani_lab() -> void:
-	_text("Aim with the mouse; left-click or press %s / %s when the ring meets the circle edge." % [shell.key_name("circle_1"), shell.key_name("circle_2")], Vector2(52, 214), 17)
-	draw_style_box(_panel(), Rect2(52, TOP_Y, 1096, 470))
-	draw_style_box(Style.panel(Color("191a17")), Rect2(276, 241, 676, 448))
-	_text("COMBO", Vector2(82, 280), 14, MUTED)
-	_text(str(session.combo), Vector2(82, 323), 36)
-	_text("ACCURACY", Vector2(82, 372), 14, MUTED)
-	_text("%.1f%%" % (session.accuracy() * 100), Vector2(82, 408), 26, Style.TEAL)
-	_text("GOLD = NEXT", Vector2(82, 477), 16, Style.GOLD)
-	_text("Click or %s / %s" % [shell.key_name("circle_1"), shell.key_name("circle_2")], Vector2(82, 507), 14, MUTED)
-	_text("%d / %d" % [session.perfect + session.good + session.missed, session.notes.size()], Vector2(977, 280), 22)
-	_text("CIRCLES", Vector2(977, 305), 14, MUTED)
+	_text("Aim at the next circle. Hit when the shrinking ring meets its edge.", Vector2(52, 213), 16, MUTED)
+	draw_style_box(_panel(), Rect2(276, TOP_Y, 676, 470))
+	_draw_metrics()
 	if running and preparation_left <= 0:
 		Circles.draw(self, session.notes, song_time, Circles.PRACTICE_AREA, font)
 	elif results.is_empty() and not running:
-		_text("Click Start phrase to practice CircleStrike.", Vector2(426, 476), 19, MUTED)
+		draw_arc(Vector2(614, 420), 44, 0, TAU, 64, Style.GOLD, 2, true)
+		draw_arc(Vector2(614, 420), 68, 0, TAU, 64, Color("9ba982"), 2, true)
+		_text("1", Vector2(608, 427), 22)
+		_text("Ready when you are", Vector2(530, 530), 19, Style.INK)
+		_text("Start a phrase to begin.", Vector2(530, 560), 15, MUTED)
 
 func _draw_footer() -> void:
 	var progress := clampf(song_time / maxf(performance_end_time, 0.01), 0, 1)
-	draw_rect(Rect2(52, 709, 1096, 3), Color("29374b"))
-	draw_rect(Rect2(52, 709, 1096 * progress, 3), Color("83e2c3"))
+	draw_rect(Rect2(52, 711, 1096, 3), Color("484837"))
+	draw_rect(Rect2(52, 711, 1096 * progress, 3), Style.GOLD)
 	if not results.is_empty():
-		draw_style_box(_panel(), Rect2(310, 320, 580, 220))
-		_text("PHRASE COMPLETE", Vector2(340, 359), 24, Color("83e2c3"))
-		_text("%.1f%% accuracy   /   %d best combo" % [results.accuracy * 100, results.max_combo], Vector2(340, 403), 24)
-		_text("%d perfect   •   %d good   •   %d missed" % [results.perfect, results.good, results.missed], Vector2(340, 446), 19)
-		_text("%d broken holds   •   %d stray inputs" % [results.broken_holds, results.stray_inputs], Vector2(340, 480), 19, MUTED)
-	elif paused:
-		draw_style_box(_panel(), Rect2(370, 370, 460, 130))
-		_text("PAUSED", Vector2(530, 418), 28)
-		_text("Resume when you’re ready." if instrument == "timpani" else "Re-hold the keys you were playing.", Vector2(393, 465), 17, MUTED)
+		draw_style_box(Style.panel(Color("191a17"), Style.GOLD), Rect2(330, 330, 570, 226))
+		_text("PHRASE COMPLETE", Vector2(356, 365), 13, Style.GOLD)
+		draw_string(preload("res://ui/display_font.tres"), Vector2(356, 413), "%.1f%% accuracy" % (results.accuracy * 100), HORIZONTAL_ALIGNMENT_LEFT, -1, 32, INK)
+		_text("Best combo: %d" % results.max_combo, Vector2(356, 446), 18)
+		_text("Perfect: %d   /   Good: %d   /   Missed: %d" % [results.perfect, results.good, results.missed], Vector2(356, 478), 16, MUTED)
+		_text("Broken holds: %d   /   Stray inputs: %d" % [results.broken_holds, results.stray_inputs], Vector2(356, 506), 14, MUTED)
+		_text("Press %s to replay, or choose another character." % shell.key_name("replay"), Vector2(356, 536), 14, Style.GOLD)
 	if not running or feedback_life <= 0:
-		_text(feedback, Vector2(52, 746), 16, feedback_color)
-	_text("Esc pause menu    " + shell.key_name("back") + " reset", Vector2(52, 776), 15, MUTED)
-	_text("Timing offset", Vector2(832, 754), 15, MUTED)
+		_text(feedback, Vector2(52, 747), 14, feedback_color)
+	_text("Esc: pause   /   %s: reset   /   %s: replay" % [shell.key_name("back"), shell.key_name("replay")], Vector2(52, 777), 13, MUTED)
+	_text("Timing offset:", Vector2(808, 762), 14, MUTED)
 
 func _fret_text(mask: int) -> String:
 	var names: PackedStringArray = []
@@ -459,19 +484,19 @@ func _draw_guitar_chord(left: float, lane_width: float) -> void:
 		index += 1
 	var chord: Dictionary = chords[index]
 	var preparing := song_time < float(chord.time)
-	_text("PREPARE CHORD" if preparing else "HOLD CHORD", Vector2(82, 468), 14, MUTED)
-	_text(_fret_text(int(chord.mask)), Vector2(82, 501), 25, Color("f2c675"))
+	_text("PREPARE CHORD" if preparing else "HOLD CHORD", Vector2(76, 452), 14, MUTED)
+	_text(_fret_text(int(chord.mask)), Vector2(76, 487), 25, Color("f2c675"))
 	var remaining: float = maxf(0, float(chord.time) + float(chord.duration) - song_time)
 	if preparing:
-		_text("Hold this shape", Vector2(82, 532), 17, MUTED)
+		_text("Hold this shape", Vector2(76, 518), 17, MUTED)
 	else:
-		_text("%.1fs left" % remaining, Vector2(82, 532), 17, MUTED)
+		_text("%.1fs left" % remaining, Vector2(76, 518), 17, MUTED)
 	if index + 1 < chords.size():
-		_text("NEXT: " + _fret_text(int(chords[index + 1].mask)), Vector2(82, 575), 18)
+		_text("NEXT: " + _fret_text(int(chords[index + 1].mask)), Vector2(76, 573), 18)
 	else:
-		_text("FINAL CHORD", Vector2(82, 575), 16, MUTED)
-	draw_rect(Rect2(82, 548, 170, 4), Color("34445b"))
-	draw_rect(Rect2(82, 548, 170 * clampf(remaining / Charts.GUITAR_CHORD_SECONDS, 0, 1), 4), Color("f2c675"))
+		_text("FINAL CHORD", Vector2(76, 573), 16, MUTED)
+	draw_rect(Rect2(76, 540, 160, 4), Color("34445b"))
+	draw_rect(Rect2(76, 540, 160 * clampf(remaining / Charts.GUITAR_CHORD_SECONDS, 0, 1), 4), Color("f2c675"))
 	for lane in range(3):
 		if int(chord.mask) & (1 << lane):
 			draw_arc(Vector2(left + lane_width * (lane + 0.5), HIT_Y + 33), 27, 0, TAU, 40, Color("f2c675"), 2)

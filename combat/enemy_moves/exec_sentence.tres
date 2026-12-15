@@ -1,0 +1,11 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://combat/enemy_move.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = "final_sentence"
+title = "Final Sentence"
+description = "The announced 76-power party attack. Guard blocks it. The executioner loses 60 HP from the recoil."
+target_mode = "all"
+power = 76
+recoil = 60
+vfx = "execution"

@@ -6,6 +6,7 @@ const Circles = preload("res://rhythm/circle_visuals.gd")
 const Timing = preload("res://rhythm/rhythm_timing.gd")
 const BEAT := 0.5
 const LEAD := Timing.SOURCE_PICKUP
+const ADVANCED_GUITAR = preload("res://rhythm/advanced_strums.gd").PATTERNS
 const GUITAR := [
 	{"name": "Island strum", "beats": [0, 1, 1.5, 2.5, 3, 3.5], "directions": [1, 1, -1, -1, 1, -1]},
 	{"name": "March lift", "beats": [0, 0.5, 1, 2, 3, 3.5], "directions": [1, -1, 1, 1, 1, -1]},
@@ -48,6 +49,8 @@ static func count(mode: String) -> int:
 
 static func pattern_name(mode: String, variation: int, tier: String = "standard") -> String:
 	var base: String = (TIMPANI if mode == "timpani" else (GUITAR if mode == "guitar" else PIANO))[posmod(variation, count(mode))].name
+	if mode == "guitar" and tier == "advanced":
+		base = ADVANCED_GUITAR[posmod(variation, ADVANCED_GUITAR.size())].name
 	return "%s · %s" % [Difficulty.for_tier(tier).title, base]
 
 # Convert a tier's musical beats into the same elapsed seconds heard in its backing track.
@@ -56,6 +59,13 @@ static func chart(mode: String, mask: int, variation: int, tier: String = "stand
 	var profile := Difficulty.for_tier(tier)
 	var notes: Array[Dictionary] = []
 	variation = posmod(variation, count(mode))
+	if mode == "timpani":
+		var beats: Array = [0, 1, 2, 3] if tier == "simple" or tier == "advanced" else [0, .8, 1.6, 2.4, 3.2]
+		for bar in range(int(profile.beats / 4)):
+			for index in range(beats.size()):
+				var point: Vector2 = TIMPANI[variation].points[(index + bar) % 6]
+				notes.append(_note(profile, bar * 4 + beats[index], 1, 0, 0, point))
+		return CircleLayout.arrange(notes, Circles.COMBAT_AREA)
 	if tier == "simple":
 		for index in range(4):
 			if mode == "guitar":
@@ -74,7 +84,7 @@ static func chart(mode: String, mask: int, variation: int, tier: String = "stand
 		var offset := bar * 4.0
 		var next := (variation + bar) % count(mode)
 		if mode == "guitar":
-			var pattern: Dictionary = GUITAR[next]
+			var pattern: Dictionary = (ADVANCED_GUITAR if tier == "advanced" else GUITAR)[next]
 			for index in range(pattern.beats.size()):
 				notes.append(_note(profile, offset + pattern.beats[index], mask, 0, pattern.directions[index]))
 		elif mode == "piano":

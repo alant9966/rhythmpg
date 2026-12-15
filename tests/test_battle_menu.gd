@@ -131,7 +131,7 @@ func run() -> void:
 	var defense_before: int = scene.battle.party[0].defense
 	check(menu.page == "equipment" and details.title.text == "Bronze Longsword", "Equipment opens the current character's default loadout")
 	await key(KEY_DOWN)
-	check(details.title.text == "Bronze Helm" and details.summary.text.contains("DEF  +2"), "Equipment shows its description and listed bonuses")
+	check(details.title.text == "Bronze Helm" and details.summary.text.contains("DEF:  +2"), "Equipment shows its description and listed bonuses")
 	# Inspect-only rows still focus, but a real mouse press must not activate or depress them.
 	var equipment_row: Button = scene.menu.rows[1]
 	var clicks: Array[bool] = []

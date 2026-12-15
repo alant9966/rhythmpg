@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://combat/enemy_move.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = "ember_tithe"
+title = "Ember Tithe"
+description = "HP damage applies Tone Deaf for the next performance. The king taxes the hero with the most MP. Shields that block all damage also stop the 4 MP drain."
+target_mode = "highest_mp"
+power = 40
+drain_mp = 4
+magical = true
+
+rhythm_status = "tone_deaf"

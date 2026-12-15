@@ -83,6 +83,8 @@ those later stages; the actual Skills menu shows only current unlocks.
   or the same shortcut restores the last command-selection point with HP, MP,
   enemy status, items, and round preserved. Opening the lab directly returns to
   a fresh encounter. **R** replays after victory/defeat.
+- Rhythm Lab now has character tabs, clearer score panels, and a direct illustrated
+  guide. **R** restarts a practice phrase. See [Rhythm Lab and guide](rhythm/LAB_AND_GUIDE.md).
 - Controls & keybindings lets you remap the instruments, strum directions,
   commands/targets, and utility shortcuts. Click a binding and press a new key;
   Esc cancels capture. Duplicate keys within one instrument or conflicting global

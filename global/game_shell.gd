@@ -38,6 +38,7 @@ var content: VBoxContainer
 var status: Label
 var countdown: Label
 var controls_scroll := 0
+var guide_topic := 0
 
 # Keep this shared menu running while gameplay is paused, and load the player's saved controls.
 func _ready() -> void:
@@ -191,8 +192,8 @@ func _notification(what: int) -> void:
 			resume_left = -1
 			_render()
 
-# Freeze gameplay and audio together before showing the pause controls.
-func open_menu() -> void:
+# Ordinary menus freeze audio; tutorial callers can keep quiet music playing.
+func open_menu(keep_music: bool = false) -> void:
 	if is_open or not is_instance_valid(layer):
 		return
 	is_open = true
@@ -201,18 +202,24 @@ func open_menu() -> void:
 	resume_left = -1
 	paused_at = Time.get_ticks_usec()
 	paused_audio.clear()
-	_freeze_audio(get_tree().root)
+	_freeze_audio(get_tree().root, keep_music)
 	get_tree().paused = true
 	layer.show()
 	_render()
 
-# Remember each player's previous pause setting so resuming will not start sounds that were already paused.
-func _freeze_audio(node: Node) -> void:
+# Preserve playback, gain, and processing mode; never resume already-paused music.
+func _freeze_audio(node: Node, keep_music: bool = false) -> void:
 	if node is AudioStreamPlayer:
-		paused_audio.append({"node": weakref(node), "paused": node.stream_paused})
-		node.stream_paused = true
+		var music: bool = keep_music and node.name in [&"BattleMusic", &"OverworldMusic", &"BackgroundMusic"] and node.playing and not node.stream_paused
+		paused_audio.append({"node": weakref(node), "paused": node.stream_paused,
+			"music": music, "volume": node.volume_db, "mode": node.process_mode})
+		if music:
+			node.process_mode = Node.PROCESS_MODE_ALWAYS
+			node.volume_db -= 10.0
+		else:
+			node.stream_paused = true
 	for child in node.get_children():
-		_freeze_audio(child)
+		_freeze_audio(child, keep_music)
 
 func resume_game(with_countdown: bool = true) -> void:
 	if not is_open:
@@ -233,6 +240,9 @@ func _finish_resume() -> void:
 		var player = entry.node.get_ref()
 		if is_instance_valid(player):
 			player.stream_paused = entry.paused
+			if entry.get("music", false):
+				player.volume_db = entry.volume
+				player.process_mode = entry.mode
 	paused_audio.clear()
 	resume_left = -1
 	is_open = false
@@ -337,27 +347,11 @@ func _render() -> void:
 				button.custom_minimum_size.x = 190
 			_button("Restore default keys", func(): reset_bindings(); notice = "Default keys restored."; _render())
 		"guide":
-			_label("Play the phrase. Shape the battle.", 29)
-			var scroll := ScrollContainer.new()
-			scroll.name = "GuideScroll"
-			scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-			scroll.custom_minimum_size.y = 400
-			scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-			content.add_child(scroll)
-			var guide := VBoxContainer.new()
-			guide.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			guide.add_theme_constant_override("separation", 12)
-			scroll.add_child(guide)
-			_label("PIANO · CHORDFALL", 20, Color("83d4c4"), guide)
-			_label("Use %s from left to right. Press when falling notes reach the white line. Press chord keys together and hold long notes until their tails finish." % " / ".join(lane_names("piano")), 17, Color("e8eee9"), guide)
-			_label("GUITAR · STRUMLINE", 20, Color("eaca8a"), guide)
-			_label("Hold the displayed combination of %s frets. Use %s to strum down and %s to strum up at the hit line. In practice, change shapes when prompted. In combat, keep one shape for the phrase." % [" / ".join(lane_names("guitar")), key_name("strum_down"), key_name("strum_up")], 17, Color("e8eee9"), guide)
-			_label("TIMPANI · CIRCLESTRIKE", 20, Color("eaca8a"), guide)
-			_label("Aim with the mouse. Left-click or press %s / %s on numbered circles in order when the shrinking ring meets the target edge. Gold marks your next circle. Circle maps use a relaxed pace, larger targets, and short cursor jumps. Early or misplaced hits count against accuracy." % [key_name("circle_1"), key_name("circle_2")], 17, Color("e8eee9"), guide)
-			_label("Choose Skills for instrument actions, Stats to inspect your character, Items for shared HP/MP potions, or Equipment to inspect the default loadout. Back exits a submenu; from the main menu it returns to the previous ally to reselect their action. DEF reduces enemy damage and DEX sets action order. STR, INT, LUK, and equipment bonuses are previews for later development.", 16, Color("e8eee9"), guide)
-			_label("The first fight is a gentle lesson with Rowan and Lyra using their basic moves. In fight two, Maro joins and each hero gains a support move. Strong attacks and Guard / Recover unlock in later areas. Vesper marks heroes with Thorn Hex. Use Mending Chord or an HP Potion to remove a mark before Briar Reckoning. Hover over status icons for help.", 16, Color("e8eee9"), guide)
-			_label("Plan an action for each living ally first. Allies and enemies act by DEX; play each rhythm immediately before its action. Rallying Beat helps the party act sooner. Later skills add more ways to change turn order. Combat follows three full-song beatmaps at the BGM tempo, selecting the current song segment for each instrument. Stronger skills use denser or longer segments. A 0% score fails, partial accuracy scales the action, and 100% unlocks its special bonus.", 16, Color("e8eee9"), guide)
-			_label("Esc pauses. %s backs out of targeting, resets practice, or resolves a combat phrase at 0%%. Choose allies with %s / %s / %s. Switch modes with %s." % [key_name("back"), key_name("command_1"), key_name("command_2"), key_name("command_3"), key_name("switch_mode")], 15, Color("a5b4bd"), guide)
+			_label("How to play", 30)
+			var guide := preload("res://ui/rhythm_guide.gd").new()
+			content.add_child(guide)
+			guide.setup(self, guide_topic)
+			guide.topic_changed.connect(func(index: int): guide_topic = index)
 		"quit":
 			_label("Exit RhythmPG?", 32)
 			_label("Unsaved progress will be lost. You can create a save before leaving.", 18)
@@ -375,6 +369,7 @@ func _focus_menu() -> void:
 	_collect_buttons(content, buttons)
 	if not buttons.is_empty():
 		var index := clampi(controls_scroll / 48, 0, DEFAULTS.size() - 1) if page == "controls" else 0
+		if page == "guide": index = guide_topic
 		buttons[mini(index, buttons.size() - 1)].grab_focus()
 
 func _collect_buttons(node: Node, result: Array[Button]) -> void:

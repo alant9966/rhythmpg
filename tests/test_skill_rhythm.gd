@@ -74,7 +74,9 @@ func run() -> void:
 					valid = valid and note.time + note.duration < Difficulty.end_seconds(profile)
 					if mode == "guitar":
 						var beat: float = (note.time - Difficulty.lead_seconds(profile)) * profile.bpm / 60.0
-						valid = valid and note.mask == 3 and note.direction == (1 if is_equal_approx(beat, roundf(beat)) else -1)
+						valid = valid and note.mask == 3 and note.direction in [-1, 1]
+						if tier != "advanced":
+							valid = valid and note.direction == (1 if is_equal_approx(beat, roundf(beat)) else -1)
 					elif mode == "timpani":
 						valid = valid and Rect2(0, 0, 1, 1).has_point(note.position)
 					last = note.time

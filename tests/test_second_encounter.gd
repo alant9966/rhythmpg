@@ -181,7 +181,7 @@ func run() -> void:
 	check(scene.foe.sprite.texture.resource_path.ends_with("Monster_6 SV Battler.png"), "Battle actor uses the requested Monster_6 sheet")
 	check(scene.get_node("HUD/TurnOrder/Warden/Mask/Portrait").texture.atlas == scene.foe.sprite.texture, "Turn-order portrait matches Vesper")
 	check(scene.audio.song == Song and scene.audio.music.stream is AudioStreamMP3 and scene.audio.music.stream.loop, "Leviathan uses native MP3 looping and its matching charts")
-	check(scene.rhythm.audio.voices.all(func(voice): return voice.volume_db == -16), "Hit samples are 9 dB quieter")
+	check(scene.rhythm.audio.voices.all(func(voice): return voice.volume_db == -21), "Hit samples are 9 dB quieter")
 	scene.restart()
 	check(scene.battle.encounter_id == "witch" and scene.audio.song == Song, "Restart retains the correct enemy and music")
 	var snapshot: Dictionary = JSON.parse_string(JSON.stringify(scene.make_save()))

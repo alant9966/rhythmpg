@@ -45,6 +45,13 @@ static func choose(state: BattleState, actor: int) -> Dictionary:
 	# Spend shared consumables deliberately, including a revival when needed.
 	if state.party[weakest].hp <= 0 and state.available_item("tonic") > 0:
 		return {"index": 4, "target": weakest}
+	if state.party[weakest].hp <= 0:
+		weakest = actor
+		for index in range(state.party.size()):
+			if state.party[index].hp > 0 and float(state.party[index].hp) / state.party[index].max_hp < float(state.party[weakest].hp) / state.party[weakest].max_hp:
+				weakest = index
+	if actor == 0 and state.joint_ready() and not state.enemy.charging:
+		return {"index": 6, "target": -1}
 	if state.enemy.charging:
 		return {"index": 3, "target": -1}
 	if actor != 1 and state.party[1].mp < 7 and state.available_item("ether") > 0:

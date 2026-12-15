@@ -184,5 +184,7 @@ func run() -> void:
 	check(results.size() == 3, "Each live performance emits exactly one result")
 	scene.queue_free()
 	await Helpers.settle(self)
+	# Let the audio mixer release stopped native playback before engine shutdown.
+	await create_timer(0.25).timeout
 	print("Song beatmaps: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)

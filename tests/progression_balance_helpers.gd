@@ -21,7 +21,7 @@ static func simulate(id: String, accuracy: float) -> Dictionary:
 			if state.party[weakest].hp <= 0 and state.available_item("tonic") > 0:
 				action = state.action_for(actor, "tonic")
 				target = weakest
-			elif actor == 1 and state.is_action_unlocked(actor, "heal") and state.party[actor].mp >= 7 and (state.party[weakest].hp < state.party[weakest].max_hp * 0.7 or state.party[weakest].hex > 0):
+			elif actor == 1 and state.is_action_unlocked(actor, "heal") and state.party[actor].mp >= 7 and state.party[weakest].hp > 0 and (state.party[weakest].hp < state.party[weakest].max_hp * 0.7 or state.party[weakest].hex > 0):
 				action = state.action_for(actor, "heal")
 				target = weakest
 			elif state.party[weakest].hp < state.party[weakest].max_hp * 0.35 and state.available_item("tonic") > 0:
@@ -29,10 +29,15 @@ static func simulate(id: String, accuracy: float) -> Dictionary:
 				target = weakest
 			elif actor == 0 and state.is_action_unlocked(actor, "shield") and state.party[actor].mp >= 4 and state.intent().target == -1:
 				action = state.action_for(actor, "shield")
-			elif actor == 2 and state.is_action_unlocked(actor, "rally") and state.party[actor].mp >= 6 and state.party[1].mp < 7:
+			elif actor == 2 and state.is_action_unlocked(actor, "rally") and state.party[actor].mp >= 6 and (state.party[1].mp < 14 or state.party[0].mp < 8 or state.party.any(func(hero): return hero.slow > 0)):
 				action = state.action_for(actor, "rally")
+			elif actor == 2 and state.party[1].hp > 0 and state.party[1].mp < 7 and state.available_item("ether") > 0:
+				action = state.action_for(actor, "ether")
+				target = 1
+			elif actor == 0 and state.is_action_unlocked(actor, "rend") and state.party[0].mp >= 10:
+				action = state.action_for(actor, "rend")
 			if not state.queue_action(actor, action, target):
-				return {"outcome": "invalid plan", "rounds": rounds}
+				return {"outcome": "invalid plan", "rounds": rounds, "actor": actor, "action": action.id, "target": target}
 		if not state.begin_resolution():
 			break
 		while state.outcome.is_empty():

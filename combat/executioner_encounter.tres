@@ -1,0 +1,28 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://combat/enemy_encounter.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/enemies/executioner_sideview_sheet.png" id="sprite"]
+[ext_resource type="Resource" path="res://combat/beatmaps/executioner_song.tres" id="song"]
+[ext_resource type="Resource" path="res://combat/enemy_moves/exec_brand.tres" id="exec_brand"]
+[ext_resource type="Resource" path="res://combat/enemy_moves/exec_reap.tres" id="exec_reap"]
+[ext_resource type="Resource" path="res://combat/enemy_moves/exec_chain.tres" id="exec_chain"]
+[ext_resource type="Resource" path="res://combat/enemy_moves/exec_charge.tres" id="exec_charge"]
+[ext_resource type="Resource" path="res://combat/enemy_moves/exec_sentence.tres" id="exec_sentence"]
+[ext_resource type="Resource" path="res://combat/enemy_moves/exec_ward.tres" id="exec_ward"]
+[resource]
+script = ExtResource("1")
+id = "executioner"
+progression_stage = 4
+title = "The Crimson Executioner"
+introduction = "The last gate falls silent beneath the executioner's axe."
+opening_banner = "Every skill spent brings the party closer to a Joint Finale. Watch the executioner's intent!"
+texture = ExtResource("sprite")
+song = ExtResource("song")
+maximum_hp = 2400
+attack = 48
+defense = 14
+resistance = 12
+dexterity = 11
+fury_threshold = 0.25
+fury_multiplier = 1.15
+rotation = Array[Resource]([ExtResource("exec_brand"), ExtResource("exec_reap"), ExtResource("exec_charge"), ExtResource("exec_chain"), ExtResource("exec_chain"), ExtResource("exec_ward")])
+charged_attack = ExtResource("exec_sentence")

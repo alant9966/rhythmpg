@@ -1,6 +1,7 @@
 # Song-synchronized combat beatmaps
 
-The Warden uses `warden_song.tres`; Vesper uses `witch_song.tres`. Each has
+The Warden uses `warden_song.tres`; Vesper uses `witch_song.tres`; Aurel uses
+`king_song.tres` (Insidia: 90 BPM, 192 beats, 0.026-second offset). Each has
 three full-song charts, one for guitar, piano, and timpani. Skill use selects a future slice of the same chart
 at the BGM's current position. Music keeps playing throughout planning, camera
 transitions, preparation, performances, and action resolution.
@@ -9,7 +10,8 @@ transitions, preparation, performances, and action resolution.
 
 - `BattleAudio.song_time()` is the common clock. It uses BGM playback position,
   time since the last mix, and output latency, clamps small backward jitter,
-  and unwraps native audio loops. Global pause freezes this clock and the music.
+  and unwraps native audio loops. The pause menu freezes this clock and the music. Tutorials keep the music/clock
+  running 10 dB quieter and defer note selection until their final card closes.
 - The camera/HUD transition finishes before selection. The existing two-second
   countdown runs on that music clock. The window starts on the first whole beat
   with enough approach time after the countdown (1.45 seconds for guitar,
@@ -19,7 +21,8 @@ transitions, preparation, performances, and action resolution.
   this relative BGM clock. No extra backing track or silent timing stream plays.
 - Simple and standard skills select four beats; advanced skills select eight.
   Simple uses difficulty-0 heads without holds, standard includes difficulty-1
-  heads, chords and holds, and advanced includes all notes. The Warden uses **110 BPM**; Vesper uses Leviathan at **90 BPM**.
+  heads, chords and holds. Advanced uses its eligible heads, with separate guitar
+  phrases replacing the lower-tier strums. The Warden uses **110 BPM**; Vesper uses Leviathan at **90 BPM**.
   Skill-specific guitar fret masks and existing judgment/accuracy rules remain.
 - Only note heads inside the slice are included. A hold that started before the
   slice is omitted; a tail crossing its end is shortened. The opening is a single
@@ -30,7 +33,7 @@ transitions, preparation, performances, and action resolution.
 
 ## Editing
 
-Open `warden_song.tres` or `witch_song.tres` in Godot to edit BPM, beat offset in seconds, loop beat
+Open `warden_song.tres`, `witch_song.tres`, or `king_song.tres` in Godot to edit BPM, beat offset in seconds, loop beat
 count, and the three chart references. Each enemy profile selects its matching
 song and the shared scene configures `Audio/BattleMusic` before playback.
 The audio node duplicates the selected stream at runtime to enable whole-file native WAV/MP3 looping without changing practice music.
@@ -41,6 +44,7 @@ Each chart is an editable `.tres` resource with an ordered `notes` array:
 | --- | --- |
 | `beat` | Beat within this song loop; fractional beats are allowed. |
 | `difficulty` | Minimum tier: 0 simple, 1 standard, 2 advanced. |
+| `max_difficulty` | Optional maximum tier (default 2). Guitar uses 1 for lower-tier heads and separate difficulty-2 phrases, allowing advanced rests. |
 | `mask` | Piano lane bit (1, 2, 4, 8); guitar is replaced by the skill's fret shape. |
 | `direction` | Guitar downstroke +1, upstroke -1. |
 | `hold_beats` | Piano sustain in beats; omitted means a tap. |
@@ -83,7 +87,7 @@ deliberately. Runtime loads the saved charts and does not generate random notes.
 5. **Save/load and practice:** save/load still restores the planning checkpoint
    and restarts scene music. It does not restore a partly played chart or song
    position. Rhythm Lab and independently instantiated overlays retain their
-   existing teaching/test charts; both boss encounters use song slices.
+   existing teaching/test charts; all three boss encounters use song slices.
 6. **Duration:** in the Warden fight, preparation plus a full reading window makes basic performances
    about 5.3–6.2 seconds and advanced performances about 7.5–8.4 seconds after
    the reveal, depending on instrument and song phase. Leviathan's 90 BPM grid
@@ -103,8 +107,8 @@ Audio clock reference: [Godot audio synchronization documentation](https://docs.
 
 ## CircleStrike mapping baseline
 
-CircleStrike deliberately stays easier than the keyboard games. Both songs use
-two simple circles per bar and at most one circle per beat for higher tiers.
+CircleStrike deliberately stays easier than the keyboard games. All three songs use
+three simple circles per bar and at most one circle per beat for higher tiers.
 `rhythm/circle_mapping.gd` additionally enforces a 0.5-second minimum interval,
 220-pixel maximum cursor jump, and compact paths in every live host, including
 practice. Targets have radius 44 and a 1.5-second approach. Preserve this baseline
@@ -112,3 +116,39 @@ in future song maps; see `AGENTS.md`. New hosts must apply the same shared polic
 
 Vesper's moves, Leviathan timing, MP3 loop support, and save behavior are described
 in [SECOND_ENCOUNTER.md](../SECOND_ENCOUNTER.md).
+
+Aurel and the full Insidia timing/mapping notes are documented in
+[THIRD_ENCOUNTER.md](../THIRD_ENCOUNTER.md).
+
+## Mapping variety update
+
+Maro's simple song layer now averages three targets per four beats, up from two.
+Standard/advanced retain at most one target per beat. A slightly wider master
+path and shared 0.65 position spread add modest aiming movement across tiers,
+including standalone combat and practice. The 0.5-second minimum spacing,
+220-pixel maximum jump, 44-pixel radius, 1.5-second approach, and -16 dB hit sounds
+remain unchanged. Practice now fills its four bars with 16 quarter-note targets
+instead of losing close pairs to the interval limiter.
+
+Advanced guitar uses six distinct phrases: slower downstrokes, upstroke pickups,
+syncopated answers, short eighth-note runs, breathing gaps, and repeated ups/downs.
+Music playback stays at its original tempo; note density creates the faster and
+slower sections. Simple/standard guitar keep their existing heads and directions.
+Advanced heads replace them using tier bounds, so deliberate rests survive and
+there are no duplicate strums at the same onset. The existing eight-beat advanced
+window mixes adjacent phrases, including across the song loop seam.
+
+Edit `ADVANCED_GUITAR` in `tools/generate_song_beatmaps.py`, then run that script.
+It writes both the full-song resources and `rhythm/advanced_strums.gd`, which the
+standalone combat host shares. Piano charts and skill progression are unchanged.
+Run `tests/test_mapping_variation.gd` for density, repeated-direction, pacing,
+loop-boundary scoring, and practice/cursor-limit checks.
+
+The final encounter uses `executioner_song.tres` and Bloodlust at 66.25 BPM
+half-time. Its varied full-song layers and joint relay are described in
+[FINAL_ENCOUNTER.md](../FINAL_ENCOUNTER.md).
+
+The latest playtest notes supersede earlier circle density and volume values:
+see [PLAYTEST_POLISH.md](../PLAYTEST_POLISH.md). Simple circles now use four
+heads per bar, higher tiers five, with a 0.4-second minimum and -21 dB hit samples.
+Joint Finale uses its own denser four-beat challenges and camera handoffs.

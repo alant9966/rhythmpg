@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://global/tutorials.gd" id="1"]
 [ext_resource type="Font" path="res://ui/clear_font.tres" id="2"]
 [ext_resource type="Font" path="res://ui/display_font.tres" id="3"]
+[ext_resource type="Script" path="res://ui/tutorial_demo.gd" id="4_demo"]
 
 [sub_resource type="StyleBoxFlat" id="PanelStyle"]
 bg_color = Color(0.098, 0.102, 0.09, 1)
@@ -62,6 +63,12 @@ theme_override_font_sizes/font_size = 25
 text = "Welcome"
 autowrap_mode = 3
 
+[node name="Demo" type="Control" parent="Screen/Card/Margin/Content"]
+custom_minimum_size = Vector2(438, 178)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("4_demo")
+
 [node name="Body" type="Label" parent="Screen/Card/Margin/Content"]
 custom_minimum_size = Vector2(438, 0)
 layout_mode = 2
@@ -84,5 +91,5 @@ text = "Next"
 [node name="Hint" type="Label" parent="Screen/Card/Margin/Content"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
-text = "Click anywhere to continue  ·  Enter / Space"
+text = "Click anywhere / Enter / Space"
 horizontal_alignment = 1

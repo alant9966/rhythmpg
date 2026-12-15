@@ -1,0 +1,9 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://combat/enemy_move.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = "scepter_strike"
+title = "Scepter Strike"
+description = "The king strikes the living hero with the most HP. Heal wounded allies before his next command."
+target_mode = "highest_hp"
+power = 44

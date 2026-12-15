@@ -3,7 +3,7 @@ extends RefCounted
 const Circles = preload("res://rhythm/circle_visuals.gd")
 const Session = preload("res://rhythm/rhythm_session.gd")
 
-static func arrange(notes: Array[Dictionary], area: Rect2, maximum_jump: float = INF) -> Array[Dictionary]:
+static func arrange(notes: Array[Dictionary], area: Rect2, maximum_jump: float = INF, approach_seconds: float = Circles.APPROACH) -> Array[Dictionary]:
 	var slots: Array[Vector2] = []
 	var margin := Circles.RADIUS + 6.0
 	for row in range(3):
@@ -19,7 +19,7 @@ static func arrange(notes: Array[Dictionary], area: Rect2, maximum_jump: float =
 				continue
 			var occupied := false
 			for previous in range(index - 1, -1, -1):
-				if notes[index].time - notes[previous].time > Circles.APPROACH + Session.GOOD_WINDOW:
+				if notes[index].time - notes[previous].time > approach_seconds + Session.GOOD_WINDOW:
 					break
 				if slot.is_equal_approx(notes[previous].position):
 					occupied = true

@@ -48,12 +48,15 @@ func show_actions(state: BattleState, actor: int, section: String = "main") -> v
 	match section:
 		"main", "stats":
 			for label in ["Skills", "Stats", "Items", "Equipment", "Back"]:
+				if label == "Equipment" and actor == 0 and state.encounter_id == "executioner":
+					entries.append({"label": "Joint Finale", "kind": "action", "index": 6, "tag": "%d / %d" % [state.joint_charge, state.JOINT_COST], "enabled": state.can_plan(actor, state.action_for(actor, "joint")), "detail": Content.skill(state, actor, state.action_for(actor, "joint"))})
+					continue
 				entries.append({"label": label, "kind": label.to_lower(), "enabled": label != "Back" or not state.queued_actions.is_empty()})
 		"skills", "items":
 			var actions := state.actions(actor)
 			for index in range(actions.size()):
 				var action: Dictionary = actions[index]
-				if not state.is_action_unlocked(actor, action.id):
+				if action.id == "joint" or not state.is_action_unlocked(actor, action.id):
 					continue
 				if state.is_item(action) != (section == "items"):
 					continue

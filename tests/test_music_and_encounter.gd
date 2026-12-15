@@ -23,14 +23,23 @@ func run() -> void:
 	check(compatible.get_script() == Enemy, "Encounter script attaches to a native Node2D")
 	compatible.queue_free()
 	var shell = root.get_node("GameShell")
-	for name in ["overworld_map_1", "overworld_map_2"]:
+	var persistent_player: AudioStreamPlayer
+	var prior_position := 0.0
+	for name in ["overworld_map_1", "overworld_map_2", "overworld_map_3"]:
 		var map = load("res://scenes/maps/%s.tscn" % name).instantiate()
 		root.add_child(map)
 		current_scene = map
 		await Helpers.settle(self)
-		var music: AudioStreamPlayer = map.get_node("OverworldMusic")
-		check(music.playing and music.stream.resource_path == "res://audio/bgm/field_theme_1.wav", name + " starts the field theme")
-		check(music.finished.is_connected(music.play), name + " repeats its theme")
+		var music: AudioStreamPlayer = root.get_node("WorldMusic").player
+		check(music.playing and music.stream is AudioStreamWAV, name + " starts the field theme")
+		check(music.stream.loop_mode == AudioStreamWAV.LOOP_FORWARD, name + " loops natively")
+		if persistent_player != null:
+			check(music == persistent_player and music.get_playback_position() >= prior_position - .02, "Zone changes keep the same live transport and position")
+		else:
+			persistent_player = music
+			music.seek(10.0)
+		await create_timer(.1).timeout
+		prior_position = music.get_playback_position()
 		shell.open_menu()
 		check(music.stream_paused, name + " music pauses with the game")
 		shell.resume_game(false)

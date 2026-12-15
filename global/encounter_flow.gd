@@ -68,6 +68,9 @@ func begin(player: CharacterBody2D, encounter: Node) -> bool:
 	var map := get_tree().current_scene
 	if not map.is_ancestor_of(encounter) or is_defeated(map.scene_file_path, map.get_path_to(encounter)):
 		return false
+	var prerequisite = encounter.get("required_encounter")
+	if prerequisite is NodePath and not prerequisite.is_empty() and not is_defeated(map.scene_file_path, prerequisite):
+		return false
 	pending_encounter_id = str(encounter.get("encounter_id"))
 	origin = {"scene": map.scene_file_path, "player": map.get_path_to(player),
 		"position": player.position, "encounter": map.get_path_to(encounter), "encounter_id": pending_encounter_id}
@@ -79,9 +82,10 @@ func return_after_victory() -> void:
 	var scene := get_tree().current_scene
 	if transition_pending or scene == null or scene.scene_file_path != "res://scenes/combat.tscn" or scene.get("phase") != "victory":
 		return
-	var second_boss: bool = scene.get("encounter_id") == "witch"
-	var destination: String = origin.get("scene", MAPS[1] if second_boss else DEFAULT_MAP)
-	var encounter: NodePath = origin.get("encounter", NodePath("static_enemy_2" if second_boss else "static_enemy_1"))
+	var boss_index: int = ["warden", "witch", "king", "executioner"].find(scene.get("encounter_id"))
+	boss_index = maxi(0, boss_index)
+	var destination: String = origin.get("scene", MAPS[mini(boss_index, 2)])
+	var encounter: NodePath = origin.get("encounter", NodePath("static_enemy_%d" % (boss_index + 1)))
 	var cleared: Array = defeated.get(destination, [])
 	if encounter not in cleared:
 		cleared.append(encounter)

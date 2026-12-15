@@ -1,0 +1,12 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://combat/enemy_move.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = "chain_breaker"
+title = "Chain Breaker"
+description = "HP damage applies Presto for the next performance. Targets the highest-HP hero. 48 power and breaks shields unless the hero Guards. Guard preserves the shield."
+target_mode = "highest_hp"
+power = 48
+break_shields = true
+
+rhythm_status = "presto"

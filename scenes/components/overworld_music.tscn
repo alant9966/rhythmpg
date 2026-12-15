@@ -1,7 +1,4 @@
 [gd_scene format=3]
-[ext_resource type="AudioStream" path="res://audio/bgm/field_theme_1.wav" id="1"]
-[node name="OverworldMusic" type="AudioStreamPlayer"]
-stream = ExtResource("1")
-volume_db = -16.0
-autoplay = true
-[connection signal="finished" from="." to="." method="play"]
+[ext_resource type="Script" path="res://global/map_music.gd" id="1"]
+[node name="OverworldMusic" type="Node"]
+script = ExtResource("1")

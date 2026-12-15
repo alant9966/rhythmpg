@@ -1,28 +1,51 @@
 extends RefCounted
-## Keep explanations short and concrete; live key names follow the player's bindings.
+## Brief first-use lessons; mechanics and exact numbers remain in skill descriptions.
+static func card(title: String, body: String, demo: String, heroes: int = 1) -> Dictionary:
+	return {"title": title, "body": body, "demo": demo, "heroes": heroes}
+
 static func encounter(stage: int) -> Array[Dictionary]:
-	if stage == 1:
-		return [
-			{"title": "Meet Rowan and Lyra", "body": "Rowan plays guitar. Lyra plays piano.\n\nChoose Skills, then pick a move for each hero."},
-			{"title": "Pick, then play", "body": "After both heroes have a move, they take turns with the enemy.\n\nPlay along with the music when it is your hero's turn. Better timing makes the move stronger."},
-			{"title": "Watch your health", "body": "HP is health. If both heroes run out, you lose.\n\nChoose Items and use an HP Potion when someone is hurt. Press Esc whenever you need a break."}]
-	return [
-		{"title": "Maro joins the party", "body": "Maro plays the drums. Now pick a move for all three heroes.\n\nEach hero also has a new support move. Stronger attacks will unlock in later areas."},
-		{"title": "Your new support moves", "body": "Iron Chorus protects everyone. Mending Chord heals one hero. Rallying Beat restores energy and helps the team act sooner.\n\nSupport moves use blue MP. Basic moves use none."},
-		{"title": "Watch for thorn marks", "body": "Vesper can leave a thorn mark on a hero. Her big thorn attack hurts marked heroes more.\n\nUse Lyra's Mending Chord or an HP Potion to remove the mark."}]
+	match stage:
+		1:
+			return [
+				card("Meet Rowan", "Rowan fights with guitar. Choose Skills, then Downstroke: a free attack.", "battle"),
+				card("Pick, then play", "Play Rowan's rhythm when he acts. Better timing makes his attack stronger. Aim for 100% for a Perfect bonus.", "guitar"),
+				card("Watch your health", "HP is health. Use an HP Potion from Items when Rowan is hurt. You have two. Esc pauses the game.", "health")]
+		2:
+			return [
+				card("Lyra joins Rowan", "Lyra plays piano. Spark is her basic magic attack. Choose a move for both heroes each round.", "party", 2),
+				card("Rowan learns Iron Chorus", "Iron Chorus shields the party. It costs MP energy; basic attacks are free. Read skill descriptions when choosing a move.", "shield", 2),
+				card("Watch for thorn marks", "Thorn marks make Vesper's big attack hurt more. An HP Potion removes them. Shields can prevent new marks.", "thorn", 2)]
+		3:
+			return [
+				card("Maro joins the party", "Drumstrike attacks. Rallying Beat restores party MP and helps allies act sooner. Choose a move for all three heroes.", "rally", 3),
+				card("New skills", "Rowan's Rending Riff is a stronger attack. Lyra's Mending Chord heals one ally. Skill descriptions explain their bonuses.", "heal", 3),
+				card("Watch the burning crown", "Raise the Pyre warns of a big attack next turn. Use Iron Chorus to protect the party. Save MP for shields and healing.", "charge", 3)]
+		_:
+			return [
+				card("Your full skill set", "All skills are unlocked. Lyra gains Flame Sonata; Maro gains Thunder Roll. Both hit hard. Guard / Recover reduces damage and restores MP.", "guard", 3),
+				card("Build a Joint Finale", "Spend 30 MP across the team to fill the joint meter. Rowan can use Joint Finale when everyone is standing. Play guitar, piano, then drums.", "joint", 3),
+				card("Death Warrant", "A huge party attack is coming next. Use Guard or Iron Chorus. A Perfect Thunder Roll can delay the enemy.", "charge", 3)]
 
 static func instrument(mode: String, shell: Node, mask: int) -> Array[Dictionary]:
 	match mode:
 		"guitar":
 			var keys: Array[String] = []
 			for lane in range(3):
-				if mask & (1 << lane):
-					keys.append(shell.key_name("guitar_%d" % (lane + 1)))
-			return [{"title": "Rowan's guitar", "body": "Hold the lit keys: %s.\n\nWhen an arrow reaches the white line, press %s for a down arrow or %s for an up arrow.\n\nKeep the lit keys held while you strum." % [" + ".join(keys), shell.key_name("strum_down"), shell.key_name("strum_up")]}]
+				if mask & (1 << lane): keys.append(shell.key_name("guitar_%d" % (lane + 1)))
+			var page := card("Rowan's guitar", "Hold %s. At the white line, strum down with %s or up with %s. Keep the lit keys held." % [" + ".join(keys), shell.key_name("strum_down"), shell.key_name("strum_up")], "guitar")
+			page.mask = mask
+			return [page]
 		"piano":
-			return [{"title": "Lyra's piano", "body": "Use %s, from left to right.\n\nWhen a note reaches the white line, press the key below it.\n\nWatch the notes and follow the music." % " / ".join(shell.lane_names("piano"))}]
+			return [card("Lyra's piano", "Use %s from left to right. Press the key below a note when it reaches the white line." % " / ".join(shell.lane_names("piano")), "piano")]
 		_:
-			return [{"title": "Maro's drums", "body": "Move your mouse onto the gold circle.\n\nClick when the shrinking ring touches the circle's edge. Follow the numbered circles in order.\n\nYou can also press %s or %s while aiming." % [shell.key_name("circle_1"), shell.key_name("circle_2")]}]
+			return [card("Maro's drums", "Aim inside the gold circle. When both rings meet, click or press %s / %s. Follow the numbered circles in order." % [shell.key_name("circle_1"), shell.key_name("circle_2")], "timpani")]
 
 static func piano_holds() -> Array[Dictionary]:
-	return [{"title": "Two notes and long notes", "body": "If two notes reach the line together, press both keys.\n\nFor a long note, keep its key held until the tail reaches the line."}]
+	return [card("Chords and long notes", "Same row: press both keys together. Long tail: keep holding until the tail reaches the line.", "holds")]
+
+static func music_statuses(stage: int = 3) -> Array[Dictionary]:
+	if stage == 2:
+		return [card("A calmer rhythm", "Iron Chorus also gives Adagio: more time to read notes. Hit times stay on the music. Its counter counts performances left.", "effects")]
+	return [
+		card("Music effects", "Adagio gives more reading time; Presto gives less. Fogged Score dims distant notes. Tone Deaf muffles audio. Hit times stay on the music.", "effects"),
+		card("Clear the noise", "HP Potions clear bad music effects. Mending Chord also grants Clarity to block new ones. Counters show performances left, not rounds.", "heal", 3)]

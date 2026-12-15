@@ -3,7 +3,7 @@ extends Control
 const Rules = preload("res://combat/battle_state.gd")
 const Enemy = preload("res://combat/battle_enemy.gd")
 const TutorialContent = preload("res://combat/tutorial_content.gd")
-@export_enum("warden", "witch") var encounter_id := "warden"
+@export_enum("warden", "witch", "king", "executioner") var encounter_id := "warden"
 @export_range(0.25, 3.0, 0.05) var victory_return_delay := 1.25
 var _return_scheduled := false
 const Save = preload("res://combat/battle_save.gd")
@@ -53,6 +53,8 @@ var banner := "The Warden stirs. Rowan takes the lead.":
 var _run_id := 0
 var selected_action: Dictionary = {}
 var selected_target := -1
+var _joint_index := 0
+var _joint_scores: Array[float] = []
 var history: Array[String] = []
 var resonance: Array[float] = []
 # The latest planning point is safe to restore during any presentation callback.
@@ -60,11 +62,12 @@ var save_checkpoint: Dictionary = {}
 
 ## Set encounter data before child audio starts. All fights keep this same authored scene.
 func _enter_tree() -> void:
+	get_node("/root/WorldMusic").suspend()
 	var game_shell := get_node("/root/GameShell")
 	var flow := get_node("/root/EncounterFlow")
 	var incoming: String = str(game_shell.pending_save.get("payload", {}).get("encounter_id", flow.pending_encounter_id))
 	flow.pending_encounter_id = ""
-	if incoming in ["warden", "witch"]:
+	if incoming in ["warden", "witch", "king", "executioner"]:
 		encounter_id = incoming
 	_configure_encounter(encounter_id)
 
@@ -74,9 +77,20 @@ func _configure_encounter(id: String) -> void:
 	battle.reset()
 	var chosen := Enemy.profile_for_id(id)
 	get_node("Battlefield/Actors/Warden/Sprite").texture = chosen.texture
+	var executioner_art := id == "executioner"
+	get_node("Battlefield/Actors/Warden").executioner_sheet = executioner_art
+	get_node("Battlefield/Actors/Warden").executioner_speed = .65 if executioner_art else 1.0
+	get_node("Battlefield/Actors/Warden/AnimationPlayer").speed_scale = 1.0
+	get_node("Battlefield/Actors/Warden").scale = Vector2.ONE * (2.7 if executioner_art else 3.6)
+	var enemy_sprite: Sprite2D = get_node("Battlefield/Actors/Warden/Sprite")
+	enemy_sprite.hframes = 12 if executioner_art else 9
+	enemy_sprite.vframes = 6
+	enemy_sprite.flip_h = not executioner_art
+	enemy_sprite.position.y = -48 if executioner_art else -32
 	var portrait: TextureRect = get_node("HUD/TurnOrder/Warden/Mask/Portrait")
 	portrait.texture = portrait.texture.duplicate()
 	portrait.texture.atlas = chosen.texture
+	portrait.texture.region = Rect2(0, 0, 96, 96) if executioner_art else Rect2(0, 0, 64, 64)
 	var battle_audio := get_node("Audio")
 	if battle_audio.is_node_ready():
 		battle_audio.configure_song(chosen.song)
@@ -114,11 +128,15 @@ func _show_intro() -> void:
 	if not is_inside_tree() or not battle.outcome.is_empty():
 		return
 	var stage_number := battle.progression_stage()
-	if stage_number <= 2:
+	if stage_number <= 4:
 		await get_node("/root/Tutorials").show_once(self, "fight_%d" % stage_number, TutorialContent.encounter(stage_number))
 
 func _teach_instrument(mode: String) -> void:
 	var tutorials := get_node("/root/Tutorials")
+	if not str(rhythm.effect_profile.get("label", "")).is_empty():
+		var lesson := "rhythm_adagio" if battle.progression_stage() == 2 else "rhythm_statuses"
+		if not await tutorials.show_once(self, lesson, TutorialContent.music_statuses(battle.progression_stage())):
+			return
 	var completed: bool = await tutorials.show_once(self, "instrument_" + mode, TutorialContent.instrument(mode, shell, rhythm.chord_mask))
 	if not completed:
 		return
@@ -220,17 +238,26 @@ func _resolve_next_queued_action() -> void:
 	elif battle.is_item(selected_action):
 		_resolve_player(0.0)
 	else:
+		_joint_index = 0
+		_joint_scores.clear()
 		_start_performance()
 
 # Focus the camera on this ally and start the matching instrument challenge.
-func _start_performance() -> void:
-	var actor := battle.turn_cursor
+func _start_performance(quick: bool = false) -> void:
+	var actor := _joint_index if selected_action.id == "joint" else battle.turn_cursor
+	rhythm.effect_profile = Rules.RhythmStatuses.profile(battle.party[actor])
 	phase = Phase.RHYTHM
-	focus.begin(heroes[actor])
+	if quick:
+		focus.switch_actor(heroes[actor])
+	else:
+		focus.begin(heroes[actor])
 	heroes[actor].prepare_for_performance()
 	audio.set_performing(true)
 	banner = "%s — %s" % [battle.party[actor].name, selected_action.name]
-	rhythm.start_action(battle.party[actor].instrument, selected_action)
+	if selected_action.id == "joint":
+		rhythm.start(battle.party[actor].instrument, "Joint Finale %d / 3" % (_joint_index + 1), 6, "", "advanced", true, .35 if quick else 2.0)
+	else:
+		rhythm.start_action(battle.party[actor].instrument, selected_action)
 	performance_notes.begin(heroes[actor], battle.party[actor].instrument)
 
 # Keep the rhythm score, return to the full battle view, then apply the skill.
@@ -239,19 +266,38 @@ func _performance_finished(result: Dictionary) -> void:
 		return
 	# Remember which battle this wait belongs to, so restarting cannot resume an old turn.
 	var token := _run_id
+	var effect_actor := _joint_index if selected_action.id == "joint" else battle.turn_cursor
+	Rules.RhythmStatuses.consume(battle.party[effect_actor])
 	var accuracy := float(result.accuracy)
 	if accuracy > 0:
 		performance_notes.hold_charge()
 	else:
 		performance_notes.finish()
 	resonance.append(accuracy)
+	if selected_action.id == "joint" and _joint_index < 2:
+		_joint_scores.append(accuracy)
+		_joint_index += 1
+		phase = Phase.FOCUS_RETURN
+		_continue_joint.call_deferred(token)
+		return
 	phase = Phase.FOCUS_RETURN
 	await focus.return_to_battle()
 	if token != _run_id or phase != Phase.FOCUS_RETURN:
 		return
 	focus.reset()
+	if selected_action.id == "joint":
+		_joint_scores.append(accuracy)
+		_joint_index += 1
+		if _joint_index < 3:
+			_start_performance()
+			return
+		accuracy = (_joint_scores[0] + _joint_scores[1] + _joint_scores[2]) / 3.0
 	audio.set_performing(false)
 	_resolve_player(accuracy)
+
+func _continue_joint(token: int) -> void:
+	if token == _run_id and phase == Phase.FOCUS_RETURN:
+		_start_performance(true)
 
 # Wind up the charged action, apply it once at impact, then show the result.
 func _resolve_player(accuracy: float) -> void:
@@ -336,6 +382,7 @@ func skip_battle() -> void:
 	presentation.cancel()
 	stage.cancel_shake()
 	rhythm.cancel()
+	rhythm.effect_profile = {}
 	effects.clear()
 	feedback.clear()
 	roster.reset_positions()
@@ -350,11 +397,14 @@ func skip_battle() -> void:
 func restart() -> void:
 	_run_id += 1
 	_return_scheduled = false
+	_joint_index = 0
+	_joint_scores.clear()
 	focus.reset()
 	presentation.cancel()
 	performance_notes.clear()
 	stage.cancel_shake()
 	rhythm.cancel()
+	rhythm.effect_profile = {}
 	effects.clear()
 	feedback.clear()
 	battle.reset()

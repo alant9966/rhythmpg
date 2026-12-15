@@ -6,5 +6,5 @@ id = "thorn_volley"
 title = "Thorn Volley"
 description = "Scatters light thorns across the party. A recovery round for healing, shielding, or rebuilding MP before the next hex cycle."
 target_mode = "all"
-power = 24
+power = 22
 magical = true

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://combat/enemy_encounter.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/enemies/Monster_7 RTP Style SV Battler.png" id="sprite"]
+[ext_resource type="Resource" path="res://combat/beatmaps/king_song.tres" id="song"]
+[ext_resource type="Resource" path="res://combat/enemy_moves/king_tithe.tres" id="tithe"]
+[ext_resource type="Resource" path="res://combat/enemy_moves/king_edict.tres" id="edict"]
+[ext_resource type="Resource" path="res://combat/enemy_moves/king_charge.tres" id="charge"]
+[ext_resource type="Resource" path="res://combat/enemy_moves/king_pyre.tres" id="pyre"]
+[ext_resource type="Resource" path="res://combat/enemy_moves/king_scepter.tres" id="scepter"]
+[resource]
+script = ExtResource("1")
+id = "king"
+progression_stage = 3
+title = "Aurel, the Ashen King"
+introduction = "A fallen king guards the final forest path, his crown still burning."
+opening_banner = "Aurel raises his burning crown. Watch his next move and protect the party!"
+texture = ExtResource("sprite")
+song = ExtResource("song")
+maximum_hp = 1350
+attack = 44
+defense = 12
+resistance = 10
+dexterity = 11
+fury_threshold = 0.30
+fury_multiplier = 1.15
+rotation = Array[Resource]([ExtResource("tithe"), ExtResource("edict"), ExtResource("charge"), ExtResource("scepter"), ExtResource("scepter"), ExtResource("edict")])
+charged_attack = ExtResource("pyre")

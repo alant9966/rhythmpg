@@ -6,5 +6,5 @@ id = "velvet_fang"
 title = "Velvet Fang"
 description = "Bites the ally with the lowest remaining HP percentage and restores 50% of actual HP stolen. Shields deny her healing."
 target_mode = "lowest_hp"
-power = 32
+power = 28
 lifesteal = 0.5

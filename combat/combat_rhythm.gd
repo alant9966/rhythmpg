@@ -17,6 +17,9 @@ const BEAT := Beatmaps.BEAT
 const LEAD := Beatmaps.LEAD
 const END := LEAD + 4 * BEAT
 const EMPTY_RUNWAY_SECONDS := 2.0
+var effect_profile: Dictionary = {}
+var joint_chart := false
+var preparation_seconds := 2.0
 var profile: Resource
 var lead_seconds := LEAD
 var end_seconds := END
@@ -49,6 +52,12 @@ var song_scheduled := false
 var before_reveal: Callable
 var _session_generation := 0
 var tutorial_pending := false
+
+func travel_seconds(mode: String = "") -> float:
+	return preload("res://rhythm/rhythm_timing.gd").approach(instrument if mode.is_empty() else mode) * float(effect_profile.get("travel", 1.0))
+
+func note_color(color: Color, remaining: float) -> Color:
+	return Color(color, color.a * (0.35 if effect_profile.get("fogged", false) and remaining > 0.45 else 1.0))
 
 func _ready() -> void:
 	font = preload("res://ui/clear_font.tres")
@@ -96,14 +105,19 @@ func start_action(mode: String, action: Dictionary) -> void:
 	start(mode, str(action.name), frets, str(action.get("perfect", "")), selected.key)
 
 # Clear the last performance and prepare fresh notes, sounds, and an empty runway for this action.
-func start(mode: String, action_name: String, mask: int = 3, perfect_bonus: String = "", tier: String = "standard") -> void:
+func start(mode: String, action_name: String, mask: int = 3, perfect_bonus: String = "", tier: String = "standard", joint: bool = false, preparation: float = 2.0) -> void:
 	cancel()
 	offset_ms = float(get_tree().get_meta("rhythm_offset_ms", 0.0))
 	instrument = mode
+	joint_chart = joint
+	preparation_seconds = preparation
 	chord_mask = mask
 	title = action_name
 	bonus_hint = perfect_bonus
 	profile = Difficulty.for_tier(tier)
+	if joint:
+		profile = profile.duplicate()
+		profile.beats = 4
 	lead_seconds = Difficulty.lead_seconds(profile)
 	end_seconds = Difficulty.end_seconds(profile)
 	variation_index = _next_variation(mode, tier) if song_clock == null else 0
@@ -113,7 +127,7 @@ func start(mode: String, action_name: String, mask: int = 3, perfect_bonus: Stri
 	if song_clock == null:
 		notes = chart(mode, mask, variation_index, tier)
 		if mode == "timpani":
-			notes = preload("res://rhythm/circle_mapping.gd").relax(notes, Circles.COMBAT_AREA)
+			notes = preload("res://rhythm/circle_mapping.gd").relax(notes, Circles.COMBAT_AREA, travel_seconds(mode))
 	if mode == "guitar":
 		for note in notes:
 			pattern_directions.append(note.direction)
@@ -125,7 +139,11 @@ func start(mode: String, action_name: String, mask: int = 3, perfect_bonus: Stri
 	paused = false
 	feedback = "READY"
 	audio.load_instrument(mode, Difficulty.tempo_scale(profile) if song_clock == null else 1.0, song_clock == null)
-	preparation_left = EMPTY_RUNWAY_SECONDS
+	if song_clock != null and song_clock.has_method("set_rhythm_muffle"):
+		song_clock.set_rhythm_muffle(effect_profile.get("muffled", false))
+		for voice in audio.voices:
+			voice.bus = song_clock.status_bus
+	preparation_left = preparation_seconds
 	song_scheduled = false
 	active = true
 	if song_clock != null and gameplay_revealed:
@@ -142,6 +160,10 @@ func cancel() -> void:
 	paused = false
 	preparation_left = 0.0
 	audio.stop()
+	if is_instance_valid(song_clock) and song_clock.has_method("set_rhythm_muffle"):
+		song_clock.set_rhythm_muffle(false)
+	for voice in audio.voices:
+		voice.bus = &"Master"
 	hit_feedback.reset(instrument)
 	hit_feedback.hide()
 	hide()
@@ -166,9 +188,9 @@ func reveal_gameplay() -> void:
 
 ## Capture the music phase after the camera reveal. The BGM continues through preparation.
 func _schedule_song_window() -> void:
-	preparation_left = EMPTY_RUNWAY_SECONDS
-	song_origin = song_clock.song_time() + EMPTY_RUNWAY_SECONDS
-	var selected: Dictionary = song_clock.song.window(instrument, song_origin, profile.beats, profile.key, chord_mask, offset_ms / 1000.0)
+	preparation_left = preparation_seconds
+	song_origin = song_clock.song_time() + preparation_seconds
+	var selected: Dictionary = song_clock.song.window(instrument, song_origin, profile.beats, profile.key, chord_mask, offset_ms / 1000.0, travel_seconds(), joint_chart)
 	lead_seconds = selected.lead_seconds
 	end_seconds = selected.end_seconds
 	pattern_name = "%s — song beat %.1f / %.1f BPM" % [profile.title,
@@ -178,7 +200,7 @@ func _schedule_song_window() -> void:
 	for note in selected.notes:
 		if instrument == "guitar":
 			pattern_directions.append(note.direction)
-	time = -EMPTY_RUNWAY_SECONDS
+	time = -preparation_seconds
 	song_scheduled = true
 
 func gameplay_visible() -> bool:

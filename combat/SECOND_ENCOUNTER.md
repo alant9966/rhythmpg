@@ -1,5 +1,8 @@
 # Vesper, Thorn Witch
 
+Progression now introduces Lyra here with Spark only; Rowan also has Iron Chorus.
+Maro joins in fight three. See [PROGRESSION.md](PROGRESSION.md) for current unlocks.
+
 Map two's northeast passage contains `static_enemy_2` at (532, 272). Its trigger
 uses encounter ID `witch` and opens the existing `scenes/combat.tscn`. The battle
 stage, backdrop, party, camera, menus, scoring, and turn sequence are shared with
@@ -7,7 +10,7 @@ the first encounter. Profile data swaps the enemy sprite, turn-order portrait,
 identity, stats, move rotation, and music; it does not duplicate the battle scene.
 
 Vesper uses **Monster_6 SV Battler.png** and **2-07 294 - Leviathan (Battle Loop).mp3**.
-Her current introductory profile is `witch_encounter.tres`: 800 HP, 50 base ATK,
+Her current introductory profile is `witch_encounter.tres`: 650 HP, 50 base ATK,
 12 DEF, 10 resistance, 11 DEX, and no low-HP Fury. Move-specific powers are
 lower than her original full-strength versions. Starting party stats and supplies remain unchanged.
 
@@ -15,11 +18,11 @@ lower than her original full-strength versions. Starting party stats and supplie
 
 | Round in cycle | Move | Behavior and response |
 | --- | --- | --- |
-| 1 and 3 | Hexing Glance | 28 raw damage to the ally with the most HP. HP damage marks them with Thorn Hex; full shielding prevents the mark. |
-| 2 | Velvet Fang | 32 raw damage to the ally with the lowest HP percentage; heals Vesper for 50% of actual HP lost. Shields deny lifesteal, and overkill grants no extra healing. |
-| 4 | Briar Reckoning | 30 raw damage to everyone, plus 16 on marked allies, then consumes their marks. Mending Chord or HP potions cleanse marks beforehand; shields mitigate the burst. |
+| 1 and 3 | Hexing Glance | 24 raw damage to the ally with the most HP. HP damage marks them with Thorn Hex; full shielding prevents the mark. |
+| 2 | Velvet Fang | 28 raw damage to the ally with the lowest HP percentage; heals Vesper for 50% of actual HP lost. Shields deny lifesteal, and overkill grants no extra healing. |
+| 4 | Briar Reckoning | 26 raw damage to everyone, plus 12 on marked allies, then consumes their marks. HP potions cleanse marks beforehand (Lyra learns Mending Chord in fight three); shields mitigate the burst. |
 | 5 | Nightbloom | Gives up attacking to recover up to 40 HP and cleanse remaining Burn. Use the quiet turn to heal, shield, or attack. |
-| 6 | Thorn Volley | 24 raw damage to everyone; a lighter round before the cycle repeats. |
+| 6 | Thorn Volley | 22 raw damage to everyone; a lighter round before the cycle repeats. |
 
 All damage is before DEF and shields. Guard becomes available in later areas. Hex marks do not stack. A failed
 0%-accuracy heal does not cleanse; a successful heal does, even at full HP.
@@ -70,9 +73,10 @@ player collider, and plays Glance and Nightbloom through the live battle queue.
 Its deterministic 80%-accuracy strategic player
 wins in nine rounds; this is an initial balance check, not a substitute for playtesting.
 
-The party now enters this fight at progression stage two, with a basic move and
-one support move per hero. Strong attacks and Guard / Recover unlock in later
-areas. First-use tutorials introduce Maro and support actions. See
-[PROGRESSION.md](PROGRESSION.md) for the current unlock table, reduced balance,
-and production-profile verification; the historical full-kit regression keeps
-the original encounter configuration in a test fixture.
+The party enters this fight at stage two: Rowan has Downstroke and Iron Chorus;
+Lyra has Spark. Maro, Lyra's healing, and Rowan's Rending Riff arrive in fight three.
+Guard / Recover and the remaining strongest attacks unlock in the later area.
+First-use lessons introduce Lyra and shielding here, then Maro in fight three.
+See [PROGRESSION.md](PROGRESSION.md) for current unlocks, balance, and production
+verification. Historical full-kit regressions use the original encounter in a
+stage-four test fixture; their simulation figures do not describe the live fight.

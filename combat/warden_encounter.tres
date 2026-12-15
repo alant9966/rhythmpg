@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1")
 progression_stage = 1
-maximum_hp = 360
-attack = 28
+maximum_hp = 260
+attack = 24
 defense = 12
 resistance = 10
 dexterity = 11

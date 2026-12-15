@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Small first-use cards. GameShell owns the shared gameplay/audio pause.
+## Small first-use cards. Gameplay freezes; GameShell ducks and continues BGM.
 signal dismissed
 var enabled := true
 var seen: Dictionary = {}
@@ -10,16 +10,19 @@ var owner_ref: WeakRef
 var _advance_queued := false
 @onready var shell: Node = get_node("/root/GameShell")
 @onready var screen: Control = $Screen
+@onready var demo: Control = $Screen/Card/Margin/Content/Demo
 
 func _ready() -> void:
 	screen.hide()
+	preload("res://rhythm/rhythm_theme.gd").button($Screen/Card/Margin/Content/Continue)
 	get_viewport().size_changed.connect(_fit)
 	$Screen/Card.resized.connect(_fit)
 	_fit()
 
 func _fit() -> void:
 	var available := get_viewport().get_visible_rect().size
-	var zoom := minf(1.0, minf(available.x / 600.0, available.y / maxf(420.0, $Screen/Card.size.y + 40.0)))
+	var ui_scale := minf(available.x / 1200.0, available.y / 800.0)
+	var zoom := minf(ui_scale, minf(available.x / 600.0, available.y / maxf(420.0, $Screen/Card.size.y + 40.0)))
 	$Screen/Card.scale = Vector2.ONE * zoom
 	$Screen/Card.position = (available - $Screen/Card.size * zoom) * 0.5
 
@@ -38,7 +41,7 @@ func show_once(owner: Node, key: String, pages: Array[Dictionary]) -> bool:
 	owner_ref = weakref(owner)
 	cards.assign(pages)
 	card_index = 0
-	shell.open_menu()
+	shell.open_menu(true)
 	shell.layer.hide()
 	screen.show()
 	_render()
@@ -48,6 +51,7 @@ func show_once(owner: Node, key: String, pages: Array[Dictionary]) -> bool:
 func _render() -> void:
 	$Screen/Card/Margin/Content/Title.text = cards[card_index].title
 	$Screen/Card/Margin/Content/Body.text = cards[card_index].body
+	demo.show_example(cards[card_index], shell)
 	$Screen/Card/Margin/Content/Counter.text = "%d / %d" % [card_index + 1, cards.size()]
 	$Screen/Card/Margin/Content/Continue.text = "Let's play" if card_index == cards.size() - 1 else "Next"
 	$Screen/Card.reset_size()

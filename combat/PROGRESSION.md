@@ -1,111 +1,118 @@
-# Encounter progression and first-use tutorials
+# Encounter progression and tutorials
 
-The first two encounters now teach the game with restricted parties and skill
-sets. This is a fixed progression by area, without experience points or levels.
+Progression follows the encounter's area, rather than experience points. The
+complete action catalog stays intact; menus, planning, execution, targeting,
+actor visibility, statuses, and turn order all use the same availability rules.
 
-| Stage | Party | Rowan | Lyra | Maro |
+| Fight / stage | Party | Rowan | Lyra | Maro |
 | --- | --- | --- | --- | --- |
-| 1: Warden tutorial | Rowan, Lyra | Downstroke | Spark | Not yet present |
-| 2: Vesper | All three | Downstroke, Iron Chorus | Spark, Mending Chord | Drumstrike, Rallying Beat |
-| 3: later areas | All three | All three character skills | All three character skills | All three character skills |
+| 1: Warden | Rowan | Downstroke | Absent | Absent |
+| 2: Vesper | Rowan, Lyra | Downstroke, Iron Chorus | Spark | Absent |
+| 3: Aurel | All three | Downstroke, Iron Chorus, Rending Riff | Spark, Mending Chord | Drumstrike, Rallying Beat |
+| 4: Executioner (temporary map-3 finale) | All three | Full kit | Full kit, including Flame Sonata | Full kit, including Thunder Roll |
 
-The strongest attacks, Rending Riff, Flame Sonata, and Thunder Roll, stay locked
-through stage two. Guard / Recover is also reserved for stage three so the early
-Skills menus contain exactly one and two moves. Shared HP and MP potions remain
-available through Items at every stage. The first stage uses simple attack maps;
-stage-two support moves use standard maps, including a shorter Rallying Beat.
-Later full kits retain their original difficulty selection. The easier
-CircleStrike mapping rules remain in effect at every stage.
+HP/MP potions remain available at every stage. Guard / Recover unlocks at stage
+4, keeping each character's early Skills page limited to the requested number
+of skills. Maro joins with two skills. Each earlier arrival gains one character
+skill per fight. Support moves use standard charts until stage 4; basic attacks
+use simple charts. Rending Riff uses its advanced chart when unlocked in fight 3.
+All chart tiers exist for all three Insidia instruments, including later skills.
+CircleStrike retains the easier pointer movement and density limits.
 
-`progression.gd` owns the availability rules. Each enemy profile exports
-`progression_stage`: Warden selects 1, Vesper selects 2. When adding the last two
-areas, select 3 in their encounter profiles to unlock the full kits. No extra
-areas or automatic full unlock after fight two have been added.
+`progression.gd` owns these rules. The three encounter profiles select stages
+1, 2, and 3; future encounters should select `Progression.COMPLETE` (4).
+Historical full-kit regression fixtures explicitly select stage 4.
 
-The battle keeps its complete action catalog for skill descriptions and future
-content. Menus display only unlocked moves, while planning and execution check
-the same rules. Direct action indices cannot bypass locks. Maro is excluded from
-the stage-one rules party and hidden in the actor roster, HUD, targeting, status
-rows, and turn-order strip. The boss icon remains correct for a two-hero party.
+## Click-away lessons
 
-## Short, click-away lessons
+The existing small, dimmed popup pauses gameplay and animations while BGM continues 10 dB quieter. Click,
+Enter, or Space continues; Esc opens the pause menu. A fresh song segment and
+countdown are selected only after dismissal, so reading never consumes notes.
+Live key bindings appear in the instrument lessons.
 
-`global/tutorials.gd`, `tutorial_content.gd`, and the editor-authored
-`tutorial_overlay.tscn` provide a small centered card over a dim background.
-Click anywhere, Enter, or Space to continue. Esc opens the normal pause menu;
-an unfinished lesson is not marked as read. Closing the window still opens the
-normal quit confirmation.
+- Fight 1 teaches solo Rowan, choosing Downstroke, timing, health, and potions.
+- Fight 2 introduces Lyra, choosing moves for two heroes, Rowan's shield, MP,
+  and using HP potions to remove Vesper's marks. Lyra cannot heal in this fight.
+- Fight 3 introduces Maro's attack/rally, Rowan's stronger attack, Lyra's heal,
+  and using shields before Aurel's announced Royal Pyre.
+- The first actual guitar, piano, and circle performances teach their controls.
+  Thus piano first appears in fight 2 and CircleStrike first appears in fight 3.
+- Piano chords/holds are taught on the first non-simple piano performance,
+  normally Mending Chord in fight 3.
 
-- Warden opening: meet Rowan/Lyra, pick a move for each hero, timing affects
-  strength, watch HP, use HP potions, and pause with Esc.
-- First guitar turn: hold the currently lit fret keys and use the displayed
-  down/up strum keys when arrows reach the white line.
-- First piano turn: match each falling note to the key below it.
-- Vesper opening: Maro joins, explain the three support moves and MP, and teach
-  removing Thorn Hex before Briar Reckoning.
-- First circle turn: aim at the gold target and click when its approach ring
-  reaches the edge. Both optional hit keys are explained.
-- First non-simple piano turn: explain simultaneous notes and holding long notes,
-  only when those concepts become relevant.
+Lessons are remembered across retries and recorded in combat saves.
 
-Key names use the player's current bindings. Lessons are remembered for the
-current playthrough and recorded in combat saves; loading merges read lessons so
-they do not repeat unnecessarily. Restarting a fight does not reset read lessons.
+## Balance
 
-The tutorial uses GameShell's existing audio/gameplay pause, freezes timers and
-animations, and consumes inputs before they reach gameplay. The first instrument
-lesson appears after the camera/HUD reveal. Its controls remain visible behind
-the dimmer, but no performance advances. Only after dismissal does the host select
-the BGM slice and start a fresh countdown with full note approach time. This
-preserves music synchronization and prevents the dismissing click from hitting a
-note or choosing a command.
-
-## Easier early fights
-
-| Encounter | HP | Speed | Changes |
+| Encounter | HP | DEX | Main pressure |
 | --- | --- | --- | --- |
-| Warden | 360 | 11 DEX | Only a basic single-target attack at 28 raw power. No charge, barriers, mana drain, shield breaking, slow, or low-HP Fury. Both heroes normally act before it. |
-| Vesper | 800 | 11 DEX | Retains her hex/lifesteal/recovery theme, with reduced raw powers and recovery. Rowan and Lyra normally act before her, so healing can remove marks before a burst. |
+| Warden | 260 | 11 | Predictable single-target attack, 24 raw power; no Fury |
+| Vesper | 650 | 11 | Marks, lifesteal, and announced mark detonation; no Fury |
+| Aurel | 1350 | 11 | MP tax, party slow, charged blast/opening, 15% Fury at 30% HP |
 
-Vesper's introductory move resources use Glance 28 power / 16-point hex,
-Fang 32 power / 50% lifesteal, Reckoning 30 power plus any hex, Nightbloom
-40 HP recovery, and Volley 24 power. Damage still passes through DEF and shields.
-Support skills, potions, and first-use lessons provide the available counterplay.
-Original full-strength move resources remain available for later content.
+The Warden is balanced for one free attack and two shared HP potions. Vesper
+uses Glance 24 / hex 12, Fang 28 / 50% lifesteal, Reckoning 26 plus hex,
+Nightbloom 40 healing, and Volley 22. Rowan's protection and HP potions supply
+counterplay while Lyra only has Spark. Aurel adds more pressure with three
+heroes, healing, protection, and MP recovery available. See THIRD_ENCOUNTER.md.
 
-Deterministic restricted-kit simulations win at 40%, 65%, and 100% accuracy:
+The restricted-kit simulation uses the real action queue, speeds, limited
+supplies, and accuracy scaling. It chooses protection/healing/potions when
+needed, rally for MP/slow, and Rending Riff when energy permits.
 
-| Accuracy | Warden rounds | Vesper rounds |
-| --- | --- | --- |
-| 40% | 6 | 12 |
-| 65% | 4 | 7 |
-| 100% | 2 | 3 |
+| Accuracy | Warden rounds | Vesper rounds | Aurel rounds |
+| --- | --- | --- | --- |
+| 40% | 9 | 14 | Defeat with this strategy |
+| 50% | Not sampled | Not sampled | 24 |
+| 65% | 6 | 8 | 12 |
+| 100% | 3 | 3 | 4 |
 
-These simulate basic attacks and sensible use of unlocked support/potions, not
-new-player input errors or reaction time. They are an initial balance check;
-musical timing and usability still benefit from playtesting.
+This is an initial tuning check, not a guarantee for every strategy. Aurel
+expects better timing and resource decisions; low accuracy can make him a long
+fight. Perfect timing sharply reduces all fights through existing perfect
+bonuses. Human playtesting remains useful for musical feel and fight length.
 
-## Saves and migration
+## Saves
 
-Saves record the encounter's progression stage and read tutorials. Existing saves
-without a stage remain readable. Loading an old Warden save removes Maro and
-now-locked queued moves, then returns to a valid planning point. The easier enemy
-balance is applied while preserving the saved HP percentage. If the legacy round
-already spent both remaining heroes, migration starts the next planning round
-instead of leaving an invalid cursor. Old two-hero Vesper saves gain Maro with
-safe starting defaults. Current saves cannot claim a later stage than their
-encounter profile permits. Existing origin-map restoration and practice round
-trips retain encounter identity and progression.
+New captures include `progression_revision = 2`. Previous saves without that
+revision (including the old two-/three-hero staged saves) remain readable.
+Loading rebuilds the current party, removes absent actors and locked queued
+moves, preserves valid hero state, and applies current enemy balance while
+preserving its HP percentage. A fully spent legacy round advances safely.
+Current saves must match the encounter's stage/party; they cannot unlock skills.
+
+Third-boss saves preserve charge, opening, statuses, tutorial flags, and map-3
+origin. Return contexts must match the enemy and map marker. Save/load still
+resumes the planning checkpoint with restarted music, not an unfinished chart.
 
 ## Verification
 
-`godot --headless --path . --script tests/test_progression.gd` tests production
-party/skill limits, direct-action rejection, save migration, balance, real modal
-input, audio freeze, fresh countdowns, read-state persistence, all three first-use
-lessons, and interrupted piano lessons. It deliberately uses the production
-profiles. Historical combat tests select complete-kit fixtures in `tests/fixtures`
-through `Helpers.use_full_kits()` so future unlocked abilities, old complex enemy
-mechanics, and full-party battle flows keep their regression coverage.
+Run `tests/test_progression.gd`, `tests/test_third_encounter.gd`, and
+`tests/test_map_transitions.gd` with Godot's `--headless --path . --script`.
+They cover all three parties, first-use pause/resume and input consumption,
+legacy migration, balance, map reachability with the player's real collider,
+retry, return after victory, and cleared bosses remaining absent.
 
-`tests/preview_progression.gd` renders the intro, restricted skill menu, and first
-guitar lesson for visual review using the real UI and production profiles.
+The fourth encounter is now implemented behind Aurel on map three. See
+[FINAL_ENCOUNTER.md](FINAL_ENCOUNTER.md) for the full-kit fight and Joint Finale.
+
+## Continuing tutorial music
+
+Tutorials use GameShell's music-continuing pause: BGM plays 10 dB below its
+current level while combat, animations, effects, and rhythm input stay frozen.
+The exact earlier volume and processing mode return after dismissal. Normal
+pause-menu behavior remains a full gameplay/audio pause, including when Esc
+switches out of a tutorial into the menu.
+
+Opening cards appear before combat planning. Instrument, piano-hold, and music
+status lessons finish before the host schedules playable notes. Only then does
+it capture the current audible BGM time, select a fresh future song slice, and
+start the two-second preparation countdown with full approach time. Reading
+cannot consume a performance, score misses, or leave stale notes behind.
+BattleAudio samples its transport even during tutorials so native music loop
+wraps remain counted, however many pages the player reads. The music pitch and
+BPM stay unchanged. Ordinary pause still freezes the clock via stream_paused.
+
+`tests/test_tutorial_music.gd` covers ducking/restoration, continued audible time
+through a native loop, no notes behind tutorials, reveal-time segment selection,
+full reading time, and the unchanged ordinary pause behavior.

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://combat/enemy_move.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = "reap_the_weak"
+title = "Reap the Weak"
+description = "HP damage applies Fogged Score for the next performance. Targets the lowest HP percentage. 42 power, plus 20 if below half health. Heal or shield the target."
+target_mode = "lowest_hp"
+power = 42
+execution_bonus = 20
+
+rhythm_status = "fogged"

@@ -11,7 +11,7 @@
 
 [resource]
 script = ExtResource("1")
-progression_stage = 3
+progression_stage = 4
 maximum_hp = 1200
 attack = 55
 defense = 12

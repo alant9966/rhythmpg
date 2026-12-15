@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://combat/enemy_move.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = "grave_edict"
+title = "Grave Edict"
+description = "HP damage applies Presto for the next performance. Cold royal chains hit everyone and lower DEX by 3 for two rounds. Rallying Beat helps restore the party rhythm."
+target_mode = "all"
+power = 28
+slow = 3
+magical = true
+
+rhythm_status = "presto"

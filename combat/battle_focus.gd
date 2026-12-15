@@ -12,6 +12,7 @@ extends Node
 @export_range(0.2, 2.0, 0.05) var zoom_in_seconds := 1.1
 @export_range(0.2, 2.0, 0.05) var zoom_out_seconds := 1.0
 @export_range(0.1, 0.5, 0.05) var hud_fade_seconds := 0.25
+@export_range(0.1, 0.8, 0.05) var hud_fade_out_seconds := 0.45
 
 var active_actor: Node2D
 var transition: Tween
@@ -53,13 +54,34 @@ func begin(actor: Node2D) -> void:
 	transition.tween_property(backdrop, "scale", enlarged, zoom_in_seconds)
 	transition.tween_property(backdrop, "position", center - backdrop.texture.get_size() * enlarged * 0.5, zoom_in_seconds)
 	
-	# The HUD covers the unpainted lower stage until the backdrop has expanded.
-	transition.chain().tween_property(hud, "modulate:a", 0.0, hud_fade_seconds)
+	# The backdrop already fills the stage: clear the UI as soon as focus begins.
+	transition.tween_property(hud, "modulate:a", 0.0, hud_fade_out_seconds)
 	
 	# Do not reveal notes until the menu fade is completely finished; the two must never overlap.
 	transition.chain().tween_callback(rhythm.reveal_gameplay)
 
-# Hide the rhythm game, restore the bottom menu, then ease back to the full scene.
+# Joint relay handoff keeps the zoom, backdrop, and HUD treatment in place.
+func switch_actor(actor: Node2D) -> void:
+	if transition and transition.is_valid():
+		transition.kill()
+	if is_instance_valid(active_actor):
+		active_actor.scale = _restore.actor_scale
+		active_actor.z_index = _restore.z_index
+		active_actor.z_as_relative = _restore.z_relative
+	_restore.actor_scale = actor.scale
+	_restore.z_index = actor.z_index
+	_restore.z_relative = actor.z_as_relative
+	active_actor = actor
+	actor.z_as_relative = false
+	actor.z_index = 40
+	rhythm.gameplay_revealed = false
+	rhythm.presentation_weight = 1.0
+	transition = create_tween().set_parallel(true)
+	transition.tween_property(stage, "position", actor_feet - actor.ground * stage.scale.x, .18)
+	transition.tween_property(actor, "scale", actor.scale * actor_zoom, .18)
+	transition.chain().tween_callback(rhythm.reveal_gameplay)
+
+# Hide the rhythm game and restore the menu near the end of the camera return.
 func return_to_battle() -> void:
 	if transition and transition.is_valid():
 		transition.kill()
@@ -68,9 +90,8 @@ func return_to_battle() -> void:
 	transition = create_tween().set_parallel(true)
 	transition.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	
-	# Fully restore the lower HUD before shrinking the painted backdrop.
-	transition.tween_property(hud, "modulate:a", 1.0, hud_fade_seconds)
-	transition.chain().tween_property(stage, "scale", _restore.stage_scale, zoom_out_seconds)
+	transition.tween_property(hud, "modulate:a", 1.0, hud_fade_seconds).set_delay(maxf(0, zoom_out_seconds - hud_fade_seconds))
+	transition.tween_property(stage, "scale", _restore.stage_scale, zoom_out_seconds)
 	transition.tween_property(stage, "position", _restore.stage_position, zoom_out_seconds)
 	transition.tween_property(active_actor, "scale", _restore.actor_scale, zoom_out_seconds)
 	transition.tween_property(backdrop, "scale", _restore.background_scale, zoom_out_seconds)
@@ -78,7 +99,7 @@ func return_to_battle() -> void:
 	transition.tween_property(rhythm, "presentation_weight", 0.0, zoom_out_seconds)
 	
 	# This timer pauses with gameplay and still completes safely if restart kills the tween.
-	await get_tree().create_timer(hud_fade_seconds + zoom_out_seconds, false).timeout
+	await get_tree().create_timer(maxf(hud_fade_seconds, zoom_out_seconds), false).timeout
 
 # Restore the exact saved positions, sizes, and drawing order, including after a restart.
 func reset() -> void:

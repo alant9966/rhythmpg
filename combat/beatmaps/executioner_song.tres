@@ -1,0 +1,21 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://combat/battle_song.gd" id="1"]
+[ext_resource type="AudioStream" path="res://audio/bgm/2-11 297 - Bloodlust (Battle Loop).mp3" id="2"]
+[ext_resource type="Resource" path="res://combat/beatmaps/executioner_guitar.tres" id="3"]
+[ext_resource type="Resource" path="res://combat/beatmaps/executioner_piano.tres" id="4"]
+[ext_resource type="Resource" path="res://combat/beatmaps/executioner_timpani.tres" id="5"]
+[ext_resource type="Resource" path="res://combat/beatmaps/executioner_joint_guitar.tres" id="jguitar"]
+[ext_resource type="Resource" path="res://combat/beatmaps/executioner_joint_piano.tres" id="jpiano"]
+[ext_resource type="Resource" path="res://combat/beatmaps/executioner_joint_timpani.tres" id="jtimpani"]
+[resource]
+script = ExtResource("1")
+stream = ExtResource("2")
+bpm = 66.25
+beat_offset_seconds = 0.0
+loop_beats = 84.0
+guitar = ExtResource("3")
+piano = ExtResource("4")
+timpani = ExtResource("5")
+joint_guitar = ExtResource("jguitar")
+joint_piano = ExtResource("jpiano")
+joint_timpani = ExtResource("jtimpani")

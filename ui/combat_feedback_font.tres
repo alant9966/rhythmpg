@@ -1,0 +1,8 @@
+[gd_resource type="SystemFont" format=3]
+
+[resource]
+font_names = PackedStringArray("Bahnschrift SemiCondensed", "Arial Narrow", "Segoe UI", "Noto Sans", "DejaVu Sans")
+font_weight = 700
+font_stretch = 75
+multichannel_signed_distance_field = true
+msdf_size = 64

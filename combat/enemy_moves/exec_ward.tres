@@ -1,0 +1,11 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://combat/enemy_move.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = "iron_respite"
+title = "Iron Respite"
+description = "Takes a defensive turn to raise a 70 HP barrier. Burning bypasses it. Recover MP or keep up the pressure."
+kind = "barrier"
+target_mode = "self"
+power = 0
+barrier_hp = 70

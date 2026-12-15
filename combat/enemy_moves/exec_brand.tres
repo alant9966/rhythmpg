@@ -1,0 +1,12 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://combat/enemy_move.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = "iron_toll"
+title = "Iron Toll"
+description = "HP damage applies Tone Deaf for the next performance. A sweeping axe strike taxes the whole party: 34 power and 2 MP drain on HP damage. Shields stop the drain."
+target_mode = "all"
+power = 34
+drain_mp = 2
+
+rhythm_status = "tone_deaf"

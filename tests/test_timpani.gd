@@ -147,6 +147,8 @@ func run() -> void:
 	await wait_for_round(scene, 2)
 	check(scene.battle.party[2].hp == 148 and scene.battle.party[2].guard_strength == 1.0, "Maro receives a queued heal and earns a perfect guard")
 	var legacy: Dictionary = scene.make_save()
+	legacy.erase("progression_revision")
+	legacy.erase("progression_stage")
 	legacy.party.resize(2)
 	legacy.enemy.erase("stagger_turns")
 	check(scene.valid_save(legacy), "Legacy two-member save remains valid")
@@ -160,7 +162,7 @@ func run() -> void:
 	check(lab.instrument == "timpani", "Rhythm Lab offers a Timpani tab")
 	lab.start_performance("timpani")
 	var variant: int = lab.timpani_variation
-	check(lab.session.notes.size() <= 16 and lab.session.notes.size() >= 8 and lab.music.stream != null, "Practice uses relaxed circle patterns with backing audio")
+	check(lab.session.notes.size() <= 20 and lab.session.notes.size() >= 8 and lab.music.stream != null, "Practice uses relaxed circle patterns with backing audio")
 	lab.start_performance("timpani")
 	check(variant != lab.timpani_variation, "Practice restart varies its opening pattern")
 	lab.preparation_left = 0

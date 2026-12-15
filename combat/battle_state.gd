@@ -2,12 +2,15 @@ class_name BattleState
 extends RefCounted
 
 ## Pure encounter rules. Accuracy is normalized, shared with RhythmSession.
+const RhythmStatuses = preload("res://combat/rhythm_statuses.gd")
 const Enemy = preload("res://combat/battle_enemy.gd")
 const Progression = preload("res://combat/progression.gd")
 var party_defaults: Array[Dictionary] = []
 var party: Array[Dictionary] = []
 var enemy: Dictionary = {}
 var encounter_id := "warden"
+const JOINT_COST := 30
+var joint_charge := 0
 var round_number := 1
 var turn_cursor := 0
 # Shared party supplies. The HP potion keeps its old internal name for save compatibility.
@@ -38,6 +41,7 @@ func reset() -> void:
 	enemy = Enemy.starting_stats(encounter_id)
 	for hero in party:
 		hero["hex"] = 0
+		hero["rhythm_effects"] = {}
 	for entity in party + [enemy]:
 		for key in SPEED_FIELDS:
 			entity[key] = 0
@@ -48,6 +52,7 @@ func reset() -> void:
 		party[actor].luck = [11, 14, 18][actor]
 	party_defaults = party.duplicate(true)
 	party.resize(Progression.party_size(progression_stage()))
+	joint_charge = 0
 	round_number = 1
 	turn_cursor = 0
 	tonics = 2
@@ -100,11 +105,25 @@ func actions(actor: int) -> Array[Dictionary]:
 	result.append({"id": "ether", "name": "MP Potion", "cost": 0, "target": "ally", "power": 12,
 		"description": "Restore 12 MP to a living ally. Shared by the whole party."})
 	# Early support moves use standard charts; their advanced charts unlock with the full kit.
-	if progression_stage() == Progression.GROWING:
+	if progression_stage() < Progression.COMPLETE:
 		for action in result:
 			if action.id == Progression.SUPPORT[actor]:
 				action["rhythm_tier"] = "standard"
+	for action in result:
+		if action.id == "shield" and progression_stage() >= 2:
+			action.description += " Grants Adagio: slower note travel for the next performance."
+		if action.id == "heal" and progression_stage() >= 3:
+			action.description += " Grants Clarity for 2 performances."
+		if action.id == "rally" and progression_stage() >= 3:
+			action.description += " Grants Adagio for 2 performances."
+		if action.id == "guard" and progression_stage() >= 4:
+			action.description += " Grants Clarity for the next performance."
+	if encounter_id == "executioner" and actor == 0:
+		result.append({"id": "joint", "name": "Joint Finale", "cost": 0, "target": "enemy", "power": 0, "rhythm_tier": "advanced", "perfect": "SHATTER / STAGGER", "description": "Spend 30 party charge. All three heroes must be standing. Play advanced guitar, piano, then drums. Deals up to 500 damage, shatters the enemy barrier, and staggers on 100%. Uses Rowan's action."})
 	return result
+
+func joint_ready() -> bool:
+	return encounter_id == "executioner" and joint_charge >= JOINT_COST and party.size() == 3 and party.all(func(hero): return hero.hp > 0)
 
 func progression_stage() -> int:
 	return int(Enemy.profile(enemy).progression_stage)
@@ -117,7 +136,7 @@ func unlocked_actions(actor: int) -> Array[Dictionary]:
 
 # Check whether this actor can pay for and use the action on their current turn.
 func can_use(actor: int, action: Dictionary) -> bool:
-	return actor >= 0 and actor < party.size() and is_action_unlocked(actor, str(action.get("id", ""))) and outcome.is_empty() and turn_cursor == actor and party[actor].hp > 0 and party[actor].mp >= action.cost and (not is_item(action) or item_count(action.id) > 0)
+	return actor >= 0 and actor < party.size() and is_action_unlocked(actor, str(action.get("id", ""))) and (action.get("id") != "joint" or joint_ready()) and outcome.is_empty() and turn_cursor == actor and party[actor].hp > 0 and party[actor].mp >= action.cost and (not is_item(action) or item_count(action.id) > 0)
 
 static func is_item(action: Dictionary) -> bool:
 	return action.get("id", "") in ["tonic", "ether"]
@@ -304,8 +323,13 @@ func apply_player(actor: int, action: Dictionary, target: int, accuracy: float) 
 	if action.target == "ally" and (target < 0 or target >= party.size() or (action.id != "tonic" and party[target].hp <= 0)):
 		return {}
 	# Accuracy is a fraction: 0 means 0%, and 1 means 100%. MP is paid even on a miss.
+	var before_effects: Array = party.map(func(hero): return hero.rhythm_effects.duplicate(true))
 	var a := clampf(accuracy, 0.0, 1.0)
 	party[actor].mp -= int(action.cost)
+	if encounter_id == "executioner":
+		joint_charge = mini(JOINT_COST, joint_charge + int(action.cost))
+	if action.id == "joint":
+		joint_charge = 0
 	var perfect: bool = a == 1.0 and not is_item(action)
 	var event := {"id": action.id, "actor": actor, "target": target, "accuracy": a, "amount": 0, "hits": [],
 		"missed": a == 0.0 and not is_item(action), "perfect": perfect, "bonus": "", "mp": 0}
@@ -316,6 +340,13 @@ func apply_player(actor: int, action: Dictionary, target: int, accuracy: float) 
 	if perfect:
 		event.bonus = action.get("perfect", "")
 	match action.id:
+		"joint":
+			enemy.shield = 0
+			event.amount = roundi(500 * a)
+			enemy.hp = maxi(0, enemy.hp - event.amount)
+			if perfect:
+				enemy.stagger_turns = 1
+			last_event = "Joint Finale deals %d damage and shatters the barrier!" % event.amount
 		"ether":
 			mp_potions -= 1
 			var before: int = party[target].mp
@@ -377,6 +408,21 @@ func apply_player(actor: int, action: Dictionary, target: int, accuracy: float) 
 			if perfect and action.id == "thunder":
 				enemy.stagger_turns = 1
 			last_event = "%s deals %d damage — %.1f%% accuracy." % [action.name, event.amount, a * 100]
+	if a > 0 or is_item(action):
+		if action.id in ["tonic", "heal"]:
+			RhythmStatuses.cleanse(party[target])
+		if progression_stage() >= 2 and action.id == "shield":
+			for hero in party:
+				RhythmStatuses.apply(hero, "adagio")
+		if progression_stage() >= 3:
+			if action.id == "heal":
+				RhythmStatuses.apply(party[target], "clarity", 2)
+			if action.id == "rally":
+				for hero in party:
+					RhythmStatuses.apply(hero, "adagio", 2)
+		if progression_stage() >= 4 and action.id == "guard":
+			RhythmStatuses.apply(party[actor], "clarity")
+	event["rhythm_changes"] = RhythmStatuses.changes(before_effects, party, str(action.id), target, actor)
 	if perfect:
 		last_event += " PERFECT: " + str(event.bonus) + "."
 	_check_outcome()
@@ -385,6 +431,8 @@ func apply_player(actor: int, action: Dictionary, target: int, accuracy: float) 
 # Use the same formula in combat and skill descriptions so previews stay accurate.
 # STR and INT are intentionally not used yet; attack/magic retain prototype balance.
 func damage_for(actor: int, action: Dictionary, accuracy: float) -> int:
+	if action.get("id") == "joint":
+		return roundi(500 * clampf(accuracy, 0, 1))
 	if accuracy <= 0 or action.target != "enemy":
 		return 0
 	var a := clampf(accuracy, 0, 1)

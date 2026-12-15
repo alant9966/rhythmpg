@@ -3,6 +3,9 @@ extends Node2D
 enum Motion { IDLE = 1, CHANT = 2, GUARD = 3, HURT = 4, ATTACK = 7,
 	DRUM = 9, CAST = 10, VICTORY = 13, DEFEAT = 17 }
 
+@export var executioner_sheet := false
+@export var executioner_speed := 1.0
+var _execution_time := 0.0
 @export var idle_animation: StringName = &"idle"
 @export var attack_motion: Motion = Motion.ATTACK
 @export var preparation_motion: Motion = Motion.GUARD
@@ -29,6 +32,12 @@ func prepare_for_performance() -> void:
 
 # Choose an animation from the actor scene without restarting the same pose every frame.
 func play(value: int) -> void:
+	if executioner_sheet:
+		if motion != value:
+			_execution_time = 0.0
+		motion = value
+		animation_player.stop()
+		return
 	if motion == value and (animation_player.is_playing() or value in [Motion.HURT, Motion.ATTACK, Motion.CAST, Motion.DEFEAT]):
 		return
 	motion = value
@@ -38,6 +47,19 @@ func play(value: int) -> void:
 
 # Fade the brief hit flash, dim fallen actors, and hide their instrument props.
 func _process(delta: float) -> void:
+	if executioner_sheet:
+		_execution_time += delta * executioner_speed
+		var row := 0
+		var count := 8
+		var looping := false
+		match motion:
+			Motion.IDLE, Motion.GUARD, Motion.CHANT: looping = true
+			Motion.ATTACK: row = 3; count = 12
+			Motion.CAST: row = 2; count = 10
+			Motion.HURT: row = 4; count = 4
+			Motion.DEFEAT: row = 5; count = 6
+		var frame_number := int(_execution_time * 12)
+		sprite.frame = row * 12 + (frame_number % count if looping else mini(frame_number, count - 1))
 	flash = maxf(0, flash - delta)
 	sprite.modulate = Color(3, 1.5, 1.2) if flash > 0 else (Color("858595") if dead else Color.WHITE)
 	_sync_instrument()

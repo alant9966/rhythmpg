@@ -1,0 +1,11 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://combat/enemy_move.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = "death_warrant"
+title = "Death Warrant"
+description = "Final Sentence comes next! Guard or shield everyone, or stagger to delay it. The executioner takes 25% extra damage while preparing."
+kind = "charge"
+target_mode = "self"
+power = 0
+self_expose = 0.25
