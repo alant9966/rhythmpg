@@ -1,17 +1,12 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" format=3 uid="uid://cr7tuerndk5yi"]
 
-[ext_resource type="Script" path="res://combat/rhythm_difficulty_rules.gd" id="1"]
-[ext_resource type="Resource" path="res://combat/rhythm_profiles/simple.tres" id="2"]
-[ext_resource type="Resource" path="res://combat/rhythm_profiles/standard.tres" id="3"]
-[ext_resource type="Resource" path="res://combat/rhythm_profiles/advanced.tres" id="4"]
+[ext_resource type="Script" uid="uid://c77n4h1edwlpe" path="res://combat/rhythm_difficulty_rules.gd" id="1"]
+[ext_resource type="Resource" uid="uid://bd7dwgwd43rlt" path="res://combat/rhythm_profiles/simple.tres" id="2"]
+[ext_resource type="Resource" uid="uid://bhnjdlfg2f71q" path="res://combat/rhythm_profiles/standard.tres" id="3"]
+[ext_resource type="Resource" uid="uid://duuy2qp8losjy" path="res://combat/rhythm_profiles/advanced.tres" id="4"]
 
 [resource]
 script = ExtResource("1")
 simple = ExtResource("2")
 standard = ExtResource("3")
 advanced = ExtResource("4")
-standard_mp_cost = 4
-advanced_mp_cost = 8
-advanced_power = 40
-simple_actions = PackedStringArray("attack", "guard")
-advanced_actions = PackedStringArray("rally")

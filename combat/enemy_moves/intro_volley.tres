@@ -1,5 +1,7 @@
-[gd_resource type="Resource" format=3]
-[ext_resource type="Script" path="res://combat/enemy_move.gd" id="1"]
+[gd_resource type="Resource" format=3 uid="uid://ctcbfkqn4i7s"]
+
+[ext_resource type="Script" uid="uid://d117nsfwas7dl" path="res://combat/enemy_move.gd" id="1"]
+
 [resource]
 script = ExtResource("1")
 id = "thorn_volley"

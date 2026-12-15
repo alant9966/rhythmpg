@@ -1,15 +1,14 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" format=3 uid="uid://bm8y34jch6ytu"]
 
-[ext_resource type="Script" path="res://combat/enemy_encounter.gd" id="1"]
-[ext_resource type="Resource" path="res://combat/enemy_moves/cleave.tres" id="cleave"]
+[ext_resource type="Script" uid="uid://r5ox6ahs6ws4" path="res://combat/enemy_encounter.gd" id="1"]
+[ext_resource type="Resource" uid="uid://bdhmgycofaf86" path="res://combat/beatmaps/warden_song.tres" id="3_48ho2"]
+[ext_resource type="Texture2D" uid="uid://c4fmk6j1gd1r2" path="res://assets/enemies/Monster_4 SV Battler.png" id="4_pqmcn"]
+[ext_resource type="Resource" uid="uid://d2hyx2l4n8v18" path="res://combat/enemy_moves/cleave.tres" id="cleave"]
 
 [resource]
 script = ExtResource("1")
-progression_stage = 1
 maximum_hp = 360
 attack = 28
-defense = 12
-resistance = 10
 dexterity = 11
 fury_threshold = 0.0
 fury_multiplier = 1.0
