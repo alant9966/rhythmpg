@@ -345,7 +345,7 @@ size = Vector2(560, 38)
 size = Vector2(560, 36)
 
 [sub_resource type="RectangleShape2D" id="KingTriggerShape"]
-size = Vector2(78, 48)
+size = Vector2(78, 92)
 
 [sub_resource type="RectangleShape2D" id="Exit4Shape"]
 size = Vector2(560, 24)
@@ -415,10 +415,10 @@ script = ExtResource("king_trigger")
 encounter_id = "king"
 
 [node name="enemy" parent="static_enemy_3" unique_id=1187202473 instance=ExtResource("king_sprite")]
-position = Vector2(16, 184)
+position = Vector2(19, 176)
 
 [node name="start_encounter" type="CollisionShape2D" parent="static_enemy_3" unique_id=1911694480]
-position = Vector2(15, 211)
+position = Vector2(21, 183)
 shape = SubResource("KingTriggerShape")
 
 [node name="go_to_world_4" type="Area2D" parent="." unique_id=542121645]
