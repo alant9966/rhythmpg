@@ -3,6 +3,13 @@
 [ext_resource type="Texture2D" uid="uid://bqvfgwkjj5c5s" path="res://assets/map/gentle sheets/gentle forest v01.png" id="1_pl8b3"]
 [ext_resource type="PackedScene" uid="uid://b4n0m0rht3v7b" path="res://scenes/party_members/warrior.tscn" id="2_xknwx"]
 
+[ext_resource type="Script" path="res://global/map_return.gd" id="return"]
+[ext_resource type="PackedScene" path="res://scenes/components/overworld_music.tscn" id="music"]
+[ext_resource type="Script" path="res://scenes/maps/enemy.gd" id="trigger"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/static_enemy_4.tscn" id="boss"]
+[sub_resource type="RectangleShape2D" id="FinalTrigger"]
+size = Vector2(78, 48)
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_xknwx"]
 texture = ExtResource("1_pl8b3")
 0:0/0 = 0
@@ -385,3 +392,16 @@ limit_left = 0
 limit_top = 0
 limit_right = 832
 limit_bottom = 864
+
+[node name="OverworldMusic" parent="." instance=ExtResource("music")]
+[node name="MapReturn" type="Node" parent="."]
+script = ExtResource("return")
+[node name="static_enemy_4" type="Area2D" parent="."]
+position = Vector2(264, 112)
+script = ExtResource("trigger")
+encounter_id = "executioner"
+[node name="enemy" parent="static_enemy_4" instance=ExtResource("boss")]
+position = Vector2(0, -8)
+scale = Vector2(0.75, 0.75)
+[node name="start_encounter" type="CollisionShape2D" parent="static_enemy_4"]
+shape = SubResource("FinalTrigger")

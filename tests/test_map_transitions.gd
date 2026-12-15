@@ -160,7 +160,7 @@ func run() -> void:
 	battle = current_scene
 	check(battle.encounter_id == "witch" and battle.battle.party.size() == 2, "Map two selects Vesper and the correct progression stage")
 	# Restore a real approach point for the return; the portal must not immediately consume it.
-	flow.origin.position = Vector2(532, 300)
+	flow.origin.position = Vector2(311, 460)
 	battle.victory_return_delay = 0.05
 	battle.battle.enemy.hp = 0
 	battle.battle._check_outcome()
@@ -181,6 +181,7 @@ func run() -> void:
 		quit(1)
 		return
 	check(shell.current_scene() == map and map.get_node("OverworldMusic").playing and not flow.transition_pending, "Map three registers with exploration flow and starts its music")
+	check(not flow.travel(map.get_node("Warrior"), "res://scenes/maps/overworld_map_4.tscn", NodePath("static_enemy_3")), "Aurel must be defeated before entering map four")
 	var position_before: Vector2 = map.get_node("Warrior").position
 	Input.action_press("right")
 	for tick in range(8):
@@ -217,6 +218,11 @@ func run() -> void:
 	check(await wait_for_scene(MAP3), "Aurel victory returns to map three")
 	map = current_scene
 	check(flow.is_defeated(MAP3, NodePath("static_enemy_3")) and not map.has_node("static_enemy_3"), "The defeated king stays gone on return")
+	route = exit_route(map, map.get_node("go_to_world_4"), Vector2i(560, 864))
+	check(not route.is_empty(), "Map three's final-area exit is reachable after Aurel")
+	check(await walk_exit(map, route, "res://scenes/maps/overworld_map_4.tscn"), "The unlocked exit leads to the authored fourth map")
+	map = current_scene
+	check(map.has_node("static_enemy_4") and map.get_node("OverworldMusic").playing and not flow.transition_pending, "Map four registers its boss, music, and encounter flow")
 	map.queue_free()
 	await Helpers.settle(self)
 	# Re-enter earlier maps: cleared bosses cannot respawn or retrigger on scene reload.

@@ -1,7 +1,7 @@
 extends Node
 ## Keep the originating map alive as plain data while its combat scene is open.
 const DEFAULT_MAP := "res://scenes/maps/overworld_map_1.tscn"
-const MAPS := [DEFAULT_MAP, "res://scenes/maps/overworld_map_2.tscn", "res://scenes/maps/overworld_map_3.tscn"]
+const MAPS := [DEFAULT_MAP, "res://scenes/maps/overworld_map_2.tscn", "res://scenes/maps/overworld_map_3.tscn", "res://scenes/maps/overworld_map_4.tscn"]
 var origin: Dictionary = {}
 var pending_return: Dictionary = {}
 var defeated: Dictionary = {}
@@ -84,7 +84,7 @@ func return_after_victory() -> void:
 		return
 	var boss_index: int = ["warden", "witch", "king", "executioner"].find(scene.get("encounter_id"))
 	boss_index = maxi(0, boss_index)
-	var destination: String = origin.get("scene", MAPS[mini(boss_index, 2)])
+	var destination: String = origin.get("scene", MAPS[boss_index])
 	var encounter: NodePath = origin.get("encounter", NodePath("static_enemy_%d" % (boss_index + 1)))
 	var cleared: Array = defeated.get(destination, [])
 	if encounter not in cleared:

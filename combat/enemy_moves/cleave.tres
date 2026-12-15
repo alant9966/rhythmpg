@@ -1,8 +1,11 @@
-[gd_resource type="Resource" format=3 uid="uid://d2hyx2l4n8v18"]
+[gd_resource type="Resource" format=3]
 
-[ext_resource type="Script" uid="uid://d117nsfwas7dl" path="res://combat/enemy_move.gd" id="1"]
+[ext_resource type="Script" path="res://combat/enemy_move.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
+id = "cleave"
+title = "Heavy Cleave"
 description = "A forceful single-target strike."
+power = 55
 use_base_attack = true

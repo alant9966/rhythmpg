@@ -8,7 +8,7 @@ const Circles = preload("res://rhythm/circle_visuals.gd")
 const Mapping = preload("res://rhythm/circle_mapping.gd")
 const Helpers = preload("res://tests/combat_test_helpers.gd")
 const Balance = preload("res://tests/encounter_balance_helpers.gd")
-const MAP3 = "res://scenes/maps/overworld_map_3.tscn"
+const MAP4 = "res://scenes/maps/overworld_map_4.tscn"
 var checks := 0
 var failures := 0
 func _initialize():
@@ -191,17 +191,13 @@ func run():
 	var flow = root.get_node("EncounterFlow")
 	flow.origin.clear()
 	flow.defeated.clear()
-	var map = load(MAP3).instantiate()
+	var map = load(MAP4).instantiate()
 	root.add_child(map)
 	current_scene = map
 	await Helpers.settle(self)
-	map.get_node("static_enemy_4").body_entered.emit(map.get_node("Warrior"))
-	check(not flow.transition_pending, "Aurel gates the final boss")
-	flow.defeated[MAP3] = [NodePath("static_enemy_3")]
-	flow.restore_map(map)
 	await physics_frame
-	var route := exit_route(map, map.get_node("static_enemy_4"), Vector2i(560, 864))
-	check(not route.is_empty(), "The temporary final boss is physically reachable behind Aurel")
+	var route := exit_route(map, map.get_node("static_enemy_4"), Vector2i(832, 864))
+	check(not route.is_empty(), "The final boss is physically reachable at the end of map four")
 	check(await walk_exit(map, route, "res://scenes/combat.tscn"), "Walking into the trigger starts final combat")
 	var scene = current_scene
 	if scene.scene_file_path != "res://scenes/combat.tscn":
@@ -242,7 +238,11 @@ func run():
 	check(await Helpers.finish_round(scene), "Final Sentence and its heavy VFX complete through the battle queue")
 	check(not scene.battle.enemy.charging and scene.battle.party.map(func(hero): return hero.hp) == health_before, "Perfect party Guard counters the execution while clearing its charge")
 	var snapshot: Dictionary = JSON.parse_string(JSON.stringify(scene.make_save()))
-	check(scene.valid_save(snapshot) and snapshot.return_context.encounter == "static_enemy_4", "Final saves retain the temporary return marker")
+	check(scene.valid_save(snapshot) and snapshot.return_context.encounter == "static_enemy_4", "Final saves retain the map-four return marker")
+	check(snapshot.return_context.scene == MAP4, "Final saves identify the fourth map")
+	var legacy: Dictionary = snapshot.duplicate(true)
+	legacy.return_context.scene = "res://scenes/maps/overworld_map_3.tscn"
+	check(scene.valid_save(legacy), "Older temporary map-three final-boss saves remain readable")
 	scene.restart()
 	check(scene.encounter_id == "executioner" and scene.battle.joint_charge == 0 and scene.battle.party.size() == 3, "Retry resets charge while keeping the final boss and full party")
 	scene.restore_save(snapshot)
@@ -255,8 +255,8 @@ func run():
 	scene.battle.enemy.hp = 0
 	scene.battle._check_outcome()
 	scene._show_outcome()
-	check(await wait_for_scene(MAP3), "Final victory returns to map three")
-	check(not current_scene.has_node("static_enemy_3") and not current_scene.has_node("static_enemy_4"), "Both defeated bosses remain cleared")
+	check(await wait_for_scene(MAP4), "Final victory returns to map four")
+	check(not current_scene.has_node("static_enemy_3") and not current_scene.has_node("static_enemy_4"), "The final boss stays cleared on map four")
 	current_scene.queue_free()
 	await create_timer(.25).timeout
 	print("Final encounter: %d checks, %d failures" % [checks, failures])

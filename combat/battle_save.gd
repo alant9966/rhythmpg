@@ -111,10 +111,10 @@ static func is_valid(data: Dictionary) -> bool:
 	if not context is Dictionary:
 		return false
 	if not context.is_empty():
-		if context.get("scene") not in ["res://scenes/maps/overworld_map_1.tscn", "res://scenes/maps/overworld_map_2.tscn", "res://scenes/maps/overworld_map_3.tscn"] or context.get("player") != "Warrior" or context.get("encounter") not in ["static_enemy_1", "static_enemy_2", "static_enemy_3", "static_enemy_4"]:
+		if context.get("scene") not in ["res://scenes/maps/overworld_map_1.tscn", "res://scenes/maps/overworld_map_2.tscn", "res://scenes/maps/overworld_map_3.tscn", "res://scenes/maps/overworld_map_4.tscn"] or context.get("player") != "Warrior" or context.get("encounter") not in ["static_enemy_1", "static_enemy_2", "static_enemy_3", "static_enemy_4"]:
 			return false
 		var area: int = ["warden", "witch", "king", "executioner"].find(id) + 1
-		if context.scene != "res://scenes/maps/overworld_map_%d.tscn" % mini(area, 3) or context.encounter != "static_enemy_%d" % area:
+		if (context.scene != "res://scenes/maps/overworld_map_%d.tscn" % area and not (area == 4 and context.scene == "res://scenes/maps/overworld_map_3.tscn")) or context.encounter != "static_enemy_%d" % area:
 			return false
 		if not context.get("position") is Array or context.position.size() != 2:
 			return false

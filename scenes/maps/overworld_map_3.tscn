@@ -8,7 +8,8 @@
 [ext_resource type="Script" path="res://scenes/maps/enemy.gd" id="king_trigger"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/static_enemy_3.tscn" id="king_sprite"]
 
-[ext_resource type="PackedScene" path="res://scenes/enemies/static_enemy_4.tscn" id="final_sprite"]
+
+[ext_resource type="Script" path="res://scenes/maps/travel_to_4.gd" id="exit4"]
 
 [sub_resource type="RectangleShape2D" id="KingTriggerShape"]
 size = Vector2(78, 48)
@@ -409,7 +410,7 @@ limit_bottom = 864
 script = ExtResource("map_return")
 
 [node name="static_enemy_3" type="Area2D" parent="."]
-position = Vector2(272, 48)
+position = Vector2(272, 80)
 script = ExtResource("king_trigger")
 encounter_id = "king"
 
@@ -419,13 +420,8 @@ position = Vector2(0, -24)
 [node name="start_encounter" type="CollisionShape2D" parent="static_enemy_3"]
 shape = SubResource("KingTriggerShape")
 
-[node name="static_enemy_4" type="Area2D" parent="."]
+[node name="go_to_world_4" type="Area2D" parent="."]
 position = Vector2(328, 28)
-script = ExtResource("king_trigger")
-encounter_id = "executioner"
-required_encounter = NodePath("static_enemy_3")
-[node name="enemy" parent="static_enemy_4" instance=ExtResource("final_sprite")]
-position = Vector2(0, -8)
-scale = Vector2(0.65, 0.65)
-[node name="start_encounter" type="CollisionShape2D" parent="static_enemy_4"]
+script = ExtResource("exit4")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="go_to_world_4"]
 shape = SubResource("KingTriggerShape")

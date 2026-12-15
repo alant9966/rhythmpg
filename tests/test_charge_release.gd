@@ -36,7 +36,7 @@ func run() -> void:
 		var action: Dictionary = scene.battle.actions(actor)[1]
 		Helpers.perfect(scene.rhythm)
 		check(notes.phase == "charge" and release.visible and release.instrument == scene.battle.party[actor].instrument, "Instrument %d holds its own charge through camera return" % actor)
-		await create_timer(scene.focus.zoom_out_seconds + scene.focus.hud_fade_seconds + 0.04).timeout
+		await create_timer(maxf(scene.focus.zoom_out_seconds, scene.focus.hud_fade_seconds) + 0.04).timeout
 		check(scene.battle.enemy.hp == scene.battle.enemy.max_hp and scene.history.is_empty() and scene.battle.party[actor].mp == mp, "Instrument %d has no early damage, costs or history during windup" % actor)
 		await create_timer(release.windup_seconds + 0.04).timeout
 		check(notes.phase == "release" and release.phase == "travel" and scene.feedback.popups.is_empty(), "Instrument %d releases one attack without a separate early impact" % actor)
@@ -56,7 +56,7 @@ func run() -> void:
 	scene.restart()
 	plan(scene, 0)
 	Helpers.perfect(scene.rhythm)
-	await create_timer(scene.focus.zoom_out_seconds + scene.focus.hud_fade_seconds + release.windup_seconds + 0.05).timeout
+	await create_timer(maxf(scene.focus.zoom_out_seconds, scene.focus.hud_fade_seconds) + release.windup_seconds + 0.05).timeout
 	check(release.phase == "travel", "Cancellation test reaches a live projectile")
 	scene.restart()
 	await create_timer(0.7).timeout
@@ -64,7 +64,7 @@ func run() -> void:
 	# A failed phrase has no attack projectile or charge even though its turn is spent.
 	plan(scene, 0)
 	scene.rhythm.resolve_now()
-	await create_timer(scene.focus.zoom_out_seconds + scene.focus.hud_fade_seconds + 0.25).timeout
+	await create_timer(maxf(scene.focus.zoom_out_seconds, scene.focus.hud_fade_seconds) + 0.25).timeout
 	check(release.phase == "idle" and scene.battle.enemy.hp == scene.battle.enemy.max_hp and scene.feedback.popups.any(func(popup): return popup.text == "MISS"), "A failed phrase shows MISS without launching charged energy")
 	scene.restart()
 	scene.audio.music.stop()

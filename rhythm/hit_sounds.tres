@@ -1,12 +1,10 @@
-[gd_resource type="Resource" format=3 uid="uid://cco5gtmgxl7mb"]
-
-[ext_resource type="Script" uid="uid://dcgmg30254bki" path="res://rhythm/hit_sound_set.gd" id="1"]
-[ext_resource type="AudioStream" uid="uid://cwuox3ki70wmg" path="res://audio/rhythm/timing_silence.wav" id="2"]
-[ext_resource type="AudioStream" uid="uid://ctms7k6oil1h4" path="res://audio/rhythm/soft_tick.wav" id="3"]
-[ext_resource type="AudioStream" uid="uid://dp6f78e8jqm02" path="res://audio/rhythm/soft_rim.wav" id="4"]
-[ext_resource type="AudioStream" uid="uid://bii7mghy7v3cx" path="res://audio/rhythm/soft_brush.wav" id="5"]
-[ext_resource type="AudioStream" uid="uid://dceyww0d3qne3" path="res://audio/rhythm/soft_clap.wav" id="6"]
-
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://rhythm/hit_sound_set.gd" id="1"]
+[ext_resource type="AudioStream" path="res://audio/rhythm/timing_silence.wav" id="2"]
+[ext_resource type="AudioStream" path="res://audio/rhythm/soft_tick.wav" id="3"]
+[ext_resource type="AudioStream" path="res://audio/rhythm/soft_rim.wav" id="4"]
+[ext_resource type="AudioStream" path="res://audio/rhythm/soft_brush.wav" id="5"]
+[ext_resource type="AudioStream" path="res://audio/rhythm/soft_clap.wav" id="6"]
 [resource]
 script = ExtResource("1")
 volume_db = -21.0

@@ -171,7 +171,7 @@ func run() -> void:
 	check(boss_is_reachable(map), "The boss approach is reachable from map two's entrance with the player collider")
 	check(map.get_node("static_enemy_2").encounter_id == "witch", "Map two authors the second encounter at its far end")
 	# Enter through real Area2D overlap from the approach below the boss.
-	map.get_node("Warrior").position = Vector2(532, 300)
+	map.get_node("Warrior").position = map.get_node("static_enemy_2/start_encounter").global_position + Vector2(0, 28)
 	await create_timer(0.2).timeout
 	var scene = current_scene
 	check(scene.scene_file_path == "res://scenes/combat.tscn" and scene.encounter_id == "witch", "Map-two overlap enters the shared combat scene with Vesper")

@@ -1,6 +1,6 @@
-[gd_resource type="Resource" format=3 uid="uid://duuy2qp8losjy"]
+[gd_resource type="Resource" format=3]
 
-[ext_resource type="Script" uid="uid://dnkw8bvwn456v" path="res://combat/rhythm_profile.gd" id="1"]
+[ext_resource type="Script" path="res://combat/rhythm_profile.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
