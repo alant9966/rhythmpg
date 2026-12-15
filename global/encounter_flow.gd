@@ -92,6 +92,7 @@ func return_after_victory() -> void:
 	defeated[destination] = cleared
 	pending_return = origin.duplicate()
 	origin.clear()
+	get_node("/root/Story").pending = str(scene.get("encounter_id"))
 	_queue_transition(destination)
 
 # The authored map component calls this after its actors and triggers are ready.
@@ -108,3 +109,5 @@ func restore_map(map: Node) -> void:
 			player.position = pending_return.position
 			player.velocity = Vector2.ZERO
 		pending_return.clear()
+
+	get_node("/root/Story").map_ready(map)

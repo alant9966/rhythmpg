@@ -9,6 +9,7 @@ func check(ok: bool, message: String):
 		failures += 1
 		push_error(message)
 func run():
+	root.get_node("Story").enabled = false
 	var shell = root.get_node("GameShell")
 	shell.reset_bindings()
 	root.get_node("Tutorials").enabled = false

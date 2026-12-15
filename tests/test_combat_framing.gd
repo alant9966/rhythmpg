@@ -12,6 +12,7 @@ func painted_rect(scene: Node) -> Rect2:
 	var background: Sprite2D = scene.get_node("Battlefield/Background")
 	return scene.stage.transform * background.transform * Rect2(Vector2.ZERO, background.texture.get_size())
 func run():
+	root.get_node("Story").enabled = false
 	root.get_node("Tutorials").enabled = false
 	var scene = load("res://scenes/combat.tscn").instantiate()
 	scene.encounter_id = "executioner"

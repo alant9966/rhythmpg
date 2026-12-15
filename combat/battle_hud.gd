@@ -49,7 +49,7 @@ func set_menu_page(page: String, heading: String) -> void:
 	queue_redraw()
 
 func shows_party_cards() -> bool:
-	return menu_page not in ["skills", "stats", "items", "equipment"]
+	return menu_page not in ["skills", "stats", "items", "equipment"] and not details.visible
 
 # Only selection needs a ground marker. During its fade, follow the actual feet,
 # including camera movement and actor animation, instead of the stored rest position.
@@ -111,3 +111,9 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if battle != null:
 		View.draw(self)
+
+func show_detail(entry: Dictionary) -> void:
+	details.show_entry(entry)
+	_sync_portraits()
+	_refresh_statuses()
+	queue_redraw()

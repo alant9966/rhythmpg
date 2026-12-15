@@ -22,6 +22,7 @@ func key(code: int, pressed: bool = true) -> InputEventKey:
 	return event
 
 func run() -> void:
+	root.get_node("Story").enabled = false
 	Helpers.use_full_kits(self)
 	shell = root.get_node("GameShell")
 	shell.reset_bindings()

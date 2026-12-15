@@ -19,6 +19,7 @@ func settle_scene() -> void:
 	await process_frame
 
 func run() -> void:
+	root.get_node("Story").enabled = false
 	Helpers.use_full_kits(self)
 	var shell: Shell = root.get_node("GameShell")
 	var scene = load("res://scenes/combat.tscn").instantiate()

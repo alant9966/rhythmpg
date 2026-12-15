@@ -1,5 +1,7 @@
-[gd_resource type="Resource" format=3]
-[ext_resource type="Script" path="res://combat/enemy_move.gd" id="1"]
+[gd_resource type="Resource" format=3 uid="uid://mlam402ybgni"]
+
+[ext_resource type="Script" uid="uid://d117nsfwas7dl" path="res://combat/enemy_move.gd" id="1"]
+
 [resource]
 script = ExtResource("1")
 id = "ember_tithe"
@@ -9,5 +11,4 @@ target_mode = "highest_mp"
 power = 40
 drain_mp = 4
 magical = true
-
 rhythm_status = "tone_deaf"

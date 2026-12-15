@@ -95,6 +95,7 @@ func walk_exit(map: Node2D, route: Array[Vector2], destination: String) -> bool:
 	return await wait_for_scene(destination)
 
 func run() -> void:
+	root.get_node("Story").enabled = false
 	# Use the player-facing parties and balance; only suppress click-away lessons for this test.
 	root.get_node("Tutorials").enabled = false
 	var flow = root.get_node("EncounterFlow")

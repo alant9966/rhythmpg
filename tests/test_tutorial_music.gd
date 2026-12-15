@@ -14,6 +14,7 @@ func dismiss(tutorials):
 		tutorials.advance()
 		await process_frame
 func run():
+	root.get_node("Story").enabled = false
 	var tutorials = root.get_node("Tutorials")
 	var shell = root.get_node("GameShell")
 	tutorials.seen.clear()

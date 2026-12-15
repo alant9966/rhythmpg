@@ -32,7 +32,15 @@ func windup_player(actor: int, action: Dictionary, accuracy: float) -> bool:
 		effects.burst("charge", hero.position + Vector2(0, -80), .65, BLUE if actor == 1 else GOLD)
 	if not await _wait(windup, token):
 		return false
-	if charged and action.target == "enemy":
+	if action.id == "joint" and accuracy > 0:
+		performance_notes.finish()
+		var origins: Array = []
+		for ally in roster.party:
+			ally.play(ally.attack_motion)
+			origins.append(ally.position + Vector2(0, -80))
+		effects.play_crescendo(roster.enemy.position + Vector2(0, -80), origins)
+		if not await _wait(.55, token): return false
+	elif charged and action.target == "enemy":
 		performance_notes.release_attack(str(action.id), accuracy == 1.0)
 		if not await _wait(performance_notes.release_effect.flight_seconds, token):
 			return false
@@ -68,15 +76,17 @@ func play_player(actor: int, action: Dictionary, target: int, event: Dictionary,
 			for hero in heroes:
 				hero.play(hero.attack_motion)
 				origins.append(hero.position + Vector2(0, -80))
-			effects.play_crescendo(foe.position + Vector2(0, -80), origins)
+			if not wound_up:
+				effects.play_crescendo(foe.position + Vector2(0, -80), origins)
 			stage.shake(12)
-		effects.play_effect("fire" if action.id == "flame" else heroes[actor].attack_effect, foe.position + Vector2(0, -95))
+		if action.id != "joint":
+			effects.play_effect("fire" if action.id == "flame" else heroes[actor].attack_effect, foe.position + Vector2(0, -95))
 		feedback.show_popup(str(event.amount) if event.amount > 0 else "BARRIER", foe.position + Vector2(0, -150), GOLD if accuracy >= 0.8 else WHITE)
 		if int(event.get("absorbed", 0)) > 0:
 			feedback.show_popup("ABSORB %d" % event.absorbed, foe.position + Vector2(0, -185), BLUE)
 		foe.flash = 0.22 if event.amount > 0 else 0.0
 		foe.play(Actor.Motion.HURT if event.amount > 0 else Actor.Motion.GUARD)
-		var flavor: String = "magic" if actor == 1 else "thunder" if actor == 2 else "strike"
+		var flavor: String = "magic" if action.id == "joint" or actor == 1 else "thunder" if actor == 2 else "strike"
 		var tint: Color = BLUE if actor == 1 else Color("88e9df") if actor == 2 else GOLD
 		var heavy: bool = action.id in ["rend", "flame", "thunder", "joint"]
 		if action.id == "flame":

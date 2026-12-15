@@ -28,6 +28,7 @@ func circle_checks(notes: Array[Dictionary], area: Rect2) -> void:
 	session.advance(notes.back().time + 0.3, 0)
 	check(session.accuracy() == 1.0 and session.is_complete(), "Denser circles remain perfectly playable")
 func run() -> void:
+	root.get_node("Story").enabled = false
 	for song in Songs:
 		var counts := [0, 0, 0]
 		for note in song.timpani.notes:

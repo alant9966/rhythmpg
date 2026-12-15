@@ -13,6 +13,8 @@ var _song_gain_db := 0.0
 var _previous_position := 0.0
 var _loops := 0
 var _audible_time := 0.0
+var _unexpected_silence := 0.0
+var _music_expected := false
 
 # Native looping avoids the frame-sized gap caused by finished -> play callbacks.
 func _ready() -> void:
@@ -23,6 +25,7 @@ func _ready() -> void:
 	AudioServer.add_bus()
 	var bus_index := AudioServer.bus_count - 1
 	AudioServer.set_bus_name(bus_index, status_bus)
+	AudioServer.set_bus_send(bus_index, &"Master")
 	var filter := AudioEffectLowPassFilter.new()
 	filter.cutoff_hz = 1200.0
 	AudioServer.add_bus_effect(bus_index, filter)
@@ -61,9 +64,26 @@ func configure_song(selected: Resource) -> void:
 	_previous_position = 0.0
 	_loops = 0
 	_audible_time = 0.0
+	_unexpected_silence = 0.0
+	_music_expected = true
+	music.stream_paused = false
 	music.play()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	# Recover an unexpectedly ended decoder/device playback without restarting the
+	# song clock or interfering with intentional pause/tutorial audio handling.
+	if _music_expected and not is_queued_for_deletion() and not get_tree().paused and not music.stream_paused and not music.playing:
+		_unexpected_silence += delta
+		if _unexpected_silence >= .3:
+			var length: float = song.loop_seconds()
+			var position := fposmod(_audible_time, length)
+			_loops = floori(_audible_time / length)
+			_previous_position = position
+			music.play(position)
+			_unexpected_silence = 0.0
+			push_warning("Battle music unexpectedly stopped; resumed at the current song phase.")
+	else:
+		_unexpected_silence = 0.0
 	song_time()
 
 ## Unwrapped speaker time. Sample raw playback before latency correction so the output
@@ -108,6 +128,7 @@ func set_rhythm_muffle(muffled: bool) -> void:
 	if index > 0:
 		AudioServer.set_bus_effect_enabled(index, 0, muffled)
 func _exit_tree() -> void:
+	_music_expected = false
 	music.stop()
 	var index := AudioServer.get_bus_index(status_bus)
 	if index > 0:

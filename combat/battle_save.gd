@@ -101,6 +101,10 @@ static func is_valid(data: Dictionary) -> bool:
 		return false
 	if not _valid_queue(data):
 		return false
+	var story = data.get("story_seen", {})
+	if not story is Dictionary: return false
+	for key in story:
+		if key not in ["opening", "warden", "witch", "king", "executioner"] or story[key] != true: return false
 	var tutorials = data.get("tutorial_seen", {})
 	if not tutorials is Dictionary:
 		return false

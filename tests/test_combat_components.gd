@@ -15,6 +15,7 @@ func check(condition: bool, message: String) -> void:
 		push_error(message)
 
 func run() -> void:
+	root.get_node("Story").enabled = false
 	Helpers.use_full_kits(self)
 	# The codec can restore and migrate state without constructing a scene tree.
 	var state: BattleState = Rules.new()

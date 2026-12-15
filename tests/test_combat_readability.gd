@@ -12,6 +12,7 @@ func check(ok: bool, message: String):
 		failures += 1
 		push_error(message)
 func run():
+	root.get_node("Story").enabled = false
 	root.get_node("Tutorials").enabled = false
 	var state := Rules.new()
 	state.encounter_id = "executioner"

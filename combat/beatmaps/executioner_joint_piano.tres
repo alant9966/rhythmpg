@@ -1,240 +1,932 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" format=3 uid="uid://0ipsooda24t3"]
 
-[ext_resource type="Script" path="res://combat/song_beatmap.gd" id="1"]
+[ext_resource type="Script" uid="uid://cy77uxro60q7i" path="res://combat/song_beatmap.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
 instrument = "piano"
-notes = Array[Dictionary]([
-{ "beat": 0.00, "mask": 4, "difficulty": 2 },
-{ "beat": 0.50, "mask": 8, "difficulty": 2 },
-{ "beat": 0.50, "mask": 2, "difficulty": 2 },
-{ "beat": 1.00, "mask": 1, "difficulty": 2 },
-{ "beat": 1.50, "mask": 2, "difficulty": 2 },
-{ "beat": 1.50, "mask": 8, "difficulty": 2 },
-{ "beat": 2.00, "mask": 4, "difficulty": 2 },
-{ "beat": 2.50, "mask": 8, "difficulty": 2 },
-{ "beat": 2.50, "mask": 2, "difficulty": 2 },
-{ "beat": 3.00, "mask": 1, "difficulty": 2 },
-{ "beat": 3.50, "mask": 2, "difficulty": 2 },
-{ "beat": 4.00, "mask": 8, "difficulty": 2 },
-{ "beat": 4.50, "mask": 1, "difficulty": 2 },
-{ "beat": 4.50, "mask": 4, "difficulty": 2 },
-{ "beat": 5.00, "mask": 2, "difficulty": 2 },
-{ "beat": 5.50, "mask": 4, "difficulty": 2 },
-{ "beat": 5.50, "mask": 1, "difficulty": 2 },
-{ "beat": 6.00, "mask": 8, "difficulty": 2 },
-{ "beat": 6.50, "mask": 1, "difficulty": 2 },
-{ "beat": 6.50, "mask": 4, "difficulty": 2 },
-{ "beat": 7.00, "mask": 2, "difficulty": 2 },
-{ "beat": 7.50, "mask": 4, "difficulty": 2 },
-{ "beat": 8.00, "mask": 1, "difficulty": 2 },
-{ "beat": 8.50, "mask": 2, "difficulty": 2 },
-{ "beat": 8.50, "mask": 8, "difficulty": 2 },
-{ "beat": 9.00, "mask": 4, "difficulty": 2 },
-{ "beat": 9.50, "mask": 8, "difficulty": 2 },
-{ "beat": 9.50, "mask": 2, "difficulty": 2 },
-{ "beat": 10.00, "mask": 1, "difficulty": 2 },
-{ "beat": 10.50, "mask": 2, "difficulty": 2 },
-{ "beat": 10.50, "mask": 8, "difficulty": 2 },
-{ "beat": 11.00, "mask": 4, "difficulty": 2 },
-{ "beat": 11.50, "mask": 8, "difficulty": 2 },
-{ "beat": 12.00, "mask": 2, "difficulty": 2 },
-{ "beat": 12.50, "mask": 4, "difficulty": 2 },
-{ "beat": 12.50, "mask": 1, "difficulty": 2 },
-{ "beat": 13.00, "mask": 8, "difficulty": 2 },
-{ "beat": 13.50, "mask": 1, "difficulty": 2 },
-{ "beat": 13.50, "mask": 4, "difficulty": 2 },
-{ "beat": 14.00, "mask": 2, "difficulty": 2 },
-{ "beat": 14.50, "mask": 4, "difficulty": 2 },
-{ "beat": 14.50, "mask": 1, "difficulty": 2 },
-{ "beat": 15.00, "mask": 8, "difficulty": 2 },
-{ "beat": 15.50, "mask": 1, "difficulty": 2 },
-{ "beat": 16.00, "mask": 1, "difficulty": 2 },
-{ "beat": 16.50, "mask": 2, "difficulty": 2 },
-{ "beat": 16.50, "mask": 8, "difficulty": 2 },
-{ "beat": 17.00, "mask": 4, "difficulty": 2 },
-{ "beat": 17.50, "mask": 8, "difficulty": 2 },
-{ "beat": 17.50, "mask": 2, "difficulty": 2 },
-{ "beat": 18.00, "mask": 1, "difficulty": 2 },
-{ "beat": 18.50, "mask": 2, "difficulty": 2 },
-{ "beat": 18.50, "mask": 8, "difficulty": 2 },
-{ "beat": 19.00, "mask": 4, "difficulty": 2 },
-{ "beat": 19.50, "mask": 8, "difficulty": 2 },
-{ "beat": 20.00, "mask": 2, "difficulty": 2 },
-{ "beat": 20.50, "mask": 4, "difficulty": 2 },
-{ "beat": 20.50, "mask": 1, "difficulty": 2 },
-{ "beat": 21.00, "mask": 8, "difficulty": 2 },
-{ "beat": 21.50, "mask": 1, "difficulty": 2 },
-{ "beat": 21.50, "mask": 4, "difficulty": 2 },
-{ "beat": 22.00, "mask": 2, "difficulty": 2 },
-{ "beat": 22.50, "mask": 4, "difficulty": 2 },
-{ "beat": 22.50, "mask": 1, "difficulty": 2 },
-{ "beat": 23.00, "mask": 8, "difficulty": 2 },
-{ "beat": 23.50, "mask": 1, "difficulty": 2 },
-{ "beat": 24.00, "mask": 4, "difficulty": 2 },
-{ "beat": 24.50, "mask": 8, "difficulty": 2 },
-{ "beat": 24.50, "mask": 2, "difficulty": 2 },
-{ "beat": 25.00, "mask": 1, "difficulty": 2 },
-{ "beat": 25.50, "mask": 2, "difficulty": 2 },
-{ "beat": 25.50, "mask": 8, "difficulty": 2 },
-{ "beat": 26.00, "mask": 4, "difficulty": 2 },
-{ "beat": 26.50, "mask": 8, "difficulty": 2 },
-{ "beat": 26.50, "mask": 2, "difficulty": 2 },
-{ "beat": 27.00, "mask": 1, "difficulty": 2 },
-{ "beat": 27.50, "mask": 2, "difficulty": 2 },
-{ "beat": 28.00, "mask": 8, "difficulty": 2 },
-{ "beat": 28.50, "mask": 1, "difficulty": 2 },
-{ "beat": 28.50, "mask": 4, "difficulty": 2 },
-{ "beat": 29.00, "mask": 2, "difficulty": 2 },
-{ "beat": 29.50, "mask": 4, "difficulty": 2 },
-{ "beat": 29.50, "mask": 1, "difficulty": 2 },
-{ "beat": 30.00, "mask": 8, "difficulty": 2 },
-{ "beat": 30.50, "mask": 1, "difficulty": 2 },
-{ "beat": 30.50, "mask": 4, "difficulty": 2 },
-{ "beat": 31.00, "mask": 2, "difficulty": 2 },
-{ "beat": 31.50, "mask": 4, "difficulty": 2 },
-{ "beat": 32.00, "mask": 1, "difficulty": 2 },
-{ "beat": 32.50, "mask": 2, "difficulty": 2 },
-{ "beat": 32.50, "mask": 8, "difficulty": 2 },
-{ "beat": 33.00, "mask": 4, "difficulty": 2 },
-{ "beat": 33.50, "mask": 8, "difficulty": 2 },
-{ "beat": 33.50, "mask": 2, "difficulty": 2 },
-{ "beat": 34.00, "mask": 1, "difficulty": 2 },
-{ "beat": 34.50, "mask": 2, "difficulty": 2 },
-{ "beat": 34.50, "mask": 8, "difficulty": 2 },
-{ "beat": 35.00, "mask": 4, "difficulty": 2 },
-{ "beat": 35.50, "mask": 8, "difficulty": 2 },
-{ "beat": 36.00, "mask": 2, "difficulty": 2 },
-{ "beat": 36.50, "mask": 4, "difficulty": 2 },
-{ "beat": 36.50, "mask": 1, "difficulty": 2 },
-{ "beat": 37.00, "mask": 8, "difficulty": 2 },
-{ "beat": 37.50, "mask": 1, "difficulty": 2 },
-{ "beat": 37.50, "mask": 4, "difficulty": 2 },
-{ "beat": 38.00, "mask": 2, "difficulty": 2 },
-{ "beat": 38.50, "mask": 4, "difficulty": 2 },
-{ "beat": 38.50, "mask": 1, "difficulty": 2 },
-{ "beat": 39.00, "mask": 8, "difficulty": 2 },
-{ "beat": 39.50, "mask": 1, "difficulty": 2 },
-{ "beat": 40.00, "mask": 4, "difficulty": 2 },
-{ "beat": 40.50, "mask": 8, "difficulty": 2 },
-{ "beat": 40.50, "mask": 2, "difficulty": 2 },
-{ "beat": 41.00, "mask": 1, "difficulty": 2 },
-{ "beat": 41.50, "mask": 2, "difficulty": 2 },
-{ "beat": 41.50, "mask": 8, "difficulty": 2 },
-{ "beat": 42.00, "mask": 4, "difficulty": 2 },
-{ "beat": 42.50, "mask": 8, "difficulty": 2 },
-{ "beat": 42.50, "mask": 2, "difficulty": 2 },
-{ "beat": 43.00, "mask": 1, "difficulty": 2 },
-{ "beat": 43.50, "mask": 2, "difficulty": 2 },
-{ "beat": 44.00, "mask": 8, "difficulty": 2 },
-{ "beat": 44.50, "mask": 1, "difficulty": 2 },
-{ "beat": 44.50, "mask": 4, "difficulty": 2 },
-{ "beat": 45.00, "mask": 2, "difficulty": 2 },
-{ "beat": 45.50, "mask": 4, "difficulty": 2 },
-{ "beat": 45.50, "mask": 1, "difficulty": 2 },
-{ "beat": 46.00, "mask": 8, "difficulty": 2 },
-{ "beat": 46.50, "mask": 1, "difficulty": 2 },
-{ "beat": 46.50, "mask": 4, "difficulty": 2 },
-{ "beat": 47.00, "mask": 2, "difficulty": 2 },
-{ "beat": 47.50, "mask": 4, "difficulty": 2 },
-{ "beat": 48.00, "mask": 1, "difficulty": 2 },
-{ "beat": 48.50, "mask": 2, "difficulty": 2 },
-{ "beat": 48.50, "mask": 8, "difficulty": 2 },
-{ "beat": 49.00, "mask": 4, "difficulty": 2 },
-{ "beat": 49.50, "mask": 8, "difficulty": 2 },
-{ "beat": 49.50, "mask": 2, "difficulty": 2 },
-{ "beat": 50.00, "mask": 1, "difficulty": 2 },
-{ "beat": 50.50, "mask": 2, "difficulty": 2 },
-{ "beat": 50.50, "mask": 8, "difficulty": 2 },
-{ "beat": 51.00, "mask": 4, "difficulty": 2 },
-{ "beat": 51.50, "mask": 8, "difficulty": 2 },
-{ "beat": 52.00, "mask": 2, "difficulty": 2 },
-{ "beat": 52.50, "mask": 4, "difficulty": 2 },
-{ "beat": 52.50, "mask": 1, "difficulty": 2 },
-{ "beat": 53.00, "mask": 8, "difficulty": 2 },
-{ "beat": 53.50, "mask": 1, "difficulty": 2 },
-{ "beat": 53.50, "mask": 4, "difficulty": 2 },
-{ "beat": 54.00, "mask": 2, "difficulty": 2 },
-{ "beat": 54.50, "mask": 4, "difficulty": 2 },
-{ "beat": 54.50, "mask": 1, "difficulty": 2 },
-{ "beat": 55.00, "mask": 8, "difficulty": 2 },
-{ "beat": 55.50, "mask": 1, "difficulty": 2 },
-{ "beat": 56.00, "mask": 1, "difficulty": 2 },
-{ "beat": 56.50, "mask": 2, "difficulty": 2 },
-{ "beat": 56.50, "mask": 8, "difficulty": 2 },
-{ "beat": 57.00, "mask": 4, "difficulty": 2 },
-{ "beat": 57.50, "mask": 8, "difficulty": 2 },
-{ "beat": 57.50, "mask": 2, "difficulty": 2 },
-{ "beat": 58.00, "mask": 1, "difficulty": 2 },
-{ "beat": 58.50, "mask": 2, "difficulty": 2 },
-{ "beat": 58.50, "mask": 8, "difficulty": 2 },
-{ "beat": 59.00, "mask": 4, "difficulty": 2 },
-{ "beat": 59.50, "mask": 8, "difficulty": 2 },
-{ "beat": 60.00, "mask": 2, "difficulty": 2 },
-{ "beat": 60.50, "mask": 4, "difficulty": 2 },
-{ "beat": 60.50, "mask": 1, "difficulty": 2 },
-{ "beat": 61.00, "mask": 8, "difficulty": 2 },
-{ "beat": 61.50, "mask": 1, "difficulty": 2 },
-{ "beat": 61.50, "mask": 4, "difficulty": 2 },
-{ "beat": 62.00, "mask": 2, "difficulty": 2 },
-{ "beat": 62.50, "mask": 4, "difficulty": 2 },
-{ "beat": 62.50, "mask": 1, "difficulty": 2 },
-{ "beat": 63.00, "mask": 8, "difficulty": 2 },
-{ "beat": 63.50, "mask": 1, "difficulty": 2 },
-{ "beat": 64.00, "mask": 1, "difficulty": 2 },
-{ "beat": 64.50, "mask": 2, "difficulty": 2 },
-{ "beat": 64.50, "mask": 8, "difficulty": 2 },
-{ "beat": 65.00, "mask": 4, "difficulty": 2 },
-{ "beat": 65.50, "mask": 8, "difficulty": 2 },
-{ "beat": 65.50, "mask": 2, "difficulty": 2 },
-{ "beat": 66.00, "mask": 1, "difficulty": 2 },
-{ "beat": 66.50, "mask": 2, "difficulty": 2 },
-{ "beat": 66.50, "mask": 8, "difficulty": 2 },
-{ "beat": 67.00, "mask": 4, "difficulty": 2 },
-{ "beat": 67.50, "mask": 8, "difficulty": 2 },
-{ "beat": 68.00, "mask": 2, "difficulty": 2 },
-{ "beat": 68.50, "mask": 4, "difficulty": 2 },
-{ "beat": 68.50, "mask": 1, "difficulty": 2 },
-{ "beat": 69.00, "mask": 8, "difficulty": 2 },
-{ "beat": 69.50, "mask": 1, "difficulty": 2 },
-{ "beat": 69.50, "mask": 4, "difficulty": 2 },
-{ "beat": 70.00, "mask": 2, "difficulty": 2 },
-{ "beat": 70.50, "mask": 4, "difficulty": 2 },
-{ "beat": 70.50, "mask": 1, "difficulty": 2 },
-{ "beat": 71.00, "mask": 8, "difficulty": 2 },
-{ "beat": 71.50, "mask": 1, "difficulty": 2 },
-{ "beat": 72.00, "mask": 1, "difficulty": 2 },
-{ "beat": 72.50, "mask": 2, "difficulty": 2 },
-{ "beat": 72.50, "mask": 8, "difficulty": 2 },
-{ "beat": 73.00, "mask": 4, "difficulty": 2 },
-{ "beat": 73.50, "mask": 8, "difficulty": 2 },
-{ "beat": 73.50, "mask": 2, "difficulty": 2 },
-{ "beat": 74.00, "mask": 1, "difficulty": 2 },
-{ "beat": 74.50, "mask": 2, "difficulty": 2 },
-{ "beat": 74.50, "mask": 8, "difficulty": 2 },
-{ "beat": 75.00, "mask": 4, "difficulty": 2 },
-{ "beat": 75.50, "mask": 8, "difficulty": 2 },
-{ "beat": 76.00, "mask": 2, "difficulty": 2 },
-{ "beat": 76.50, "mask": 4, "difficulty": 2 },
-{ "beat": 76.50, "mask": 1, "difficulty": 2 },
-{ "beat": 77.00, "mask": 8, "difficulty": 2 },
-{ "beat": 77.50, "mask": 1, "difficulty": 2 },
-{ "beat": 77.50, "mask": 4, "difficulty": 2 },
-{ "beat": 78.00, "mask": 2, "difficulty": 2 },
-{ "beat": 78.50, "mask": 4, "difficulty": 2 },
-{ "beat": 78.50, "mask": 1, "difficulty": 2 },
-{ "beat": 79.00, "mask": 8, "difficulty": 2 },
-{ "beat": 79.50, "mask": 1, "difficulty": 2 },
-{ "beat": 80.00, "mask": 4, "difficulty": 2 },
-{ "beat": 80.50, "mask": 8, "difficulty": 2 },
-{ "beat": 80.50, "mask": 2, "difficulty": 2 },
-{ "beat": 81.00, "mask": 1, "difficulty": 2 },
-{ "beat": 81.50, "mask": 2, "difficulty": 2 },
-{ "beat": 81.50, "mask": 8, "difficulty": 2 },
-{ "beat": 82.00, "mask": 4, "difficulty": 2 },
-{ "beat": 82.50, "mask": 8, "difficulty": 2 },
-{ "beat": 82.50, "mask": 2, "difficulty": 2 },
-{ "beat": 83.00, "mask": 1, "difficulty": 2 },
-{ "beat": 83.50, "mask": 2, "difficulty": 2 }
-])
+notes = Array[Dictionary]([{
+"beat": 0.0,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 0.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 0.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 1.0,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 1.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 1.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 2.0,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 2.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 2.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 3.0,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 3.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 4.0,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 4.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 4.5,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 5.0,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 5.5,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 5.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 6.0,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 6.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 6.5,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 7.0,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 7.5,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 8.0,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 8.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 8.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 9.0,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 9.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 9.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 10.0,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 10.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 10.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 11.0,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 11.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 12.0,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 12.5,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 12.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 13.0,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 13.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 13.5,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 14.0,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 14.5,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 14.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 15.0,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 15.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 16.0,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 16.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 16.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 17.0,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 17.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 17.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 18.0,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 18.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 18.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 19.0,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 19.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 20.0,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 20.5,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 20.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 21.0,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 21.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 21.5,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 22.0,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 22.5,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 22.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 23.0,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 23.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 24.0,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 24.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 24.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 25.0,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 25.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 25.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 26.0,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 26.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 26.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 27.0,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 27.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 28.0,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 28.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 28.5,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 29.0,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 29.5,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 29.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 30.0,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 30.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 30.5,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 31.0,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 31.5,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 32.0,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 32.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 32.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 33.0,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 33.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 33.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 34.0,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 34.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 34.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 35.0,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 35.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 36.0,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 36.5,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 36.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 37.0,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 37.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 37.5,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 38.0,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 38.5,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 38.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 39.0,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 39.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 40.0,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 40.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 40.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 41.0,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 41.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 41.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 42.0,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 42.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 42.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 43.0,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 43.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 44.0,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 44.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 44.5,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 45.0,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 45.5,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 45.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 46.0,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 46.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 46.5,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 47.0,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 47.5,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 48.0,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 48.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 48.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 49.0,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 49.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 49.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 50.0,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 50.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 50.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 51.0,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 51.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 52.0,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 52.5,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 52.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 53.0,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 53.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 53.5,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 54.0,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 54.5,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 54.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 55.0,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 55.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 56.0,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 56.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 56.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 57.0,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 57.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 57.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 58.0,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 58.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 58.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 59.0,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 59.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 60.0,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 60.5,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 60.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 61.0,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 61.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 61.5,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 62.0,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 62.5,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 62.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 63.0,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 63.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 64.0,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 64.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 64.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 65.0,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 65.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 65.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 66.0,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 66.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 66.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 67.0,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 67.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 68.0,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 68.5,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 68.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 69.0,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 69.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 69.5,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 70.0,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 70.5,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 70.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 71.0,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 71.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 72.0,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 72.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 72.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 73.0,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 73.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 73.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 74.0,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 74.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 74.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 75.0,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 75.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 76.0,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 76.5,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 76.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 77.0,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 77.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 77.5,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 78.0,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 78.5,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 78.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 79.0,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 79.5,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 80.0,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 80.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 80.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 81.0,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 81.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 81.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 82.0,
+"difficulty": 2,
+"mask": 4
+}, {
+"beat": 82.5,
+"difficulty": 2,
+"mask": 8
+}, {
+"beat": 82.5,
+"difficulty": 2,
+"mask": 2
+}, {
+"beat": 83.0,
+"difficulty": 2,
+"mask": 1
+}, {
+"beat": 83.5,
+"difficulty": 2,
+"mask": 2
+}])

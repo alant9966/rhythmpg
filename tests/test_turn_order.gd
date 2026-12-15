@@ -72,6 +72,7 @@ func check_rules() -> void:
 	check(state.display_action_order().is_empty(), "Finished encounters have no upcoming actions")
 
 func run() -> void:
+	root.get_node("Story").enabled = false
 	Helpers.use_full_kits(self)
 	check_rules()
 	var scene = load("res://scenes/combat.tscn").instantiate()

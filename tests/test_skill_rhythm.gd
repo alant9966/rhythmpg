@@ -47,6 +47,7 @@ func play_perfect(mode: String, notes: Array[Dictionary], end: float) -> bool:
 	return session.is_complete() and session.accuracy() == 1.0 and session.broken_holds == 0
 
 func run() -> void:
+	root.get_node("Story").enabled = false
 	Helpers.use_full_kits(self)
 	var state := State.new()
 	var expected := [["simple", "advanced", "standard", "simple"], ["simple", "advanced", "standard", "simple"], ["simple", "advanced", "advanced", "simple"]]

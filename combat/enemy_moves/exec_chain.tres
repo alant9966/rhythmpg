@@ -1,5 +1,7 @@
-[gd_resource type="Resource" format=3]
-[ext_resource type="Script" path="res://combat/enemy_move.gd" id="1"]
+[gd_resource type="Resource" format=3 uid="uid://ciqwyx23p66bf"]
+
+[ext_resource type="Script" uid="uid://d117nsfwas7dl" path="res://combat/enemy_move.gd" id="1"]
+
 [resource]
 script = ExtResource("1")
 id = "chain_breaker"
@@ -8,5 +10,4 @@ description = "HP damage applies Presto for the next performance. Targets the hi
 target_mode = "highest_hp"
 power = 48
 break_shields = true
-
 rhythm_status = "presto"

@@ -1,5 +1,7 @@
-[gd_resource type="Resource" format=3]
-[ext_resource type="Script" path="res://combat/enemy_move.gd" id="1"]
+[gd_resource type="Resource" format=3 uid="uid://c05r8iwund2kt"]
+
+[ext_resource type="Script" uid="uid://d117nsfwas7dl" path="res://combat/enemy_move.gd" id="1"]
+
 [resource]
 script = ExtResource("1")
 id = "iron_toll"
@@ -8,5 +10,4 @@ description = "HP damage applies Tone Deaf for the next performance. A sweeping 
 target_mode = "all"
 power = 34
 drain_mp = 2
-
 rhythm_status = "tone_deaf"

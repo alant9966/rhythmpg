@@ -157,6 +157,7 @@ func boss_is_reachable(map: Node2D) -> bool:
 	return false
 
 func run() -> void:
+	root.get_node("Story").enabled = false
 	Helpers.use_full_kits(self)
 	rules_checks()
 	chart_checks()

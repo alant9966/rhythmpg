@@ -1,5 +1,7 @@
-[gd_resource type="Resource" format=3]
-[ext_resource type="Script" path="res://combat/enemy_move.gd" id="1"]
+[gd_resource type="Resource" format=3 uid="uid://bc2oif8nt5h4x"]
+
+[ext_resource type="Script" uid="uid://d117nsfwas7dl" path="res://combat/enemy_move.gd" id="1"]
+
 [resource]
 script = ExtResource("1")
 id = "reap_the_weak"
@@ -8,5 +10,4 @@ description = "HP damage applies Fogged Score for the next performance. Targets 
 target_mode = "lowest_hp"
 power = 42
 execution_bonus = 20
-
 rhythm_status = "fogged"

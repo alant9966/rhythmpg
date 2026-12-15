@@ -123,6 +123,7 @@ func scoreable(mode: String, notes: Array[Dictionary], finish: float) -> bool:
 	return session.is_complete() and is_equal_approx(session.accuracy(), 1.0)
 
 func run() -> void:
+	root.get_node("Story").enabled = false
 	rules_checks()
 	chart_checks()
 	root.get_node("Tutorials").enabled = false

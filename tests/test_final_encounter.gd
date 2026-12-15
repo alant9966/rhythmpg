@@ -185,6 +185,7 @@ func walk_exit(map: Node2D, route: Array[Vector2], destination: String) -> bool:
 	return await wait_for_scene(destination)
 
 func run():
+	root.get_node("Story").enabled = false
 	rules_checks()
 	chart_checks()
 	root.get_node("Tutorials").enabled = false

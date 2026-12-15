@@ -22,6 +22,7 @@ func state(actor: int = 0):
 	return battle
 
 func run() -> void:
+	root.get_node("Story").enabled = false
 	Helpers.use_full_kits(self)
 	# All rhythmic commands fail at zero, without creating statuses or MP recovery.
 	for actor in range(2):

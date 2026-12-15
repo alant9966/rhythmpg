@@ -38,6 +38,7 @@ func note_center(note: Dictionary, area: Rect2) -> Vector2:
 	return area.position + note.position * area.size
 
 func run() -> void:
+	root.get_node("Story").enabled = false
 	Helpers.use_full_kits(self)
 	var shell = root.get_node("GameShell")
 	shell.reset_bindings()

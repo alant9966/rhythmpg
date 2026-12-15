@@ -16,6 +16,7 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
+	root.get_node("Story").enabled = false
 	Helpers.use_full_kits(self)
 	var battle = Rules.new()
 	battle.party.resize(2)

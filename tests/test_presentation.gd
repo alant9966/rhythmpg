@@ -10,6 +10,7 @@ func check(value: bool, message: String) -> void:
 		failures += 1
 		push_error(message)
 func run() -> void:
+	root.get_node("Story").enabled = false
 	Helpers.use_full_kits(self)
 	var scene = load("res://scenes/combat.tscn").instantiate()
 	root.add_child(scene)

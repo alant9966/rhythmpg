@@ -21,6 +21,7 @@ WorldMusic="*res://global/world_music.gd"
 GameShell="*res://global/game_shell.gd"
 EncounterFlow="*res://global/encounter_flow.gd"
 Tutorials="*res://scenes/components/tutorial_overlay.tscn"
+Story="*res://global/story.gd"
 
 [display]
 

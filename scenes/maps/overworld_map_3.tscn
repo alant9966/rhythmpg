@@ -2,17 +2,11 @@
 
 [ext_resource type="Texture2D" uid="uid://bqvfgwkjj5c5s" path="res://assets/map/gentle sheets/gentle forest v01.png" id="1_aumqx"]
 [ext_resource type="PackedScene" uid="uid://b4n0m0rht3v7b" path="res://scenes/party_members/warrior.tscn" id="2_0w6sa"]
+[ext_resource type="Script" uid="uid://bk2w3g4jmep14" path="res://scenes/maps/travel_to_4.gd" id="exit4"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/static_enemy_3.tscn" id="king_sprite"]
+[ext_resource type="Script" uid="uid://so5v7mjk6eyw" path="res://scenes/maps/enemy.gd" id="king_trigger"]
 [ext_resource type="Script" uid="uid://cky7qv64uw4pc" path="res://global/map_return.gd" id="map_return"]
 [ext_resource type="PackedScene" path="res://scenes/components/overworld_music.tscn" id="music_field"]
-
-[ext_resource type="Script" path="res://scenes/maps/enemy.gd" id="king_trigger"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/static_enemy_3.tscn" id="king_sprite"]
-
-
-[ext_resource type="Script" path="res://scenes/maps/travel_to_4.gd" id="exit4"]
-
-[sub_resource type="RectangleShape2D" id="KingTriggerShape"]
-size = Vector2(78, 48)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_0w6sa"]
 texture = ExtResource("1_aumqx")
@@ -350,6 +344,12 @@ size = Vector2(560, 38)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_5k4vf"]
 size = Vector2(560, 36)
 
+[sub_resource type="RectangleShape2D" id="KingTriggerShape"]
+size = Vector2(78, 48)
+
+[sub_resource type="RectangleShape2D" id="Exit4Shape"]
+size = Vector2(560, 24)
+
 [node name="overworld_map_3" type="Node2D" unique_id=2074613034]
 y_sort_enabled = true
 
@@ -409,19 +409,21 @@ limit_bottom = 864
 [node name="MapReturn" type="Node" parent="." unique_id=1364807640]
 script = ExtResource("map_return")
 
-[node name="static_enemy_3" type="Area2D" parent="."]
-position = Vector2(272, 80)
+[node name="static_enemy_3" type="Area2D" parent="." unique_id=169799831]
+position = Vector2(272, 160)
 script = ExtResource("king_trigger")
 encounter_id = "king"
 
-[node name="enemy" parent="static_enemy_3" instance=ExtResource("king_sprite")]
-position = Vector2(0, -24)
+[node name="enemy" parent="static_enemy_3" unique_id=1187202473 instance=ExtResource("king_sprite")]
+position = Vector2(7, 116)
 
-[node name="start_encounter" type="CollisionShape2D" parent="static_enemy_3"]
+[node name="start_encounter" type="CollisionShape2D" parent="static_enemy_3" unique_id=1911694480]
+position = Vector2(15, 135)
 shape = SubResource("KingTriggerShape")
 
-[node name="go_to_world_4" type="Area2D" parent="."]
-position = Vector2(328, 28)
+[node name="go_to_world_4" type="Area2D" parent="." unique_id=542121645]
+position = Vector2(280, 12)
 script = ExtResource("exit4")
-[node name="CollisionShape2D" type="CollisionShape2D" parent="go_to_world_4"]
-shape = SubResource("KingTriggerShape")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="go_to_world_4" unique_id=680726689]
+shape = SubResource("Exit4Shape")

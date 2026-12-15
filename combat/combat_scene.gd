@@ -115,7 +115,7 @@ func _ready() -> void:
 	menu.pause_requested.connect(shell.open_menu)
 	menu.description_changed.connect(hud.set_description)
 	menu.page_changed.connect(hud.set_menu_page)
-	menu.detail_changed.connect(hud.details.show_entry)
+	menu.detail_changed.connect(hud.show_detail)
 	presentation.caption_changed.connect(func(message: String): banner = message)
 	rhythm.completed.connect(_performance_finished)
 	rhythm.note_hit.connect(performance_notes.add_note)
@@ -460,6 +460,7 @@ func _snapshot() -> Dictionary:
 # Return a separate copy of the last planning point, even if an animation is currently playing.
 func make_save() -> Dictionary:
 	var result := save_checkpoint.duplicate(true)
+	result["story_seen"] = get_node("/root/Story").seen.duplicate()
 	result["tutorial_seen"] = get_node("/root/Tutorials").seen.duplicate()
 	return result
 
@@ -470,6 +471,8 @@ static func valid_save(data: Dictionary) -> bool:
 func restore_save(data: Dictionary) -> void:
 	if not Save.is_valid(data):
 		return
+	for key in data.get("story_seen", {}):
+		get_node("/root/Story").seen[key] = true
 	for key in data.get("tutorial_seen", {}):
 		get_node("/root/Tutorials").seen[key] = true
 	var saved_id := str(data.get("encounter_id", "warden"))

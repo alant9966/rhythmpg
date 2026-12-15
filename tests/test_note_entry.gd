@@ -16,6 +16,7 @@ func check(ok: bool, message: String) -> void:
 		push_error(message)
 
 func run() -> void:
+	root.get_node("Story").enabled = false
 	Helpers.use_full_kits(self)
 	for mode in ["piano", "guitar", "timpani"]:
 		for tier in ["simple", "standard", "advanced"]:

@@ -1,135 +1,638 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" format=3 uid="uid://cs2gxxxu7wtfa"]
 
-[ext_resource type="Script" path="res://combat/song_beatmap.gd" id="1"]
+[ext_resource type="Script" uid="uid://cy77uxro60q7i" path="res://combat/song_beatmap.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
 instrument = "timpani"
-notes = Array[Dictionary]([
-{ "beat": 0.00, "mask": 1, "difficulty": 2, "position": Vector2(0.83000, 0.50000) },
-{ "beat": 0.50, "mask": 1, "difficulty": 2, "position": Vector2(0.73335, 0.73335) },
-{ "beat": 1.25, "mask": 1, "difficulty": 2, "position": Vector2(0.50000, 0.83000) },
-{ "beat": 2.00, "mask": 1, "difficulty": 2, "position": Vector2(0.26665, 0.73335) },
-{ "beat": 2.50, "mask": 1, "difficulty": 2, "position": Vector2(0.17000, 0.50000) },
-{ "beat": 3.25, "mask": 1, "difficulty": 2, "position": Vector2(0.26665, 0.26665) },
-{ "beat": 4.00, "mask": 1, "difficulty": 2, "position": Vector2(0.76698, 0.69397) },
-{ "beat": 4.50, "mask": 1, "difficulty": 2, "position": Vector2(0.55162, 0.82594) },
-{ "beat": 5.25, "mask": 1, "difficulty": 2, "position": Vector2(0.30603, 0.76698) },
-{ "beat": 6.00, "mask": 1, "difficulty": 2, "position": Vector2(0.17406, 0.55162) },
-{ "beat": 6.50, "mask": 1, "difficulty": 2, "position": Vector2(0.23302, 0.30603) },
-{ "beat": 7.25, "mask": 1, "difficulty": 2, "position": Vector2(0.44838, 0.17406) },
-{ "beat": 8.00, "mask": 1, "difficulty": 2, "position": Vector2(0.60198, 0.81385) },
-{ "beat": 8.50, "mask": 1, "difficulty": 2, "position": Vector2(0.35018, 0.79403) },
-{ "beat": 9.25, "mask": 1, "difficulty": 2, "position": Vector2(0.18615, 0.60198) },
-{ "beat": 10.00, "mask": 1, "difficulty": 2, "position": Vector2(0.20597, 0.35018) },
-{ "beat": 10.50, "mask": 1, "difficulty": 2, "position": Vector2(0.39802, 0.18615) },
-{ "beat": 11.25, "mask": 1, "difficulty": 2, "position": Vector2(0.64982, 0.20597) },
-{ "beat": 12.00, "mask": 1, "difficulty": 2, "position": Vector2(0.39802, 0.81385) },
-{ "beat": 12.50, "mask": 1, "difficulty": 2, "position": Vector2(0.20597, 0.64982) },
-{ "beat": 13.25, "mask": 1, "difficulty": 2, "position": Vector2(0.18615, 0.39802) },
-{ "beat": 14.00, "mask": 1, "difficulty": 2, "position": Vector2(0.35018, 0.20597) },
-{ "beat": 14.50, "mask": 1, "difficulty": 2, "position": Vector2(0.60198, 0.18615) },
-{ "beat": 15.25, "mask": 1, "difficulty": 2, "position": Vector2(0.79403, 0.35018) },
-{ "beat": 16.00, "mask": 1, "difficulty": 2, "position": Vector2(0.23302, 0.69397) },
-{ "beat": 16.50, "mask": 1, "difficulty": 2, "position": Vector2(0.17406, 0.44838) },
-{ "beat": 17.25, "mask": 1, "difficulty": 2, "position": Vector2(0.30603, 0.23302) },
-{ "beat": 18.00, "mask": 1, "difficulty": 2, "position": Vector2(0.55162, 0.17406) },
-{ "beat": 18.50, "mask": 1, "difficulty": 2, "position": Vector2(0.76698, 0.30603) },
-{ "beat": 19.25, "mask": 1, "difficulty": 2, "position": Vector2(0.82594, 0.55162) },
-{ "beat": 20.00, "mask": 1, "difficulty": 2, "position": Vector2(0.17000, 0.50000) },
-{ "beat": 20.50, "mask": 1, "difficulty": 2, "position": Vector2(0.26665, 0.26665) },
-{ "beat": 21.25, "mask": 1, "difficulty": 2, "position": Vector2(0.50000, 0.17000) },
-{ "beat": 22.00, "mask": 1, "difficulty": 2, "position": Vector2(0.73335, 0.26665) },
-{ "beat": 22.50, "mask": 1, "difficulty": 2, "position": Vector2(0.83000, 0.50000) },
-{ "beat": 23.25, "mask": 1, "difficulty": 2, "position": Vector2(0.73335, 0.73335) },
-{ "beat": 24.00, "mask": 1, "difficulty": 2, "position": Vector2(0.23302, 0.30603) },
-{ "beat": 24.50, "mask": 1, "difficulty": 2, "position": Vector2(0.44838, 0.17406) },
-{ "beat": 25.25, "mask": 1, "difficulty": 2, "position": Vector2(0.69397, 0.23302) },
-{ "beat": 26.00, "mask": 1, "difficulty": 2, "position": Vector2(0.82594, 0.44838) },
-{ "beat": 26.50, "mask": 1, "difficulty": 2, "position": Vector2(0.76698, 0.69397) },
-{ "beat": 27.25, "mask": 1, "difficulty": 2, "position": Vector2(0.55162, 0.82594) },
-{ "beat": 28.00, "mask": 1, "difficulty": 2, "position": Vector2(0.39802, 0.18615) },
-{ "beat": 28.50, "mask": 1, "difficulty": 2, "position": Vector2(0.64982, 0.20597) },
-{ "beat": 29.25, "mask": 1, "difficulty": 2, "position": Vector2(0.81385, 0.39802) },
-{ "beat": 30.00, "mask": 1, "difficulty": 2, "position": Vector2(0.79403, 0.64982) },
-{ "beat": 30.50, "mask": 1, "difficulty": 2, "position": Vector2(0.60198, 0.81385) },
-{ "beat": 31.25, "mask": 1, "difficulty": 2, "position": Vector2(0.35018, 0.79403) },
-{ "beat": 32.00, "mask": 1, "difficulty": 2, "position": Vector2(0.60198, 0.18615) },
-{ "beat": 32.50, "mask": 1, "difficulty": 2, "position": Vector2(0.79403, 0.35018) },
-{ "beat": 33.25, "mask": 1, "difficulty": 2, "position": Vector2(0.81385, 0.60198) },
-{ "beat": 34.00, "mask": 1, "difficulty": 2, "position": Vector2(0.64982, 0.79403) },
-{ "beat": 34.50, "mask": 1, "difficulty": 2, "position": Vector2(0.39802, 0.81385) },
-{ "beat": 35.25, "mask": 1, "difficulty": 2, "position": Vector2(0.20597, 0.64982) },
-{ "beat": 36.00, "mask": 1, "difficulty": 2, "position": Vector2(0.76698, 0.30603) },
-{ "beat": 36.50, "mask": 1, "difficulty": 2, "position": Vector2(0.82594, 0.55162) },
-{ "beat": 37.25, "mask": 1, "difficulty": 2, "position": Vector2(0.69397, 0.76698) },
-{ "beat": 38.00, "mask": 1, "difficulty": 2, "position": Vector2(0.44838, 0.82594) },
-{ "beat": 38.50, "mask": 1, "difficulty": 2, "position": Vector2(0.23302, 0.69397) },
-{ "beat": 39.25, "mask": 1, "difficulty": 2, "position": Vector2(0.17406, 0.44838) },
-{ "beat": 40.00, "mask": 1, "difficulty": 2, "position": Vector2(0.83000, 0.50000) },
-{ "beat": 40.50, "mask": 1, "difficulty": 2, "position": Vector2(0.73335, 0.73335) },
-{ "beat": 41.25, "mask": 1, "difficulty": 2, "position": Vector2(0.50000, 0.83000) },
-{ "beat": 42.00, "mask": 1, "difficulty": 2, "position": Vector2(0.26665, 0.73335) },
-{ "beat": 42.50, "mask": 1, "difficulty": 2, "position": Vector2(0.17000, 0.50000) },
-{ "beat": 43.25, "mask": 1, "difficulty": 2, "position": Vector2(0.26665, 0.26665) },
-{ "beat": 44.00, "mask": 1, "difficulty": 2, "position": Vector2(0.76698, 0.69397) },
-{ "beat": 44.50, "mask": 1, "difficulty": 2, "position": Vector2(0.55162, 0.82594) },
-{ "beat": 45.25, "mask": 1, "difficulty": 2, "position": Vector2(0.30603, 0.76698) },
-{ "beat": 46.00, "mask": 1, "difficulty": 2, "position": Vector2(0.17406, 0.55162) },
-{ "beat": 46.50, "mask": 1, "difficulty": 2, "position": Vector2(0.23302, 0.30603) },
-{ "beat": 47.25, "mask": 1, "difficulty": 2, "position": Vector2(0.44838, 0.17406) },
-{ "beat": 48.00, "mask": 1, "difficulty": 2, "position": Vector2(0.60198, 0.81385) },
-{ "beat": 48.50, "mask": 1, "difficulty": 2, "position": Vector2(0.35018, 0.79403) },
-{ "beat": 49.25, "mask": 1, "difficulty": 2, "position": Vector2(0.18615, 0.60198) },
-{ "beat": 50.00, "mask": 1, "difficulty": 2, "position": Vector2(0.20597, 0.35018) },
-{ "beat": 50.50, "mask": 1, "difficulty": 2, "position": Vector2(0.39802, 0.18615) },
-{ "beat": 51.25, "mask": 1, "difficulty": 2, "position": Vector2(0.64982, 0.20597) },
-{ "beat": 52.00, "mask": 1, "difficulty": 2, "position": Vector2(0.39802, 0.81385) },
-{ "beat": 52.50, "mask": 1, "difficulty": 2, "position": Vector2(0.20597, 0.64982) },
-{ "beat": 53.25, "mask": 1, "difficulty": 2, "position": Vector2(0.18615, 0.39802) },
-{ "beat": 54.00, "mask": 1, "difficulty": 2, "position": Vector2(0.35018, 0.20597) },
-{ "beat": 54.50, "mask": 1, "difficulty": 2, "position": Vector2(0.60198, 0.18615) },
-{ "beat": 55.25, "mask": 1, "difficulty": 2, "position": Vector2(0.79403, 0.35018) },
-{ "beat": 56.00, "mask": 1, "difficulty": 2, "position": Vector2(0.23302, 0.69397) },
-{ "beat": 56.50, "mask": 1, "difficulty": 2, "position": Vector2(0.17406, 0.44838) },
-{ "beat": 57.25, "mask": 1, "difficulty": 2, "position": Vector2(0.30603, 0.23302) },
-{ "beat": 58.00, "mask": 1, "difficulty": 2, "position": Vector2(0.55162, 0.17406) },
-{ "beat": 58.50, "mask": 1, "difficulty": 2, "position": Vector2(0.76698, 0.30603) },
-{ "beat": 59.25, "mask": 1, "difficulty": 2, "position": Vector2(0.82594, 0.55162) },
-{ "beat": 60.00, "mask": 1, "difficulty": 2, "position": Vector2(0.17000, 0.50000) },
-{ "beat": 60.50, "mask": 1, "difficulty": 2, "position": Vector2(0.26665, 0.26665) },
-{ "beat": 61.25, "mask": 1, "difficulty": 2, "position": Vector2(0.50000, 0.17000) },
-{ "beat": 62.00, "mask": 1, "difficulty": 2, "position": Vector2(0.73335, 0.26665) },
-{ "beat": 62.50, "mask": 1, "difficulty": 2, "position": Vector2(0.83000, 0.50000) },
-{ "beat": 63.25, "mask": 1, "difficulty": 2, "position": Vector2(0.73335, 0.73335) },
-{ "beat": 64.00, "mask": 1, "difficulty": 2, "position": Vector2(0.23302, 0.30603) },
-{ "beat": 64.50, "mask": 1, "difficulty": 2, "position": Vector2(0.44838, 0.17406) },
-{ "beat": 65.25, "mask": 1, "difficulty": 2, "position": Vector2(0.69397, 0.23302) },
-{ "beat": 66.00, "mask": 1, "difficulty": 2, "position": Vector2(0.82594, 0.44838) },
-{ "beat": 66.50, "mask": 1, "difficulty": 2, "position": Vector2(0.76698, 0.69397) },
-{ "beat": 67.25, "mask": 1, "difficulty": 2, "position": Vector2(0.55162, 0.82594) },
-{ "beat": 68.00, "mask": 1, "difficulty": 2, "position": Vector2(0.39802, 0.18615) },
-{ "beat": 68.50, "mask": 1, "difficulty": 2, "position": Vector2(0.64982, 0.20597) },
-{ "beat": 69.25, "mask": 1, "difficulty": 2, "position": Vector2(0.81385, 0.39802) },
-{ "beat": 70.00, "mask": 1, "difficulty": 2, "position": Vector2(0.79403, 0.64982) },
-{ "beat": 70.50, "mask": 1, "difficulty": 2, "position": Vector2(0.60198, 0.81385) },
-{ "beat": 71.25, "mask": 1, "difficulty": 2, "position": Vector2(0.35018, 0.79403) },
-{ "beat": 72.00, "mask": 1, "difficulty": 2, "position": Vector2(0.60198, 0.18615) },
-{ "beat": 72.50, "mask": 1, "difficulty": 2, "position": Vector2(0.79403, 0.35018) },
-{ "beat": 73.25, "mask": 1, "difficulty": 2, "position": Vector2(0.81385, 0.60198) },
-{ "beat": 74.00, "mask": 1, "difficulty": 2, "position": Vector2(0.64982, 0.79403) },
-{ "beat": 74.50, "mask": 1, "difficulty": 2, "position": Vector2(0.39802, 0.81385) },
-{ "beat": 75.25, "mask": 1, "difficulty": 2, "position": Vector2(0.20597, 0.64982) },
-{ "beat": 76.00, "mask": 1, "difficulty": 2, "position": Vector2(0.76698, 0.30603) },
-{ "beat": 76.50, "mask": 1, "difficulty": 2, "position": Vector2(0.82594, 0.55162) },
-{ "beat": 77.25, "mask": 1, "difficulty": 2, "position": Vector2(0.69397, 0.76698) },
-{ "beat": 78.00, "mask": 1, "difficulty": 2, "position": Vector2(0.44838, 0.82594) },
-{ "beat": 78.50, "mask": 1, "difficulty": 2, "position": Vector2(0.23302, 0.69397) },
-{ "beat": 79.25, "mask": 1, "difficulty": 2, "position": Vector2(0.17406, 0.44838) },
-{ "beat": 80.00, "mask": 1, "difficulty": 2, "position": Vector2(0.83000, 0.50000) },
-{ "beat": 80.50, "mask": 1, "difficulty": 2, "position": Vector2(0.73335, 0.73335) },
-{ "beat": 81.25, "mask": 1, "difficulty": 2, "position": Vector2(0.50000, 0.83000) },
-{ "beat": 82.00, "mask": 1, "difficulty": 2, "position": Vector2(0.26665, 0.73335) },
-{ "beat": 82.50, "mask": 1, "difficulty": 2, "position": Vector2(0.17000, 0.50000) },
-{ "beat": 83.25, "mask": 1, "difficulty": 2, "position": Vector2(0.26665, 0.26665) }
-])
+notes = Array[Dictionary]([{
+"beat": 0.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.83, 0.5)
+}, {
+"beat": 0.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.73335, 0.73335)
+}, {
+"beat": 1.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.5, 0.83)
+}, {
+"beat": 2.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.26665, 0.73335)
+}, {
+"beat": 2.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.17, 0.5)
+}, {
+"beat": 3.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.26665, 0.26665)
+}, {
+"beat": 4.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.76698, 0.69397)
+}, {
+"beat": 4.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.55162, 0.82594)
+}, {
+"beat": 5.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.30603, 0.76698)
+}, {
+"beat": 6.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.17406, 0.55162)
+}, {
+"beat": 6.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.23302, 0.30603)
+}, {
+"beat": 7.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.44838, 0.17406)
+}, {
+"beat": 8.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.60198, 0.81385)
+}, {
+"beat": 8.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.35018, 0.79403)
+}, {
+"beat": 9.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.18615, 0.60198)
+}, {
+"beat": 10.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.20597, 0.35018)
+}, {
+"beat": 10.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.39802, 0.18615)
+}, {
+"beat": 11.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.64982, 0.20597)
+}, {
+"beat": 12.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.39802, 0.81385)
+}, {
+"beat": 12.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.20597, 0.64982)
+}, {
+"beat": 13.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.18615, 0.39802)
+}, {
+"beat": 14.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.35018, 0.20597)
+}, {
+"beat": 14.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.60198, 0.18615)
+}, {
+"beat": 15.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.79403, 0.35018)
+}, {
+"beat": 16.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.23302, 0.69397)
+}, {
+"beat": 16.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.17406, 0.44838)
+}, {
+"beat": 17.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.30603, 0.23302)
+}, {
+"beat": 18.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.55162, 0.17406)
+}, {
+"beat": 18.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.76698, 0.30603)
+}, {
+"beat": 19.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.82594, 0.55162)
+}, {
+"beat": 20.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.17, 0.5)
+}, {
+"beat": 20.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.26665, 0.26665)
+}, {
+"beat": 21.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.5, 0.17)
+}, {
+"beat": 22.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.73335, 0.26665)
+}, {
+"beat": 22.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.83, 0.5)
+}, {
+"beat": 23.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.73335, 0.73335)
+}, {
+"beat": 24.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.23302, 0.30603)
+}, {
+"beat": 24.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.44838, 0.17406)
+}, {
+"beat": 25.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.69397, 0.23302)
+}, {
+"beat": 26.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.82594, 0.44838)
+}, {
+"beat": 26.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.76698, 0.69397)
+}, {
+"beat": 27.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.55162, 0.82594)
+}, {
+"beat": 28.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.39802, 0.18615)
+}, {
+"beat": 28.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.64982, 0.20597)
+}, {
+"beat": 29.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.81385, 0.39802)
+}, {
+"beat": 30.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.79403, 0.64982)
+}, {
+"beat": 30.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.60198, 0.81385)
+}, {
+"beat": 31.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.35018, 0.79403)
+}, {
+"beat": 32.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.60198, 0.18615)
+}, {
+"beat": 32.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.79403, 0.35018)
+}, {
+"beat": 33.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.81385, 0.60198)
+}, {
+"beat": 34.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.64982, 0.79403)
+}, {
+"beat": 34.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.39802, 0.81385)
+}, {
+"beat": 35.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.20597, 0.64982)
+}, {
+"beat": 36.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.76698, 0.30603)
+}, {
+"beat": 36.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.82594, 0.55162)
+}, {
+"beat": 37.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.69397, 0.76698)
+}, {
+"beat": 38.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.44838, 0.82594)
+}, {
+"beat": 38.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.23302, 0.69397)
+}, {
+"beat": 39.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.17406, 0.44838)
+}, {
+"beat": 40.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.83, 0.5)
+}, {
+"beat": 40.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.73335, 0.73335)
+}, {
+"beat": 41.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.5, 0.83)
+}, {
+"beat": 42.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.26665, 0.73335)
+}, {
+"beat": 42.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.17, 0.5)
+}, {
+"beat": 43.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.26665, 0.26665)
+}, {
+"beat": 44.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.76698, 0.69397)
+}, {
+"beat": 44.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.55162, 0.82594)
+}, {
+"beat": 45.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.30603, 0.76698)
+}, {
+"beat": 46.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.17406, 0.55162)
+}, {
+"beat": 46.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.23302, 0.30603)
+}, {
+"beat": 47.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.44838, 0.17406)
+}, {
+"beat": 48.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.60198, 0.81385)
+}, {
+"beat": 48.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.35018, 0.79403)
+}, {
+"beat": 49.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.18615, 0.60198)
+}, {
+"beat": 50.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.20597, 0.35018)
+}, {
+"beat": 50.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.39802, 0.18615)
+}, {
+"beat": 51.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.64982, 0.20597)
+}, {
+"beat": 52.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.39802, 0.81385)
+}, {
+"beat": 52.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.20597, 0.64982)
+}, {
+"beat": 53.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.18615, 0.39802)
+}, {
+"beat": 54.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.35018, 0.20597)
+}, {
+"beat": 54.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.60198, 0.18615)
+}, {
+"beat": 55.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.79403, 0.35018)
+}, {
+"beat": 56.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.23302, 0.69397)
+}, {
+"beat": 56.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.17406, 0.44838)
+}, {
+"beat": 57.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.30603, 0.23302)
+}, {
+"beat": 58.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.55162, 0.17406)
+}, {
+"beat": 58.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.76698, 0.30603)
+}, {
+"beat": 59.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.82594, 0.55162)
+}, {
+"beat": 60.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.17, 0.5)
+}, {
+"beat": 60.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.26665, 0.26665)
+}, {
+"beat": 61.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.5, 0.17)
+}, {
+"beat": 62.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.73335, 0.26665)
+}, {
+"beat": 62.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.83, 0.5)
+}, {
+"beat": 63.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.73335, 0.73335)
+}, {
+"beat": 64.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.23302, 0.30603)
+}, {
+"beat": 64.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.44838, 0.17406)
+}, {
+"beat": 65.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.69397, 0.23302)
+}, {
+"beat": 66.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.82594, 0.44838)
+}, {
+"beat": 66.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.76698, 0.69397)
+}, {
+"beat": 67.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.55162, 0.82594)
+}, {
+"beat": 68.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.39802, 0.18615)
+}, {
+"beat": 68.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.64982, 0.20597)
+}, {
+"beat": 69.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.81385, 0.39802)
+}, {
+"beat": 70.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.79403, 0.64982)
+}, {
+"beat": 70.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.60198, 0.81385)
+}, {
+"beat": 71.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.35018, 0.79403)
+}, {
+"beat": 72.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.60198, 0.18615)
+}, {
+"beat": 72.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.79403, 0.35018)
+}, {
+"beat": 73.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.81385, 0.60198)
+}, {
+"beat": 74.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.64982, 0.79403)
+}, {
+"beat": 74.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.39802, 0.81385)
+}, {
+"beat": 75.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.20597, 0.64982)
+}, {
+"beat": 76.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.76698, 0.30603)
+}, {
+"beat": 76.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.82594, 0.55162)
+}, {
+"beat": 77.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.69397, 0.76698)
+}, {
+"beat": 78.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.44838, 0.82594)
+}, {
+"beat": 78.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.23302, 0.69397)
+}, {
+"beat": 79.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.17406, 0.44838)
+}, {
+"beat": 80.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.83, 0.5)
+}, {
+"beat": 80.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.73335, 0.73335)
+}, {
+"beat": 81.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.5, 0.83)
+}, {
+"beat": 82.0,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.26665, 0.73335)
+}, {
+"beat": 82.5,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.17, 0.5)
+}, {
+"beat": 83.25,
+"difficulty": 2,
+"mask": 1,
+"position": Vector2(0.26665, 0.26665)
+}])

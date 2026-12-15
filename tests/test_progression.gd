@@ -118,6 +118,7 @@ func await_card(scene: Node, key: String) -> bool:
 	return false
 
 func run() -> void:
+	root.get_node("Story").enabled = false
 	# No sandbox fixtures: these are the same profiles and tutorials used by the player.
 	rules_checks()
 	var tutorials = root.get_node("Tutorials")

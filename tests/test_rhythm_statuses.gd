@@ -17,6 +17,7 @@ func check(ok: bool, message: String):
 		failures += 1
 		push_error(message)
 func run():
+	root.get_node("Story").enabled = false
 	var state := Rules.new()
 	check(state.party[0].rhythm_effects.is_empty(), "The tutorial starts without rhythm modifiers")
 	for profile in [Enemy.encounter, Enemy.witch]:

@@ -21,6 +21,7 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
+	root.get_node("Story").enabled = false
 	Helpers.use_full_kits(self)
 	shell = root.get_node("GameShell")
 	var session = Session.new()

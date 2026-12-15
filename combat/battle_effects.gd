@@ -70,6 +70,12 @@ func _load_atlas(effect_name: String) -> Dictionary:
 
 ## One bounded burst, cancelled with the other transient effects on restart.
 func play_crescendo(point: Vector2, allies: Array, crimson: bool = false) -> void:
+	if not crimson:
+		var chord := preload("res://combat/joint_resonance.gd").new()
+		chord.target = point
+		chord.origins = allies.duplicate()
+		add_child(chord)
+		return
 	var tint := Color("e45e68") if crimson else Color("e8c779")
 	for index in range(3):
 		play_effect(["strike", "magic", "fire"][index], point + Vector2((index - 1) * 35, -25 * index))
