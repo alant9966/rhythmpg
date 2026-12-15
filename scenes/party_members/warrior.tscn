@@ -56,7 +56,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"overworld_down",
-"speed": 10.0
+"speed": 6.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -73,7 +73,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"overworld_left",
-"speed": 5.0
+"speed": 6.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -90,7 +90,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"overworld_up",
-"speed": 5.0
+"speed": 6.0
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_eae6q"]
@@ -101,8 +101,9 @@ script = ExtResource("1_o2ahj")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=819649181]
 sprite_frames = SubResource("SpriteFrames_o2ahj")
-animation = &"overworld_down"
+animation = &"overworld_up"
 autoplay = "overworld_down"
+frame_progress = 0.7229184
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=717653751]
 position = Vector2(0.5, 11)

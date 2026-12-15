@@ -1,15 +1,12 @@
 [gd_scene format=4 uid="uid://bx4rn21b5g66e"]
 
-[ext_resource type="Script" path="res://scenes/maps/overworld_map_2.gd" id="1_71pj5"]
+[ext_resource type="Script" uid="uid://cep0baocdmrbd" path="res://scenes/maps/overworld_map_2.gd" id="1_71pj5"]
 [ext_resource type="Texture2D" uid="uid://bqvfgwkjj5c5s" path="res://assets/map/gentle sheets/gentle forest v01.png" id="1_jsq7n"]
 [ext_resource type="PackedScene" uid="uid://b4n0m0rht3v7b" path="res://scenes/party_members/warrior.tscn" id="2_ardca"]
 [ext_resource type="Script" uid="uid://cky7qv64uw4pc" path="res://global/map_return.gd" id="map_return"]
 [ext_resource type="PackedScene" path="res://scenes/components/overworld_music.tscn" id="music_field"]
+[ext_resource type="Script" uid="uid://so5v7mjk6eyw" path="res://scenes/maps/enemy.gd" id="witch_encounter"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/static_enemy_2.tscn" id="witch_sprite"]
-[ext_resource type="Script" path="res://scenes/maps/enemy.gd" id="witch_encounter"]
-
-[sub_resource type="RectangleShape2D" id="WitchTriggerShape"]
-size = Vector2(72, 66)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_gc5cg"]
 texture = ExtResource("1_jsq7n")
@@ -347,8 +344,11 @@ size = Vector2(576, 38)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6q4g5"]
 size = Vector2(576, 40)
 
+[sub_resource type="RectangleShape2D" id="WitchTriggerShape"]
+size = Vector2(86, 85)
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_od1pj"]
-size = Vector2(40, 48)
+size = Vector2(40, 96)
 
 [node name="overworld_map_2" type="Node2D" unique_id=1528189034]
 y_sort_enabled = true
@@ -407,26 +407,27 @@ limit_top = 0
 limit_right = 576
 limit_bottom = 752
 
-[node name="OverworldMusic" parent="." instance=ExtResource("music_field")]
+[node name="OverworldMusic" parent="." unique_id=610008839 instance=ExtResource("music_field")]
 
-[node name="MapReturn" type="Node" parent="."]
+[node name="MapReturn" type="Node" parent="." unique_id=1829031986]
 script = ExtResource("map_return")
 
-[node name="static_enemy_2" type="Area2D" parent="."]
+[node name="static_enemy_2" type="Area2D" parent="." unique_id=857302661]
 position = Vector2(532, 272)
 script = ExtResource("witch_encounter")
 encounter_id = "witch"
 
-[node name="enemy" parent="static_enemy_2" instance=ExtResource("witch_sprite")]
-position = Vector2(0, -24)
+[node name="enemy" parent="static_enemy_2" unique_id=1947334514 instance=ExtResource("witch_sprite")]
+position = Vector2(-221, 150)
 
-[node name="start_encounter" type="CollisionShape2D" parent="static_enemy_2"]
+[node name="start_encounter" type="CollisionShape2D" parent="static_enemy_2" unique_id=1295886073]
+position = Vector2(-221, 147.5)
 shape = SubResource("WitchTriggerShape")
 
-[node name="go_to_world_3" type="Area2D" parent="."]
+[node name="go_to_world_3" type="Area2D" parent="." unique_id=481026381]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="go_to_world_3"]
-position = Vector2(556, 248)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="go_to_world_3" unique_id=789567636]
+position = Vector2(556, 272)
 shape = SubResource("RectangleShape2D_od1pj")
 
 [connection signal="body_entered" from="go_to_world_3" to="." method="_on_go_to_world_3_body_entered"]
