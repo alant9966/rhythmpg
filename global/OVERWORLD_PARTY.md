@@ -20,8 +20,9 @@ scenery occlusion. All following and
 walking animation pauses with gameplay.
 
 Recruiting dialogue refreshes the map formation before freezing it. Dialogue
-temporarily offsets the camera to keep the party above the bottom text box and
-restores its previous offset on dismissal. The portrait and existing dialogue
+uses a slightly enlarged camera view with its full rectangle constrained to the
+map bounds, avoiding exposed background edges. It restores the previous camera
+offset and zoom on dismissal. The portrait and existing dialogue
 timing/input behavior remain unchanged.
 
 Validation covers membership on all maps, recruitment during dialogue, close

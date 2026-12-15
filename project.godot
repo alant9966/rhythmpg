@@ -15,12 +15,16 @@ run/main_scene="uid://bh3tdffijykp3"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
+[audio]
+
+general/default_playback_type.web=0
+
 [autoload]
 
-WorldMusic="*res://global/world_music.gd"
 GameShell="*res://global/game_shell.gd"
 EncounterFlow="*res://global/encounter_flow.gd"
 Tutorials="*res://scenes/components/tutorial_overlay.tscn"
+WorldMusic="*res://global/world_music.gd"
 Story="*res://global/story.gd"
 
 [display]
@@ -71,3 +75,4 @@ right={
 
 textures/canvas_textures/default_texture_filter=0
 rendering_device/driver.windows="d3d12"
+renderer/rendering_method="gl_compatibility"

@@ -29,6 +29,11 @@ func run():
     current_scene = map
     await Helpers.settle(self)
     check(story.active == "opening" and paused, "The opening pauses exploration")
+    var camera = map.get_node("Warrior/Camera2D")
+    var half: Vector2 = root.get_visible_rect().size / camera.zoom * .5
+    var view := Rect2(camera.get_screen_center_position()-half,half*2)
+    check(Rect2(camera.limit_left,camera.limit_top,camera.limit_right-camera.limit_left,camera.limit_bottom-camera.limit_top).grow(.1).encloses(view), "Dialogue view stays inside the painted map bounds")
+    var saved_zoom: Vector2 = story._camera_zoom
     var before: Vector2 = map.get_node("Warrior").position
     await create_timer(.12).timeout
     check(story.body.visible_characters > 0 and story.body.visible_characters < story.body.get_total_character_count(), "Text types progressively")
@@ -42,6 +47,7 @@ func run():
     await finish(story)
     check(not paused and story.seen.has("opening") and is_equal_approx(music.volume_db,-12), "Opening completion restores exploration")
     check(map.get_node("Warrior/Camera2D").offset == story._camera_offset, "Dialogue restores the normal exploration camera")
+    check(camera.zoom == saved_zoom, "Dialogue restores the original map zoom")
     flow.restore_map(map)
     check(story.active.is_empty(), "Reloading/restoring the map does not repeat the opening")
     var ids := ["warden","witch","king","executioner"]
@@ -66,6 +72,10 @@ func run():
         await create_timer(.15).timeout
         await wait_scene(path)
         check(story.active == ids[i] and paused, "Victory opens the correct dialogue: " + ids[i])
+        var dialogue_camera = current_scene.get_node("Warrior/Camera2D")
+        var dialogue_half: Vector2 = root.get_visible_rect().size / dialogue_camera.zoom * .5
+        var dialogue_view := Rect2(dialogue_camera.get_screen_center_position()-dialogue_half,dialogue_half*2)
+        check(Rect2(dialogue_camera.limit_left,dialogue_camera.limit_top,dialogue_camera.limit_right-dialogue_camera.limit_left,dialogue_camera.limit_bottom-dialogue_camera.limit_top).grow(.1).encloses(dialogue_view), "Victory dialogue cannot expose empty map edges")
         check(not current_scene.has_node("static_enemy_%d" % (i+1)), "Boss is removed before dialogue")
         var party = current_scene.get_node("PartyFollowers")
         check(party.followers.size() == (1 if i == 0 else 2), "Joining speakers are visible in the world during dialogue")

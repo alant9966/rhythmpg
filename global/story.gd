@@ -26,6 +26,7 @@ var ending: Control
 var _queued := false
 var _camera_ref: WeakRef
 var _camera_offset := Vector2.ZERO
+var _camera_zoom := Vector2.ONE
 func _ready():
     process_mode = Node.PROCESS_MODE_ALWAYS
     layer = 160
@@ -105,6 +106,8 @@ func _fit():
     screen.get_child(0).size = available / zoom
     ending.get_child(0).position = -offset / zoom
     ending.get_child(0).size = available / zoom
+    if _camera_ref != null and is_instance_valid(_camera_ref.get_ref()):
+        _frame_camera(_camera_ref.get_ref())
 func map_ready(map: Node):
     if not enabled: pending = ""; return
     var key := pending
@@ -128,15 +131,28 @@ func start(owner: Node, key: String):
     if camera != null:
         _camera_ref = weakref(camera)
         _camera_offset = camera.offset
-        # Keep the world party above the bottom dialogue panel, including near
-        # map boundaries where the normal camera cannot center on Rowan.
-        camera.offset.y += get_viewport().get_visible_rect().size.y / camera.zoom.y * .12
-        camera.force_update_scroll()
+        _camera_zoom = camera.zoom
+        _frame_camera(camera)
     var shell = get_node("/root/GameShell")
     shell.open_menu(true)
     shell.layer.hide()
     screen.show()
     _render()
+func _frame_camera(camera: Camera2D):
+    # Offset bypasses Camera2D limits. Resize the view first, then constrain its
+    # full world rectangle so dialogue cannot reveal space outside the map.
+    var available := get_viewport().get_visible_rect().size
+    var bounds := Rect2(camera.limit_left,camera.limit_top,camera.limit_right-camera.limit_left,camera.limit_bottom-camera.limit_top)
+    var factor := maxf(1.0,maxf(available.x / maxf(bounds.size.x * _camera_zoom.x,1),available.y / maxf(bounds.size.y * _camera_zoom.y,1))) * 1.08
+    camera.zoom = _camera_zoom * factor
+    camera.offset = _camera_offset
+    camera.force_update_scroll()
+    var center := camera.get_screen_center_position()
+    var half := available / camera.zoom * .5
+    var wanted := center + Vector2(0,available.y / camera.zoom.y * .12)
+    var constrained := Vector2(clampf(wanted.x,bounds.position.x+half.x,bounds.end.x-half.x),clampf(wanted.y,bounds.position.y+half.y,bounds.end.y-half.y))
+    camera.offset += constrained-center
+    camera.force_update_scroll()
 func _render():
     typed = 0
     speaker.text = LINES[active][0]
@@ -175,6 +191,7 @@ func cancel():
         var camera = _camera_ref.get_ref()
         if is_instance_valid(camera):
             camera.offset = _camera_offset
+            camera.zoom = _camera_zoom
             camera.force_update_scroll()
         _camera_ref = null
     active = ""
